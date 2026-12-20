@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "status": 200,
+    "msg": "OK"
+  },
+  "response": [
+    {
+      "type": "quote",
+      "blog_name": "exampleblog",
+      "blog": {
+        "name": "exampleblog",
+        "title": "Example",
+        "url": "https://exampleblog.tumblr.com/",
+        "uuid": "t:exampleblogUUID",
+        "updated": 1768003200
+      },
+      "id": 7004,
+      "id_string": "7004",
+      "post_url": "https://exampleblog.tumblr.com/post/7004/slug",
+      "slug": "slug",
+      "date": "2026-01-10 00:00:00 GMT",
+      "timestamp": 1768003200,
+      "state": "published",
+      "format": "html",
+      "reblog_key": "abcDEF12",
+      "tags": [
+        "climate",
+        "news"
+      ],
+      "short_url": "https://tmblr.co/Z7004",
+      "summary": "Summary 7004",
+      "should_open_in_legacy": true,
+      "note_count": 12,
+      "title": null,
+      "body": null,
+      "can_like": false,
+      "can_reblog": false,
+      "display_avatar": true,
+      "text": "A quote",
+      "source": "someone"
+    },
+    {
+      "type": "text",
+      "blog_name": "exampleblog",
+      "blog": {
+        "name": "exampleblog",
+        "title": "Example",
+        "url": "https://exampleblog.tumblr.com/",
+        "uuid": "t:exampleblogUUID",
+        "updated": 1766188800
+      },
+      "id": 7005,
+      "id_string": "7005",
+      "post_url": "https://exampleblog.tumblr.com/post/7005/slug",
+      "slug": "slug",
+      "date": "2025-12-20 00:00:00 GMT",
+      "timestamp": 1766188800,
+      "state": "published",
+      "format": "html",
+      "reblog_key": "abcDEF12",
+      "tags": [
+        "climate",
+        "news"
+      ],
+      "short_url": "https://tmblr.co/Z7005",
+      "summary": "Summary 7005",
+      "should_open_in_legacy": true,
+      "note_count": 12,
+      "title": "Title 7005",
+      "body": "Body 7005",
+      "can_like": false,
+      "can_reblog": false,
+      "display_avatar": true
+    }
+  ]
+}

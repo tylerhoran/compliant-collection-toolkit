@@ -1,0 +1,112 @@
+{
+ "kind": "youtube#commentThreadListResponse",
+ "etag": "demo-demo-vid-07_page1",
+ "pageInfo": {
+  "totalResults": 3,
+  "resultsPerPage": 3
+ },
+ "items": [
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo07a",
+   "id": "Ugdemo07a",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-07",
+    "totalReplyCount": 2,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo07a",
+     "id": "Ugdemo07a",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-07",
+      "textDisplay": "600 likely voters is a decent sample for a city this size.",
+      "textOriginal": "600 likely voters is a decent sample for a city this size.",
+      "authorDisplayName": "@demo_viewer_02",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_02",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000002"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 22,
+      "publishedAt": "2026-02-20T14:10:00Z",
+      "updatedAt": "2026-02-20T14:10:00Z"
+     }
+    }
+   }
+  },
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo07b",
+   "id": "Ugdemo07b",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-07",
+    "totalReplyCount": 0,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo07b",
+     "id": "Ugdemo07b",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-07",
+      "textDisplay": "Housing first, then transit. Matches what I hear from neighbors.",
+      "textOriginal": "Housing first, then transit. Matches what I hear from neighbors.",
+      "authorDisplayName": "@demo_viewer_09",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_09",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000009"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 11,
+      "publishedAt": "2026-02-19T17:35:00Z",
+      "updatedAt": "2026-02-19T17:35:00Z"
+     }
+    }
+   }
+  },
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo07c",
+   "id": "Ugdemo07c",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-07",
+    "totalReplyCount": 3,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo07c",
+     "id": "Ugdemo07c",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-07",
+      "textDisplay": "How were respondents contacted? Phone, text, online panel?",
+      "textOriginal": "How were respondents contacted? Phone, text, online panel?",
+      "authorDisplayName": "@demo_viewer_04",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_04",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000004"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 15,
+      "publishedAt": "2026-02-19T02:48:00Z",
+      "updatedAt": "2026-02-19T02:48:00Z"
+     }
+    }
+   }
+  }
+ ]
+}

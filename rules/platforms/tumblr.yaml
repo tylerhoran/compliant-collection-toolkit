@@ -1,0 +1,132 @@
+# Tumblr API v2 platform rules.
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+# Status is needs_review: the API License Agreement governs "Licensee Applications" and does not
+# address research archiving; its 3-day storage cap needs human confirmation (see notes).
+platform: tumblr
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://www.tumblr.com/docs/en/api/v2
+  - https://github.com/tumblr/docs/blob/master/api.md
+  - https://www.tumblr.com/docs/en/api_agreement
+  - https://www.tumblr.com/policy/en/terms-of-service
+
+limits:
+  # "5,000 API calls per day, per consumer key" (calendar day on Tumblr's server clock; the
+  # server timezone is not documented, so UTC is assumed).
+  daily_quota_units: 5000
+  quota_reset_timezone: UTC
+  method_costs:
+    tagged: 1
+    blog.posts: 1
+  separate_buckets: {}
+  # `limit` is 1-20 on /v2/tagged and /v2/blog/{blog-identifier}/posts.
+  page_sizes:
+    tagged: 20
+    blog.posts: 20
+  # "1,000 API calls per hour, per consumer key" = 0.278/s; paced at 0.27/s. 429 responses
+  # ("429 Limit Exceeded") are retried with bounded backoff, then recorded as a gap.
+  requests_per_second: 0.27
+  cost_model:
+    per_target: []
+    per_items: [tagged]
+    per_children: {}
+
+retention:
+  max_days: null
+  # API License Agreement, "Storage and Caching of Content": never store or cache Content for
+  # longer than three (3) days; after three days, re-request it.
+  must_refresh_or_delete_days: 3
+  # API License Agreement, "Changes to Content": delete Content deleted/removed from Tumblr,
+  # within twenty-four hours after notification.
+  honor_deletions_required: true
+  deletion_request_days: 1
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [blog_name, post_id]
+    allowed_fields:
+      - post_id
+      - blog_name
+      - blog_uuid
+      - post_url
+      - type
+      - published_at
+      - tags
+      - note_count
+      - title
+      - body
+      - summary
+      - source_url
+      - source_title
+      - parent_post_url
+      - matched_tag
+    identifier_fields: [blog_name, blog_uuid, post_url, parent_post_url]
+    free_text_fields: [title, body, summary, tags, source_url, source_title]
+default_record_type: post
+
+target_kinds: [tags, blogs]
+
+prohibited:
+  - "Storing or caching Content for longer than three days without re-requesting it (API License Agreement, Storage and Caching of Content)."
+  - "Exporting Content to a datastore intended to replicate, in whole or in part, Tumblr's datastore, or repackaging/reselling it (API License Agreement)."
+  - "Merging Tumblr User Information with other personally identifiable information or attempting to discern a Tumblr user's true identity (API License Agreement, Privacy)."
+  - "Page scraping or working around API limitations (API License Agreement, Respect for Limitations; Terms of Service, Limitations on Automated Use)."
+  - "Downloading media (images, audio, video)."
+
+citations:
+  limits.daily_quota_units: https://www.tumblr.com/docs/en/api/v2
+  limits.method_costs: https://www.tumblr.com/docs/en/api/v2
+  limits.page_sizes: https://www.tumblr.com/docs/en/api/v2
+  limits.requests_per_second: https://www.tumblr.com/docs/en/api/v2
+  retention.must_refresh_or_delete_days: https://www.tumblr.com/docs/en/api_agreement
+  retention.honor_deletions_required: https://www.tumblr.com/docs/en/api_agreement
+  retention.deletion_request_days: https://www.tumblr.com/docs/en/api_agreement
+
+notes: >
+  NEEDS REVIEW (builds blocked). The API is official and documented (Tumblr API v2; rate limits
+  read 2026-12-19 from tumblr/docs api.md, the source of tumblr.com/docs/en/api/v2), and the
+  Application Developer and API License Agreement (last modified 2018-09-12) binds anyone calling the
+  API. A human must verify: (1) that the Agreement, written for "Licensee Applications", permits
+  research collection and analysis at all; it neither permits nor forbids research explicitly, and
+  forbids exporting Content to a datastore that replicates Tumblr's in whole or in part. Consider
+  asking api@tumblr.com for a written waiver. (2) How to meet the 3-day storage/caching cap
+  ("Under no circumstances will you ... store or cache Content for longer than three (3) days; after
+  three (3) days, you ... will re-request any such Content"). It is encoded as a 3-day
+  refresh-or-delete cycle; a stricter reading is a 3-day maximum retention. (3) The timezone of
+  the per-calendar-day quota (assumed UTC). No ML-training clause was found in the Agreement or
+  the Terms of Service (read 2026-12-19), so prohibited_uses is empty; re-check before enabling.
+  Collector notes: the API key can only go in the `api_key` query parameter (OAuth2 client
+  credentials with a bearer header exists but needs a consumer secret and a registered redirect
+  URL, and its use for API-key endpoints is not documented), so the collector redacts the key from
+  all errors and gaps and silences httpx request logging. Pagination uses the `before` timestamp,
+  so posts sharing the exact boundary second across pages can be missed. exists() costs one call
+  per stored post (no batch lookup).
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # API License Agreement 3.6: "Licensee Applications are strictly prohibited from syndicating
+  # or distributing Content in any manner, public or private"; 3.12: "You won't try to archive
+  # or resell Tumblr data". Only aggregate statistics (not Content) are shared.
+  public: aggregates_only
+  controlled_access: false
+  sources:
+    - https://www.tumblr.com/docs/en/api_agreement
+  citations:
+    public: https://www.tumblr.com/docs/en/api_agreement
+    controlled_access: https://www.tumblr.com/docs/en/api_agreement
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: e597c3d15278a4ec10c119caa10b111011b9481e2f655f15f8cfc1a98ebb0f97

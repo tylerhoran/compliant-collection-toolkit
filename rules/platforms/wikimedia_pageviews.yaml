@@ -1,0 +1,100 @@
+# Wikimedia Analytics API (AQS) pageviews: per-article daily counts.
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+platform: wikimedia_pageviews
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html
+  - https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html
+  - https://wikimedia.org/api/rest_v1/metrics/pageviews/api-spec.json
+  - https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
+  - https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy
+  - https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use
+
+limits:
+  daily_quota_units: null
+  method_costs: {}
+  separate_buckets: {}
+  page_sizes: {}
+  # "Unauthenticated bot requests with a compliant User-Agent: 200 requests/min" (enforced
+  # per minute) = 3.33 requests/second. The access policy also asks clients to wait for each
+  # request to finish before sending another; the collector is strictly serial.
+  requests_per_second: 3.33
+
+retention:
+  # Aggregate counts under CC0 1.0: no retention limit, refresh or deletion obligation.
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+# Aggregate daily view counts per article; no user-level data is exposed by this endpoint.
+data_on_people: false
+prohibited_uses: []
+
+record_types:
+  pageviews:
+    key_fields: [project, article, date, access, agent]
+    allowed_fields:
+      - project
+      - article
+      - date
+      - granularity
+      - access
+      - agent
+      - views
+    identifier_fields: []
+    free_text_fields: []
+default_record_type: pageviews
+
+# Targets are "project:Article_title", e.g. "en.wikipedia:Climate_change".
+target_kinds: [articles]
+
+prohibited:
+  - "Sending requests without a descriptive User-Agent containing contact information (User-Agent policy; such clients may be blocked without notice)."
+  - "Parallel or bursty requests that endanger service stability (access policy: wait for each request to finish)."
+
+citations:
+  limits.requests_per_second: https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
+
+notes: >
+  Official, documented Wikimedia Analytics API (AQS). Data are aggregate pageview counts
+  available under CC0 1.0 (api-spec.json and access policy: "Data provided by the API is
+  available under the CC0 1.0 license"); documentation text itself is CC BY-SA 4.0. Use is
+  governed by the Wikimedia Foundation Terms of Use. Data start on 2015-07-01; earlier dates are
+  recorded as gaps. A descriptive User-Agent with contact information (email, URL or wiki user)
+  must be supplied via CCT_WIKIMEDIA_USER_AGENT, e.g. "my-study/1.0 (https://lab.example.edu)";
+  the collector refuses to start without it. The rate-limit page states limits apply across
+  Wikimedia REST APIs; it does not name the analytics endpoints specifically, so the
+  unauthenticated-bot tier (200 requests/min) is applied as the conservative choice. 429/503
+  responses are retried after Retry-After (or 5 s when absent). Default breakdown:
+  access=all-access, agent=user (human traffic), granularity=daily. Article titles may name
+  public figures, but records carry no information about the people viewing pages, hence
+  data_on_people: false.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Analytics API access policy, "Data licensing": "Data provided by the API is available under
+  # the CC0 1.0 license". Aggregate counts with no personal data; all fields may be published.
+  public: fields
+  public_fields:
+    pageviews: [project, article, date, granularity, access, agent, views]
+  controlled_access: true
+  sources:
+    - https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html
+  citations:
+    public: https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html#data-licensing
+    public_fields: https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html#data-licensing
+    controlled_access: https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html#data-licensing
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: 305f4e5006be6e3a6b13f8323fb7a64ade5cb9d3a4e6e802e071915d10dab18b

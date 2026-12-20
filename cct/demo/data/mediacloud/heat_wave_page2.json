@@ -1,0 +1,65 @@
+{
+ "stories": [
+  {
+   "id": "b5b85050a3f1cdd0fb4df5f174c15e9381d51346ef642c98b36f016d65d818ae",
+   "media_name": "metro-daily.example",
+   "media_url": "metro-daily.example",
+   "title": "Forecasters warn of hotter-than-normal summer",
+   "publish_date": "2026-05-28",
+   "url": "https://metro-daily.example/2026/05/28/forecasters-warn-of-hotter-than-normal-summer",
+   "language": "en",
+   "indexed_date": "2026-05-28T06:30:00"
+  },
+  {
+   "id": "a3e59dc421f9d664cb19c6a322d0ffca718889e98cd3e0e7fa20e3ceeddc2d31",
+   "media_name": "riverside-times.example",
+   "media_url": "riverside-times.example",
+   "title": "Fourth of July events scaled back as heat advisory extended",
+   "publish_date": "2026-07-03",
+   "url": "https://riverside-times.example/2026/07/03/fourth-of-july-events-scaled-back-as-heat-advisory-extended",
+   "language": "en",
+   "indexed_date": "2026-07-03T12:42:00"
+  },
+  {
+   "id": "651934ed3fb2b3feb3e32e609b6322baf5c5bbac157e0925cf7d1f49152eabfc",
+   "media_name": "metro-daily.example",
+   "media_url": "metro-daily.example",
+   "title": "Heat wave: how neighbors are checking on older residents",
+   "publish_date": "2026-07-08",
+   "url": "https://metro-daily.example/2026/07/08/heat-wave-how-neighbors-are-checking-on-older-residents",
+   "language": "en",
+   "indexed_date": "2026-07-08T13:49:00"
+  },
+  {
+   "id": "44c1ecba7d44ff6b41217c239ac99cff19b82a0b3a7020464fe8f7ae7aad3b92",
+   "media_name": "coastal-courier.example",
+   "media_url": "coastal-courier.example",
+   "title": "Schools plan for heat as summer programs continue",
+   "publish_date": "2026-07-15",
+   "url": "https://coastal-courier.example/2026/07/15/schools-plan-for-heat-as-summer-programs-continue",
+   "language": "en",
+   "indexed_date": "2026-07-15T14:56:00"
+  },
+  {
+   "id": "edb6961457576accb5b747af47da405a99389169b45b087f025c68d81b71a49d",
+   "media_name": "prairie-public-radio.example",
+   "media_url": "prairie-public-radio.example",
+   "title": "Second heat wave of the summer brings overnight lows near 85",
+   "publish_date": "2026-07-21",
+   "url": "https://prairie-public-radio.example/2026/07/21/second-heat-wave-of-the-summer-brings-overnight-lows-near-85",
+   "language": "en",
+   "indexed_date": "2026-07-21T06:03:00"
+  },
+  {
+   "id": "809e3ba065335f98a1cd3f110f077acec60a4abca6efb16e0100e968f6cc4b02",
+   "media_name": "valleygazette.example",
+   "media_url": "valleygazette.example",
+   "title": "Farmworkers describe conditions during prolonged heat wave",
+   "publish_date": "2026-07-27",
+   "url": "https://valleygazette.example/2026/07/27/farmworkers-describe-conditions-during-prolonged-heat-wave",
+   "language": "en",
+   "indexed_date": "2026-07-27T07:10:00"
+  }
+ ],
+ "pagination_token": "eyJzb3J0IjogWzE3ODMwMDAwMDBdfQ=="
+}

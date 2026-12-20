@@ -1,0 +1,87 @@
+{
+ "response": {
+  "count": 50,
+  "items": [
+   {
+    "id": 1,
+    "owner_id": -1,
+    "from_id": -1,
+    "date": 1735689600,
+    "text": "post 1",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 10,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 2,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 500
+    },
+    "attachments": [],
+    "marked_as_ads": 0,
+    "is_pinned": 1
+   },
+   {
+    "id": 105,
+    "owner_id": -1,
+    "from_id": -1,
+    "date": 1775124000,
+    "text": "post 105",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 10,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 2,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 500
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 104,
+    "owner_id": -1,
+    "from_id": -1,
+    "date": 1774008000,
+    "text": "post 104",
+    "post_type": "post",
+    "comments": {
+     "count": 3,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 10,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 2,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 500
+    },
+    "attachments": [],
+    "marked_as_ads": 0,
+    "signer_id": 777
+   }
+  ]
+ }
+}

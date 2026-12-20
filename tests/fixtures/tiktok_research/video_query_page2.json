@@ -1,0 +1,24 @@
+{
+  "data": {
+    "videos": [
+      {
+        "id": 7290000000000000003,
+        "username": "creator_three",
+        "create_time": 1696200000,
+        "region_code": "CA",
+        "video_description": "Mountain sunrise #hiking",
+        "hashtag_names": ["hiking"],
+        "view_count": 50,
+        "like_count": 5,
+        "comment_count": 0,
+        "share_count": 0,
+        "music_id": 6800000000000000003,
+        "video_duration": 9
+      }
+    ],
+    "cursor": 101,
+    "has_more": false,
+    "search_id": "7201388084379271726"
+  },
+  "error": {"code": "ok", "message": "", "log_id": "20261219000000000000000000000003"}
+}

@@ -1,0 +1,53 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "after": null,
+   "dist": 1,
+   "modhash": "",
+   "before": null,
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "id": "dmo004",
+      "name": "t3_dmo004",
+      "subreddit": "examplecity_demo",
+      "subreddit_id": "t5_demo01",
+      "author": "demo_user_19",
+      "author_fullname": "t2_19x",
+      "created_utc": 1773750600.0,
+      "edited": false,
+      "title": "Local paper: early turnout up 12% over 2022",
+      "selftext": "",
+      "url": "https://news.example/early-turnout-2026",
+      "domain": "news.example",
+      "permalink": "/r/examplecity_demo/comments/dmo004/local_paper_early_turnout_up_12/",
+      "is_self": false,
+      "score": 154,
+      "upvote_ratio": 0.93,
+      "num_comments": 0,
+      "over_18": false,
+      "spoiler": false,
+      "stickied": false,
+      "locked": false,
+      "link_flair_text": "News",
+      "removed_by_category": null,
+      "thumbnail": "default",
+      "ups": 154
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "Listing",
+  "data": {
+   "after": null,
+   "dist": 0,
+   "modhash": "",
+   "before": null,
+   "children": []
+  }
+ }
+]

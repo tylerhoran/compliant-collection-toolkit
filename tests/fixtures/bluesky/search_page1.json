@@ -1,0 +1,105 @@
+{
+  "cursor": "SCURSOR2",
+  "hitsTotal": 3,
+  "posts": [
+    {
+      "uri": "at://did:plc:alice000000000000000000/app.bsky.feed.post/3ks0000000001",
+      "cid": "bafyreicid3ks0000000001",
+      "author": {
+        "did": "did:plc:alice000000000000000000",
+        "handle": "alice.bsky.social",
+        "displayName": "Example alice",
+        "avatar": "https://cdn.bsky.app/img/avatar/plain/x/y@jpeg",
+        "labels": [],
+        "createdAt": "2023-05-01T00:00:00.000Z"
+      },
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "text": "Voting in #election today",
+        "createdAt": "2026-03-30T18:00:00.000Z",
+        "langs": [
+          "en"
+        ],
+        "embed": {
+          "$type": "app.bsky.embed.record",
+          "record": {
+            "uri": "at://did:plc:bob00000000000000000000/app.bsky.feed.post/3kq0000000001",
+            "cid": "bafyquoted"
+          }
+        },
+        "facets": [
+          {
+            "index": {
+              "byteStart": 10,
+              "byteEnd": 19
+            },
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#tag",
+                "tag": "election"
+              }
+            ]
+          },
+          {
+            "index": {
+              "byteStart": 0,
+              "byteEnd": 5
+            },
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#link",
+                "uri": "https://example.org"
+              }
+            ]
+          }
+        ],
+        "tags": [
+          "civics"
+        ]
+      },
+      "replyCount": 2,
+      "repostCount": 3,
+      "likeCount": 12,
+      "quoteCount": 1,
+      "indexedAt": "2026-03-30T18:00:01.234Z",
+      "labels": []
+    },
+    {
+      "uri": "at://did:plc:bob00000000000000000000/app.bsky.feed.post/3ks0000000002",
+      "cid": "bafyreicid3ks0000000002",
+      "author": {
+        "did": "did:plc:bob00000000000000000000",
+        "handle": "bob.example.com",
+        "displayName": "Example bob",
+        "avatar": "https://cdn.bsky.app/img/avatar/plain/x/y@jpeg",
+        "labels": [],
+        "createdAt": "2023-05-01T00:00:00.000Z"
+      },
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "text": "reply text",
+        "createdAt": "2026-03-29T10:00:00Z",
+        "langs": [
+          "en",
+          "es"
+        ],
+        "reply": {
+          "root": {
+            "uri": "at://did:plc:bob00000000000000000000/app.bsky.feed.post/3kroot",
+            "cid": "bafyroot"
+          },
+          "parent": {
+            "uri": "at://did:plc:bob00000000000000000000/app.bsky.feed.post/3kparent",
+            "cid": "bafyparent"
+          }
+        }
+      },
+      "replyCount": 0,
+      "repostCount": 0,
+      "likeCount": 0,
+      "quoteCount": 0,
+      "indexedAt": "2026-03-29T10:00:02Z",
+      "labels": []
+    }
+  ]
+}

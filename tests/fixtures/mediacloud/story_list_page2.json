@@ -1,0 +1,4 @@
+{"stories": [
+  {"id": "aa11bb22cc33dd44ee55ff6677889900aa11bb22cc33dd44ee55ff6677889900", "media_name": "example-news.com", "media_url": "example-news.com", "title": "Drought hits farmers", "publish_date": "2026-03-02", "url": "https://example-news.com/drought", "language": "en", "indexed_date": "2026-03-02T09:15:00"},
+  {"id": "bb11bb22cc33dd44ee55ff6677889900aa11bb22cc33dd44ee55ff6677889900", "media_name": "undated.example", "media_url": "undated.example", "title": "Undated item", "publish_date": null, "url": "https://undated.example/x", "language": "en", "indexed_date": "2026-03-02T10:00:00"}
+], "pagination_token": null}

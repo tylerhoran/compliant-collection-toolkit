@@ -1,0 +1,40 @@
+{
+ "data": {
+  "comments": [
+   {
+    "id": 7610000000000000111,
+    "video_id": 7600000000000000014,
+    "text": "Finally someone explains it without yelling",
+    "like_count": 920,
+    "reply_count": 4,
+    "parent_comment_id": 7600000000000000014,
+    "create_time": 1791830700
+   },
+   {
+    "id": 7610000000000000112,
+    "video_id": 7600000000000000014,
+    "text": "What does it mean for renters though?",
+    "like_count": 640,
+    "reply_count": 9,
+    "parent_comment_id": 7600000000000000014,
+    "create_time": 1791833400
+   },
+   {
+    "id": 7610000000000000113,
+    "video_id": 7600000000000000014,
+    "text": "Source for the emissions numbers?",
+    "like_count": 210,
+    "reply_count": 3,
+    "parent_comment_id": 7600000000000000014,
+    "create_time": 1791879300
+   }
+  ],
+  "cursor": 3,
+  "has_more": false
+ },
+ "error": {
+  "code": "ok",
+  "message": "",
+  "log_id": "20261219000000000000000000000023"
+ }
+}

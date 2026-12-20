@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": 403,
+    "message": "The video identified by the <code><a href=\"/youtube/v3/docs/commentThreads/list#videoId\">videoId</a></code> parameter has disabled comments.",
+    "errors": [{"message": "The video has disabled comments.", "domain": "youtube.commentThread", "reason": "commentsDisabled", "location": "videoId", "locationType": "parameter"}]
+  }
+}

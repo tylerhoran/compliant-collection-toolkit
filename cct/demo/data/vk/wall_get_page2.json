@@ -1,0 +1,147 @@
+{
+ "response": {
+  "count": 12,
+  "items": [
+   {
+    "id": 54,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1793269200,
+    "text": "Members report crowding on bus 3 after the school schedule change. Share your experience in the comments.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 98,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 7,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 6400
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 53,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1792681200,
+    "text": "Draft fare reform published: single ticket price unchanged, monthly pass up 10%, discounts for students and pensioners kept.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 265,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 104,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 15300
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 52,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1791964200,
+    "text": "Repost from the regional news desk about the new electric buses.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 73,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 5,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 4100
+    },
+    "attachments": [],
+    "marked_as_ads": 0,
+    "copy_history": [
+     {
+      "id": 2201,
+      "owner_id": -900000003,
+      "from_id": -900000003,
+      "date": 1791960600,
+      "post_type": "post",
+      "text": "(original post)"
+     }
+    ]
+   },
+   {
+    "id": 51,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1791052200,
+    "text": "Photos from the cycling-and-transit festival this weekend (thank you to everyone who came!).",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 129,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 9,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 5600
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 50,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1790506800,
+    "text": "Summer timetable ends on September 30.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 61,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 3,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 3900
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Collector demos{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>Collector demos</h1>
+    <p class="lede">Watch every catalog collector run through the real pipeline, offline, on {{ ui.term("synthetic", "synthetic") }} API responses. The verdict column is what a real researcher would get from <code>cct check</code> today.</p>
+  </div>
+  <form method="post" action="/demos/run-all" data-busy="Running all replays…">
+    <button class="btn primary lg" type="submit">▶ Run all demos</button>
+  </form>
+</div>
+
+<div class="banner replay"><p><b>Synthetic data, offline replay.</b> No network, no credentials, no real people. A demo running successfully says the collector works; it does not mean the platform is cleared for real use.</p></div>
+
+{% if summary.ran %}
+<div class="panel" role="status">
+  <ul class="status-line">
+    <li><b>{{ summary.ran }}</b> of {{ summary.total }} demos run</li>
+    <li><span class="chip ok">PASS</span> <b>{{ summary.pass }}</b> would pass the compliance check for real use</li>
+    <li><span class="chip bad">Blocked</span> <b>{{ summary.blocked }}</b> blocked for real use{% if summary.needs_review %} ({{ summary.needs_review }} because the platform's terms are not yet reviewed){% endif %}</li>
+    {% if summary.errors %}<li><span class="chip bad">error</span> <b>{{ summary.errors }}</b> demo errors</li>{% endif %}
+  </ul>
+</div>
+{% else %}
+<p class="muted">No demos have run yet in this session. Run them all (about two seconds) or one at a time.</p>
+{% endif %}
+
+<div class="table-wrap">
+  <table class="data matrix">
+    <caption class="visually-hidden">Collector demos and their real-use verdicts</caption>
+    <thead><tr><th scope="col">Platform</th><th scope="col">Demo scenario</th><th scope="col">Real-use verdict</th><th scope="col" class="num">Records</th><th scope="col" class="num">API calls</th><th scope="col" class="num">Gaps {{ ui.help("gap", "gaps") }}</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+    <tbody>
+    {% for c, sc, res in rows %}
+      <tr>
+        <th scope="row"><a href="/platforms/{{ c.name }}"><b>{{ c.display }}</b></a><br><span class="muted xs">{{ 'official API' if c.kind == 'api' else 'browser-capture import' }}</span></th>
+        <td>{{ sc.title }}</td>
+        {% if res %}
+          {% set errs = res.real_report.errors %}
+          <td>{% if res.real_report.ok %}<span class="chip ok">PASS</span>{% else %}<span class="chip bad">Blocked</span><br><span class="xs muted">{{ code_labels.get(errs[0].code, errs[0].code.replace('_', ' ')) }}{% if errs | length > 1 %} (+{{ errs | length - 1 }} more){% endif %}</span>{% endif %}</td>
+          <td class="num">{{ res.record_counts.values() | sum }}<br><span class="muted xs">{% for t, n in res.record_counts.items() %}{{ n }} {{ t }}{% if not loop.last %} · {% endif %}{% endfor %}</span></td>
+          <td class="num">{{ res.calls | length }}</td>
+          <td class="num">{% if res.error %}<span class="chip bad">error</span>{% else %}{{ res.manifest.gaps | length if res.manifest else '—' }}{% endif %}</td>
+          <td><a class="btn" href="/demo/{{ c.name }}">Open<span class="visually-hidden"> {{ c.display }} demo</span></a></td>
+        {% else %}
+          <td colspan="4" class="muted">Not run yet</td>
+          <td><form method="post" action="/demo/{{ c.name }}" data-busy="Running…"><button class="btn" type="submit">▶ Run<span class="visually-hidden"> {{ c.display }} demo</span></button></form></td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

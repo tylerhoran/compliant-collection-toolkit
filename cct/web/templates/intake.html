@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Project intake{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Step 1 of the workflow</p>
+    <h1>Project intake</h1>
+    <p class="lede">Answer a short interview about your study. cct turns your answers into a {{ ui.term("spec", "project spec") }} and checks it against the platform rules.</p>
+  </div>
+  <div class="head-actions">
+    <form method="post" action="/intake/assist">
+      {% if state.assist %}
+        <input type="hidden" name="on" value="0"><button class="btn" type="submit" aria-pressed="true" title="Record replies exactly as typed">AI assistant: on</button>
+      {% else %}
+        <input type="hidden" name="on" value="1"><button class="btn" type="submit" aria-pressed="false" {% if not assist_available %}disabled aria-describedby="assist-why"{% endif %}>AI assistant: off</button>
+      {% endif %}
+    </form>
+    <form method="post" action="/intake/reset"><button class="btn quiet" type="submit">Start over</button></form>
+  </div>
+</div>
+{% if not assist_available %}<p class="small muted" id="assist-why" style="margin-top:calc(-1 * var(--s3))">The optional Claude assistant is off: {{ assist_why }} Without it, intake works fully offline.</p>{% endif %}
+
+<ol class="stepper" aria-label="Intake progress">
+  {% for st in steps %}
+  <li class="{{ st.state }}" {% if st.state == 'current' %}aria-current="step"{% endif %}>
+    <span class="num" aria-hidden="true">{% if st.state == 'done' %}✓{% else %}{{ loop.index }}{% endif %}</span>
+    <span class="lbl">{{ st.title }}<span class="visually-hidden"> ({{ {'done': 'completed', 'current': 'current step', 'todo': 'not started'}[st.state] }})</span></span>
+  </li>
+  {% endfor %}
+</ol>
+
+<div class="cols chat-cols">
+  <section class="panel chat" aria-label="Intake conversation">
+    {% set cur = steps | selectattr("state", "equalto", "current") | first %}
+    <div class="chat-head">
+      <span class="now">{% if cur %}<b>{{ cur.title }}</b>{% endif %} <span class="muted">· {{ answered }} answer{{ 's' if answered != 1 }} recorded</span></span>
+      <form method="post" action="/intake/undo"><button class="btn quiet" type="submit" {% if not answered %}disabled{% endif %}>← Back one question</button></form>
+    </div>
+    <div class="chat-log" role="log" aria-label="Conversation" tabindex="0">
+      {% set last_bot = namespace(i=-1) %}
+      {% for m in state.messages %}{% if m.role == 'bot' %}{% set last_bot.i = loop.index0 %}{% endif %}{% endfor %}
+      {% for m in state.messages %}
+        {% if m.role == 'note' %}
+          {% set rec = m.text.startswith('Recorded ') %}
+          <div class="msg note{% if rec %} recorded{% endif %}">{% if rec %}<span aria-hidden="true">✓ </span>{% endif %}{{ m.text }}</div>
+        {% else %}
+          <div class="msg {{ m.role }}{% if loop.index0 == last_bot.i and prompt %} latest{% endif %}">
+            <div class="bubble"><span class="visually-hidden">{{ 'cct:' if m.role == 'bot' else 'You:' }} </span>{{ m.text }}{% if m.help %}<div class="help">{{ m.help }}</div>{% endif %}</div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if state.pending %}
+      <form method="post" action="/intake/confirm" class="composer" aria-label="Confirm the assistant's suggestion">
+        <button class="btn primary" name="accept" value="yes" type="submit">Yes, record it</button>
+        <button class="btn" name="accept" value="no" type="submit">No, I'll type it</button>
+      </form>
+    {% elif prompt %}
+      {% set has_default = prompt.default not in (none, '', []) %}
+      <div class="composer-wrap">
+        {% if type_hints.get(prompt.type) %}<p class="hint" id="q-hint" style="margin:0">{{ type_hints[prompt.type] }}{% if has_default and prompt.type not in ('bool', 'multi') %} Suggested: <b>{{ prompt.default | display | truncate(60) }}</b>.{% endif %}</p>{% endif %}
+        {% if prompt.type == 'bool' %}
+          <form method="post" action="/intake/reply" class="quick" aria-label="Quick replies">
+            <input type="hidden" name="exact" value="1">
+            <button class="chip-btn{% if prompt.default is sameas true %} suggested{% endif %}" name="text" value="yes" type="submit">Yes</button>
+            <button class="chip-btn{% if prompt.default is sameas false %} suggested{% endif %}" name="text" value="no" type="submit">No</button>
+          </form>
+        {% elif prompt.type == 'choice' and prompt.choices %}
+          <form method="post" action="/intake/reply" class="quick" aria-label="Quick replies">
+            <input type="hidden" name="exact" value="1">
+            {% for c in prompt.choices %}<button class="chip-btn{% if c == prompt.default %} suggested{% endif %}" name="text" value="{{ c }}" type="submit">{{ c.replace('_', ' ') }}{% if c == prompt.default %}<span class="visually-hidden"> (suggested)</span>{% endif %}</button>{% endfor %}
+          </form>
+        {% elif prompt.type == 'multi' and prompt.choices %}
+          <form method="post" action="/intake/reply">
+            <fieldset class="quick">
+              <legend class="visually-hidden">{{ prompt.text }}</legend>
+              {% set dflt = prompt.default or [] %}
+              {% for c in prompt.choices %}<label class="chip-check"><input type="checkbox" name="pick" value="{{ c }}" {% if c in dflt %}checked{% endif %}> {{ c }}</label>{% endfor %}
+              <button class="btn primary" type="submit">Use selected</button>
+            </fieldset>
+          </form>
+        {% endif %}
+        <form method="post" action="/intake/reply" class="composer">
+          <label for="reply" class="visually-hidden">{{ prompt.text }}</label>
+          <input id="reply" type="text" name="text" autocomplete="off" {% if type_hints.get(prompt.type) %}aria-describedby="q-hint"{% endif %}
+                 placeholder="{% if state.assist %}Answer in your own words…{% elif prompt.type == 'date' %}YYYY-MM-DD{% elif prompt.type in ('list', 'multi') %}Separate with commas{% elif prompt.type in ('choice', 'bool') %}…or type your answer{% else %}Type your answer{% endif %}">
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+        <div class="composer-foot">
+          {% if has_default %}
+            <form method="post" action="/intake/reply"><input type="hidden" name="exact" value="1"><button class="linkish" type="submit">Use the suggested answer{% if prompt.type != 'multi' %} ({{ prompt.default | display | truncate(40) }}){% else %} (all listed){% endif %}</button></form>
+          {% elif prompt.type in ('text', 'list', 'date', 'int') %}
+            <form method="post" action="/intake/reply"><input type="hidden" name="exact" value="1"><button class="linkish" type="submit">Skip this question</button></form>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <div>
+    {% if result %}
+      {% set real = result.report %}
+      <section class="panel done-card" aria-labelledby="done-h">
+        <h2 id="done-h">Intake complete: your draft spec is ready</h2>
+        <p class="hint">{{ answered }} answers recorded. Here is how it fares against the platform rules and the institution policy.</p>
+        {{ ui.verdict(real, result.policy.institution if result.policy else '', heading="h3") }}
+        <h3>Next steps</h3>
+        <ol class="next-steps">
+          <li><div><b>Save the spec.</b> Keep it with your project; its fingerprint ties every future run to these answers.
+            <div class="row"><a class="btn primary" href="/intake/spec.yaml">Download spec.yaml</a></div></div></li>
+          <li><div><b>{{ 'Fine-tune it' if real.ok else 'Fix the blocking errors' }}</b> in the spec checker, or go back and change answers on the left.
+            <div class="row"><form method="post" action="/check"><textarea name="spec_text" hidden>{{ spec_yaml }}</textarea><button class="btn" type="submit">Edit in spec checker</button></form></div></div></li>
+          <li><div><b>Share the drafts</b> below with your IRB contact, after editing them. On your machine, <code>cct build spec.yaml</code> then assembles the pipeline.</div></li>
+        </ol>
+      </section>
+      <section class="panel" aria-labelledby="spec-h">
+        <h2 id="spec-h">Draft spec</h2>
+        <pre class="code" tabindex="0">{{ spec_yaml }}</pre>
+      </section>
+      {% if result.config %}
+      <section class="panel" aria-labelledby="pipe-h">
+        <h2 id="pipe-h">Pipeline the assembler would build</h2>
+        {% for sc in result.config.sources %}{{ ui.pipeline(sc.collector, sc.stages | map(attribute="name") | list) }}{% endfor %}
+      </section>
+      {% endif %}
+      <section class="panel" aria-labelledby="rep-h">
+        <h2 id="rep-h">Full report</h2>
+        {{ ui.findings(real) }}
+      </section>
+      {% if result.docs %}{{ ui.paperwork(result.docs, "intdoc") }}{% endif %}
+    {% elif state.error %}
+      <div class="banner bad" role="alert"><p><b>Not a valid spec yet.</b> {{ state.error }}. Use <b>Change</b> next to the answer below to fix it.</p></div>
+    {% endif %}
+
+    {% if not result %}
+    <section class="panel answers" aria-labelledby="ans-h">
+      <div class="section-head"><h2 id="ans-h">Your answers <span class="count">{{ answered }}</span></h2></div>
+      {% if groups %}
+        <p class="hint">To change an answer, choose <b>Change</b>. That question is asked again, and later answers are cleared.</p>
+        {% for title, rows in groups %}
+        <h3>{{ title }}</h3>
+        <table class="mini">
+          {% for key, label, value in rows %}<tr><th scope="row">{{ label }}</th><td>{{ value | display }}</td><td class="rev"><form method="post" action="/intake/revise"><input type="hidden" name="key" value="{{ key }}"><button class="linkish" type="submit">Change<span class="visually-hidden"> {{ label }}</span></button></form></td></tr>{% endfor %}
+        </table>
+        {% endfor %}
+      {% else %}
+        <p class="hint">Nothing yet. Answers appear here, grouped by section, as you go. Platform questions (targets, fields, identifiers) come from each platform's rules file, so they change with the platforms you pick.</p>
+      {% endif %}
+    </section>
+    <section class="panel sunk small" aria-labelledby="priv-h">
+      <h2 id="priv-h" class="small" style="font-family:var(--sans)">What happens to your answers</h2>
+      <ul class="plain-list">
+        <li>Each reply is checked by the same parser as <code>cct intake</code>; invalid answers are asked again.</li>
+        <li>Only fields allowed by the platform's rules file are offered.</li>
+        <li>The optional assistant only suggests answers you confirm. It can't change rules, collection code or the compliance result.</li>
+        <li>Answers stay in this local server's memory; nothing is written to disk until you download the spec.</li>
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+<script>
+  (function () {
+    var log = document.querySelector('.chat-log'); if (log) log.scrollTop = log.scrollHeight;
+    var input = document.getElementById('reply');
+    if (input && document.referrer && new URL(document.referrer).pathname.indexOf('/intake') === 0) input.focus({ preventScroll: true });
+  })();
+</script>
+{% endblock %}

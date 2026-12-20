@@ -1,0 +1,93 @@
+{
+ "response": {
+  "count": 7,
+  "current_level_count": 7,
+  "can_post": true,
+  "items": [
+   {
+    "id": 901,
+    "from_id": 910000201,
+    "date": 1795888320,
+    "text": "Finally! I have been waiting for this for ten years.",
+    "post_id": 58,
+    "owner_id": -900000001,
+    "parents_stack": [],
+    "likes": {
+     "count": 54,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 1,
+     "items": [],
+     "can_post": true
+    }
+   },
+   {
+    "id": 902,
+    "from_id": 910000202,
+    "date": 1795889400,
+    "text": "Spring start means the opening will be in 2029 at best.",
+    "post_id": 58,
+    "owner_id": -900000001,
+    "parents_stack": [],
+    "likes": {
+     "count": 31,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 2,
+     "items": [],
+     "can_post": true
+    }
+   },
+   {
+    "id": 903,
+    "from_id": 910000203,
+    "date": 1795890300,
+    "text": "Will they keep the bus routes while the tracks are built?",
+    "post_id": 58,
+    "owner_id": -900000001,
+    "parents_stack": [],
+    "likes": {
+     "count": 12,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    }
+   },
+   {
+    "id": 904,
+    "date": 1795892520,
+    "deleted": true,
+    "text": "",
+    "post_id": 58,
+    "owner_id": -900000001
+   },
+   {
+    "id": 905,
+    "from_id": 910000205,
+    "date": 1795898400,
+    "text": "The northern districts need this more than any other part of the city.",
+    "post_id": 58,
+    "owner_id": -900000001,
+    "parents_stack": [],
+    "likes": {
+     "count": 40,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    }
+   }
+  ]
+ }
+}

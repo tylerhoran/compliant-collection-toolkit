@@ -1,0 +1,114 @@
+{
+ "response": {
+  "items": [
+   {
+    "id": 311,
+    "owner_id": 910000301,
+    "from_id": 910000301,
+    "date": 1795986000,
+    "text": "Read the tram extension decision. Glad, but worried about construction noise near our school.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 23,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 1,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 640
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 2240,
+    "owner_id": -900000003,
+    "from_id": -900000003,
+    "date": 1795888800,
+    "text": "Regional news: council approves tram line extension, 2.1 km and four new stops.",
+    "post_type": "post",
+    "comments": {
+     "count": 4,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 302,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 57,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 24100
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 58,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1795887000,
+    "text": "The city council approved the tram line extension to the northern districts. Construction is planned to start in spring. What do you think?",
+    "post_type": "post",
+    "comments": {
+     "count": 7,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 412,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 88,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 18400
+    },
+    "attachments": [],
+    "marked_as_ads": 0,
+    "signer_id": 910000101
+   },
+   {
+    "id": 87,
+    "owner_id": 910000302,
+    "from_id": 910000302,
+    "date": 1795160700,
+    "text": "My commute would drop from 50 to 20 minutes with the tram line extension.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 41,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 2,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 900
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   }
+  ],
+  "count": 4,
+  "total_count": 6,
+  "next_from": "4/-900000003_2231"
+ }
+}

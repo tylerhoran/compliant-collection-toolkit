@@ -1,0 +1,17 @@
+{{ draft_header }}
+
+# Draft Methods: Data Collection
+
+{% for s in sources %}
+{% set kinds = [] %}{% for kind, vals in s.targets.items() %}{% set _ = kinds.append(vals | length ~ " " ~ kind) %}{% endfor %}
+We collected {{ s.record_types.keys() | join(" and ") }} records from {{ s.platform | platform_name }} for {{ kinds | join(" and ") }} published between {{ s.window_start }} and {{ s.window_end }} (UTC), using the {{ s.api_name }} through the cct toolkit ({{ s.collector }}; catalog {{ catalog_version }}).
+{% endfor %}
+Collection was configured by a versioned project specification (SHA-256 `{{ spec_hash[:12] }}`). Before any pipeline was assembled, the specification was checked automatically against machine-readable platform rules (last reviewed {% for s in sources %}{{ s.platform }}: {{ s.rules.last_reviewed }}{% if not loop.last %}, {% endif %}{% endfor %}) and against institutional policy.
+{% if spec.privacy.pseudonymize %}
+Account identifiers ({{ spec.privacy.pseudonymize | join(", ") }}) were replaced at the point of collection with keyed HMAC-SHA256 pseudonyms. {% if vault_used %}Raw identifiers were never stored in the dataset; original post keys were held separately, with the pseudonymization key, solely to remove content deleted on the platform.{% else %}Raw identifiers were never stored.{% endif +%}
+{% endif %}
+Every record carries provenance metadata, including the collection timestamp and the API and collector versions. Known gaps, such as unavailable content, quota interruptions and missing message identifiers, were logged in per-run manifests; we report them in [Supplementary Table X].
+{% if spec.retention.delete_after_days %}
+In line with platform terms{% if policy %} and {{ policy.institution }} policy{% endif %}, data were retained for at most {{ spec.retention.delete_after_days }} days{% if spec.retention.honor_platform_deletions %}, and content that was deleted on the platform was removed from the dataset{% endif %}.
+{% endif %}
+The study was {% if spec.project.irb.status.value == "approved" %}approved by{% elif spec.project.irb.status.value == "exempt" %}determined exempt by{% else %}[submitted to]{% endif %} the {{ spec.project.institution or "[institution]" }} IRB{% if spec.project.irb.protocol_id %} (protocol {{ spec.project.irb.protocol_id }}){% endif %}. [Confirm this wording against the IRB determination letter.]

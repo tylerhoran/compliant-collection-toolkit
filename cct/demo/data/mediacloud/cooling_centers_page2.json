@@ -1,0 +1,35 @@
+{
+ "stories": [
+  {
+   "id": "bfebcddbe12f6eeb6440d39319742f3ba586094beccf21fae1abc58cc9bb920f",
+   "media_name": "valleygazette.example",
+   "media_url": "valleygazette.example",
+   "title": "Cooling centers in rural towns struggle with staffing",
+   "publish_date": "2026-07-30",
+   "url": "https://valleygazette.example/2026/07/30/cooling-centers-in-rural-towns-struggle-with-staffing",
+   "language": "en",
+   "indexed_date": "2026-07-30T11:08:00"
+  },
+  {
+   "id": "e4b15f2ae6fcc715899c0f4b9f3793e40a4d3451ef87d59c577c15915224f14c",
+   "media_name": "riverside-times.example",
+   "media_url": "riverside-times.example",
+   "title": "Survey: many residents did not know cooling centers existed",
+   "publish_date": "2026-08-14",
+   "url": "https://riverside-times.example/2026/08/14/survey-many-residents-did-not-know-cooling-centers-existed",
+   "language": "en",
+   "indexed_date": "2026-08-14T12:15:00"
+  },
+  {
+   "id": "238702455faf0523d15842e542c5c19d9b60b16cc70dddcc7e14b55de86e4a20",
+   "media_name": "metro-daily.example",
+   "media_url": "metro-daily.example",
+   "title": "City considers year-round cooling center network",
+   "publish_date": "2026-08-25",
+   "url": "https://metro-daily.example/2026/08/25/city-considers-year-round-cooling-center-network",
+   "language": "en",
+   "indexed_date": "2026-08-25T13:22:00"
+  }
+ ],
+ "pagination_token": null
+}

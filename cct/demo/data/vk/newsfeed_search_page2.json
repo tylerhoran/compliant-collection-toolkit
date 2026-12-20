@@ -1,0 +1,60 @@
+{
+ "response": {
+  "items": [
+   {
+    "id": 2231,
+    "owner_id": -900000003,
+    "from_id": -900000003,
+    "date": 1793615400,
+    "text": "Explainer: the three options for the tram line extension and their costs.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 188,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 34,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 13900
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 19,
+    "owner_id": 910000303,
+    "from_id": 910000303,
+    "date": 1792340400,
+    "text": "Petition for the tram line extension reached 5,000 signatures.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 97,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 26,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 2100
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   }
+  ],
+  "count": 2,
+  "total_count": 6
+ }
+}

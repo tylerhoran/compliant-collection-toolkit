@@ -1,0 +1,65 @@
+{
+ "stories": [
+  {
+   "id": "8b3a253dc6c2f0aed96e4254ecf3eef7784a355f59f0e9d0976133c8be2db66d",
+   "media_name": "valleygazette.example",
+   "media_url": "valleygazette.example",
+   "title": "Early-season heat wave prompts first excessive heat warning of the year",
+   "publish_date": "2026-06-04",
+   "url": "https://valleygazette.example/2026/06/04/early-season-heat-wave-prompts-first-excessive-heat-warning-",
+   "language": "en",
+   "indexed_date": "2026-06-04T06:00:00"
+  },
+  {
+   "id": "1387d5b6587796d9d1bf0cbe90e4d61a48e197106efdfb17a08b67101ef52f0f",
+   "media_name": "riverside-times.example",
+   "media_url": "riverside-times.example",
+   "title": "County opens cooling centers as temperatures climb past 100 degrees",
+   "publish_date": "2026-06-09",
+   "url": "https://riverside-times.example/2026/06/09/county-opens-cooling-centers-as-temperatures-climb-past-100-",
+   "language": "en",
+   "indexed_date": "2026-06-09T07:07:00"
+  },
+  {
+   "id": "0b5f9524a92ae35d42f77e0858b8514528b4620884c0a041f4910776275429d8",
+   "media_name": "metro-daily.example",
+   "media_url": "metro-daily.example",
+   "title": "Doctors urge outdoor workers to take shade breaks during heat wave",
+   "publish_date": "2026-06-12",
+   "url": "https://metro-daily.example/2026/06/12/doctors-urge-outdoor-workers-to-take-shade-breaks-during-hea",
+   "language": "en",
+   "indexed_date": "2026-06-12T08:14:00"
+  },
+  {
+   "id": "4ead6c2b0cbeb980413f8358d75b0a86dca9eb24749a86bbf4687c28a7ab6035",
+   "media_name": "coastal-courier.example",
+   "media_url": "coastal-courier.example",
+   "title": "City council weighs heat action plan after record June temperatures",
+   "publish_date": "2026-06-18",
+   "url": "https://coastal-courier.example/2026/06/18/city-council-weighs-heat-action-plan-after-record-june-tempe",
+   "language": "en",
+   "indexed_date": "2026-06-18T09:21:00"
+  },
+  {
+   "id": "19c626a68efd591ad3a91aa883b10f85db4ef371291ac61886d5c35eae57c4d1",
+   "media_name": "prairie-public-radio.example",
+   "media_url": "prairie-public-radio.example",
+   "title": "Heat wave strains power grid; utility asks residents to conserve",
+   "publish_date": "2026-06-23",
+   "url": "https://prairie-public-radio.example/2026/06/23/heat-wave-strains-power-grid-utility-asks-residents-to-conse",
+   "language": "en",
+   "indexed_date": "2026-06-23T10:28:00"
+  },
+  {
+   "id": "3e7fc1ab9fb3ac11bf24793eccf5a8742aa10198dc0dda32e9c02e231371b735",
+   "media_name": "valleygazette.example",
+   "media_url": "valleygazette.example",
+   "title": "Emergency rooms report spike in heat-related illness visits",
+   "publish_date": "2026-06-29",
+   "url": "https://valleygazette.example/2026/06/29/emergency-rooms-report-spike-in-heat-related-illness-visits",
+   "language": "en",
+   "indexed_date": "2026-06-29T11:35:00"
+  }
+ ],
+ "pagination_token": "eyJzb3J0IjogWzE3ODEwMDAwMDBdfQ=="
+}

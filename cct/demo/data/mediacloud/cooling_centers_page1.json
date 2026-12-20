@@ -1,0 +1,45 @@
+{
+ "stories": [
+  {
+   "id": "5701108d0f642a45f5347adae1cf955f1bf84a24f468a319b37bdf169a4b93f1",
+   "media_name": "riverside-times.example",
+   "media_url": "riverside-times.example",
+   "title": "Where to find cooling centers this week",
+   "publish_date": "2026-06-10",
+   "url": "https://riverside-times.example/2026/06/10/where-to-find-cooling-centers-this-week",
+   "language": "en",
+   "indexed_date": "2026-06-10T07:40:00"
+  },
+  {
+   "id": "95335eb1c582b6ed453ff64816bd0494c37d383be0133d86549b69416cef1529",
+   "media_name": "metro-daily.example",
+   "media_url": "metro-daily.example",
+   "title": "Libraries extend hours to serve as cooling centers",
+   "publish_date": "2026-06-24",
+   "url": "https://metro-daily.example/2026/06/24/libraries-extend-hours-to-serve-as-cooling-centers",
+   "language": "en",
+   "indexed_date": "2026-06-24T08:47:00"
+  },
+  {
+   "id": "02ec040a49fa3866a6cdf21e4927b472689b72516b06d40870124dc86262061f",
+   "media_name": "coastal-courier.example",
+   "media_url": "coastal-courier.example",
+   "title": "Cooling center attendance doubles during holiday weekend",
+   "publish_date": "2026-07-05",
+   "url": "https://coastal-courier.example/2026/07/05/cooling-center-attendance-doubles-during-holiday-weekend",
+   "language": "en",
+   "indexed_date": "2026-07-05T09:54:00"
+  },
+  {
+   "id": "76ff6b363bef74a6106dccd0286b0232fd00d5767ad21d0ef9a2ff4639ce4421",
+   "media_name": "prairie-public-radio.example",
+   "media_url": "prairie-public-radio.example",
+   "title": "Volunteers run shuttle service to cooling centers",
+   "publish_date": "2026-07-19",
+   "url": "https://prairie-public-radio.example/2026/07/19/volunteers-run-shuttle-service-to-cooling-centers",
+   "language": "en",
+   "indexed_date": "2026-07-19T10:01:00"
+  }
+ ],
+ "pagination_token": "eyJzb3J0IjogWzE3ODIwMDAwMDBdfQ=="
+}

@@ -1,0 +1,15 @@
+{
+  "channel": {"id": 1001, "username": "example"},
+  "messages": [
+    {"id": 10, "date": "2025-12-31T23:00:00Z", "message": "before window", "views": 5},
+    {"id": 11, "date": "2026-01-02T08:00:00Z", "message": "Hello channel", "views": 120, "forwards": 4,
+     "post_author": "Editor A", "replies": 2},
+    {"id": 12, "date": "2026-01-02T09:00:00Z", "service": true},
+    {"id": 14, "date": "2026-01-05T10:00:00Z", "message": "Forwarded post", "views": 80,
+     "fwd_from_channel": 7777, "reply_to": 11, "media": "photo"},
+    {"id": 15, "date": "2026-02-10T10:00:00Z", "message": "Signed by a user", "from_user": 4242,
+     "edit_date": "2026-02-10T11:00:00Z", "grouped_id": 99},
+    {"id": 16, "date": "2026-03-31T23:59:00Z", "message": "Last in window"},
+    {"id": 17, "date": "2026-04-01T00:00:01Z", "message": "after window"}
+  ]
+}

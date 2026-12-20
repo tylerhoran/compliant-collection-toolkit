@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "status": 200,
+    "msg": "OK"
+  },
+  "response": {
+    "blog": {
+      "name": "exampleblog",
+      "title": "Example",
+      "posts": 4,
+      "url": "https://exampleblog.tumblr.com/",
+      "uuid": "t:exampleblogUUID",
+      "updated": 1774828800
+    },
+    "posts": [
+      {
+        "type": "text",
+        "blog_name": "exampleblog",
+        "blog": {
+          "name": "exampleblog",
+          "title": "Example",
+          "url": "https://exampleblog.tumblr.com/",
+          "uuid": "t:exampleblogUUID",
+          "updated": 1771113600
+        },
+        "id": 8001,
+        "id_string": "8001",
+        "post_url": "https://exampleblog.tumblr.com/post/8001/slug",
+        "slug": "slug",
+        "date": "2026-02-15 00:00:00 GMT",
+        "timestamp": 1771113600,
+        "state": "published",
+        "format": "html",
+        "reblog_key": "abcDEF12",
+        "tags": [
+          "climate",
+          "news"
+        ],
+        "short_url": "https://tmblr.co/Z8001",
+        "summary": "Summary 8001",
+        "should_open_in_legacy": true,
+        "note_count": 12,
+        "title": "Title 8001",
+        "body": "Body 8001",
+        "can_like": false,
+        "can_reblog": false,
+        "display_avatar": true,
+        "parent_post_url": "https://source.tumblr.com/post/1"
+      },
+      {
+        "type": "text",
+        "blog_name": "exampleblog",
+        "blog": {
+          "name": "exampleblog",
+          "title": "Example",
+          "url": "https://exampleblog.tumblr.com/",
+          "uuid": "t:exampleblogUUID",
+          "updated": 1761955200
+        },
+        "id": 8002,
+        "id_string": "8002",
+        "post_url": "https://exampleblog.tumblr.com/post/8002/slug",
+        "slug": "slug",
+        "date": "2025-11-01 00:00:00 GMT",
+        "timestamp": 1761955200,
+        "state": "published",
+        "format": "html",
+        "reblog_key": "abcDEF12",
+        "tags": [
+          "climate",
+          "news"
+        ],
+        "short_url": "https://tmblr.co/Z8002",
+        "summary": "Summary 8002",
+        "should_open_in_legacy": true,
+        "note_count": 12,
+        "title": "Title 8002",
+        "body": "Body 8002",
+        "can_like": false,
+        "can_reblog": false,
+        "display_avatar": true
+      }
+    ],
+    "total_posts": 4
+  }
+}

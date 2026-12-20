@@ -1,0 +1,220 @@
+{
+ "cursor": "DEMO_S2",
+ "hitsTotal": 14,
+ "posts": [
+  {
+   "uri": "at://did:plc:demoresidentone222222222/app.bsky.feed.post/3ldemo222222k",
+   "cid": "bafyreidemo3ldemo222222k",
+   "author": {
+    "did": "did:plc:demoresidentone222222222",
+    "handle": "maple-resident.example",
+    "displayName": "Demo Resident One",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Finally got our heat pump rebate approved. Took 9 weeks but worth it.",
+    "createdAt": "2026-03-30T20:14:00.000Z",
+    "langs": [
+     "en"
+    ]
+   },
+   "replyCount": 3,
+   "repostCount": 1,
+   "likeCount": 24,
+   "quoteCount": 0,
+   "indexedAt": "2026-03-30T20:14:00.512Z",
+   "labels": []
+  },
+  {
+   "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo2222223",
+   "cid": "bafyreidemo3ldemo2222223",
+   "author": {
+    "did": "did:plc:democlimatedesk222222222",
+    "handle": "climatedesk.example",
+    "displayName": "Demo Climate Desk",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Explainer: who qualifies for the state #heatpump rebate, how much it covers, and how long the waitlist is.",
+    "createdAt": "2026-03-26T13:30:00.000Z",
+    "langs": [
+     "en"
+    ],
+    "facets": [
+     {
+      "index": {
+       "byteStart": 39,
+       "byteEnd": 48
+      },
+      "features": [
+       {
+        "$type": "app.bsky.richtext.facet#tag",
+        "tag": "heatpump"
+       }
+      ]
+     }
+    ],
+    "embed": {
+     "$type": "app.bsky.embed.external",
+     "external": {
+      "uri": "https://news.example/heat-pump-rebate-explainer",
+      "title": "Heat pump rebates, explained",
+      "description": ""
+     }
+    }
+   },
+   "replyCount": 14,
+   "repostCount": 88,
+   "likeCount": 402,
+   "quoteCount": 9,
+   "indexedAt": "2026-03-26T13:30:00.512Z",
+   "labels": []
+  },
+  {
+   "uri": "at://did:plc:demoinstaller22222222222/app.bsky.feed.post/3ldemo222222l",
+   "cid": "bafyreidemo3ldemo222222l",
+   "author": {
+    "did": "did:plc:demoinstaller22222222222",
+    "handle": "hvac-installer.example",
+    "displayName": "Demo Installer",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Installer here: the heat pump rebate paperwork is the slow part, not the install. #heatpump",
+    "createdAt": "2026-03-22T17:02:00.000Z",
+    "langs": [
+     "en"
+    ],
+    "facets": [
+     {
+      "index": {
+       "byteStart": 82,
+       "byteEnd": 91
+      },
+      "features": [
+       {
+        "$type": "app.bsky.richtext.facet#tag",
+        "tag": "heatpump"
+       }
+      ]
+     }
+    ]
+   },
+   "replyCount": 12,
+   "repostCount": 8,
+   "likeCount": 71,
+   "quoteCount": 1,
+   "indexedAt": "2026-03-22T17:02:00.512Z",
+   "labels": []
+  },
+  {
+   "uri": "at://did:plc:demotenantunion222222222/app.bsky.feed.post/3ldemo222222m",
+   "cid": "bafyreidemo3ldemo222222m",
+   "author": {
+    "did": "did:plc:demotenantunion222222222",
+    "handle": "tenantunion.example",
+    "displayName": "Demo Tenant Union",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Renters can't use the heat pump rebate unless the landlord applies. That needs fixing. #climatepolicy",
+    "createdAt": "2026-03-15T11:48:00.000Z",
+    "langs": [
+     "en"
+    ],
+    "facets": [
+     {
+      "index": {
+       "byteStart": 87,
+       "byteEnd": 101
+      },
+      "features": [
+       {
+        "$type": "app.bsky.richtext.facet#tag",
+        "tag": "climatepolicy"
+       }
+      ]
+     }
+    ]
+   },
+   "replyCount": 19,
+   "repostCount": 42,
+   "likeCount": 233,
+   "quoteCount": 7,
+   "indexedAt": "2026-03-15T11:48:00.512Z",
+   "labels": []
+  },
+  {
+   "uri": "at://did:plc:demoresidenttwo222222222/app.bsky.feed.post/3ldemo222222n",
+   "cid": "bafyreidemo3ldemo222222n",
+   "author": {
+    "did": "did:plc:demoresidenttwo222222222",
+    "handle": "bikecommuter.example",
+    "displayName": "Demo Resident Two",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Is the heat pump rebate stackable with the federal credit? Asking for my parents.",
+    "createdAt": "2026-03-02T21:31:00.000Z",
+    "langs": [
+     "en"
+    ]
+   },
+   "replyCount": 7,
+   "repostCount": 0,
+   "likeCount": 9,
+   "quoteCount": 0,
+   "indexedAt": "2026-03-02T21:31:00.512Z",
+   "labels": []
+  },
+  {
+   "uri": "at://did:plc:demoenergyprof2222222222/app.bsky.feed.post/3ldemo222222o",
+   "cid": "bafyreidemo3ldemo222222o",
+   "author": {
+    "did": "did:plc:demoenergyprof2222222222",
+    "handle": "energyprof.example",
+    "displayName": "Demo Energy Researcher",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "New working paper: uptake of the heat pump rebate is concentrated in higher-income zip codes. Link in thread.",
+    "createdAt": "2026-02-25T15:00:00.000Z",
+    "langs": [
+     "en"
+    ],
+    "embed": {
+     "$type": "app.bsky.embed.external",
+     "external": {
+      "uri": "https://papers.example/heat-pump-uptake",
+      "title": "Who uses home energy rebates?",
+      "description": ""
+     }
+    }
+   },
+   "replyCount": 15,
+   "repostCount": 64,
+   "likeCount": 301,
+   "quoteCount": 12,
+   "indexedAt": "2026-02-25T15:00:00.512Z",
+   "labels": []
+  }
+ ]
+}

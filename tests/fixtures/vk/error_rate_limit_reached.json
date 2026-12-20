@@ -1,0 +1,16 @@
+{
+ "error": {
+  "error_code": 29,
+  "error_msg": "Rate limit reached",
+  "request_params": [
+   {
+    "key": "method",
+    "value": "wall.get"
+   },
+   {
+    "key": "v",
+    "value": "5.199"
+   }
+  ]
+ }
+}

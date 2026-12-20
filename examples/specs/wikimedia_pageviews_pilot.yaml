@@ -1,0 +1,27 @@
+# Pilot: daily human pageviews for climate-related Wikipedia articles. Aggregate counts only.
+spec_version: 1
+project:
+  title: Wikipedia attention to climate topics pilot
+  research_question: How does public attention to climate-related Wikipedia articles change around major climate events in 2025?
+  pi: Dr. Example PI
+  institution: Example University
+  irb: { status: none, protocol_id: null }
+  intended_uses: [descriptive_analysis]
+sources:
+  - platform: wikimedia_pageviews
+    targets:
+      articles: ["en.wikipedia:Climate_change", "en.wikipedia:Global_warming", "de.wikipedia:Klimawandel"]
+    fields: [project, article, date, granularity, access, agent, views]
+    window: { start: 2025-01-01, end: 2025-12-31 }
+population:
+  includes_minors: false
+  regions: []
+privacy:
+  pseudonymize: []
+  retain_raw_identifiers: false
+retention:
+  delete_after_days: 1825
+  honor_platform_deletions: true
+outputs:
+  sink: local_parquet
+  path: ./data

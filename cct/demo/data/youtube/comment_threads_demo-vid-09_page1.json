@@ -1,0 +1,78 @@
+{
+ "kind": "youtube#commentThreadListResponse",
+ "etag": "demo-demo-vid-09_page1",
+ "pageInfo": {
+  "totalResults": 2,
+  "resultsPerPage": 2
+ },
+ "items": [
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo09a",
+   "id": "Ugdemo09a",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-09",
+    "totalReplyCount": 1,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo09a",
+     "id": "Ugdemo09a",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-09",
+      "textDisplay": "Eleven council candidates. That's the most in years.",
+      "textOriginal": "Eleven council candidates. That's the most in years.",
+      "authorDisplayName": "@demo_viewer_10",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_10",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000010"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 5,
+      "publishedAt": "2026-01-25T15:00:00Z",
+      "updatedAt": "2026-01-25T15:00:00Z"
+     }
+    }
+   }
+  },
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo09b",
+   "id": "Ugdemo09b",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-09",
+    "totalReplyCount": 1,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo09b",
+     "id": "Ugdemo09b",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-09",
+      "textDisplay": "Where can I find the full candidate list?",
+      "textOriginal": "Where can I find the full candidate list?",
+      "authorDisplayName": "@demo_viewer_07",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_07",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000007"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 3,
+      "publishedAt": "2026-01-24T21:16:00Z",
+      "updatedAt": "2026-01-24T21:16:00Z"
+     }
+    }
+   }
+  }
+ ]
+}

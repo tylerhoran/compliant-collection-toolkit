@@ -1,0 +1,144 @@
+# TikTok Research API platform rules (open.tiktokapis.com/v2/research/*, client credentials).
+# Access requires an approved research application. Every numeric limit and obligation is
+# cited in `citations` (key path -> URL).
+platform: tiktok_research
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://www.tiktok.com/legal/page/global/terms-of-service-research-api/en
+  - https://developers.tiktok.com/doc/research-api-faq
+  - https://developers.tiktok.com/doc/research-api-specs-query-videos
+  - https://developers.tiktok.com/doc/research-api-specs-query-video-comments
+  - https://developers.tiktok.com/doc/client-access-token-management
+  - https://developers.tiktok.com/doc/tiktok-api-v2-rate-limit
+
+limits:
+  # FAQ: "the daily limit is set at 1000 requests per day" (up to 100,000 records/day across
+  # the Video and Comments APIs, 100 records per request); quota resets at 12 AM UTC.
+  # Research Terms III.3(a): the quota is assigned by TikTok per project and may change.
+  daily_quota_units: 1000
+  quota_reset_timezone: UTC
+  method_costs:
+    research.video.query: 1
+    research.video.comment.list: 1
+  separate_buckets: {}
+  # max_count: max 100 for both endpoints.
+  page_sizes:
+    research.video.query: 100
+    research.video.comment.list: 100
+  # No per-second/minute rate is documented for research endpoints; HTTP 429
+  # rate_limit_exceeded is honored with bounded backoff.
+  requests_per_second: null
+  cost_model:
+    per_target: []
+    per_items: [research.video.query]
+    per_children:
+      comment: research.video.comment.list
+
+retention:
+  # Terms III.3(e): keep no longer than necessary for the Research (no fixed day count).
+  max_days: null
+  # Terms III.3(e): refresh TikTok Research Data at least every 30 days and delete data that
+  # is no longer available from the Research Tools at each refresh.
+  must_refresh_or_delete_days: 30
+  honor_deletions_required: true
+  deletion_request_days: null
+
+data_on_people: true
+# Terms III.2: no commercial or unauthorized purpose; III.4: no profiles of individual users or
+# devices. (The terms do not mention ML training.)
+prohibited_uses: [commercial_use, individual_profiling]
+
+record_types:
+  video:
+    key_fields: [video_id]
+    allowed_fields:
+      - video_id
+      - username
+      - create_time
+      - region_code
+      - video_description
+      - hashtag_names
+      - voice_to_text
+      - view_count
+      - like_count
+      - comment_count
+      - share_count
+      - music_id
+      - video_duration
+    identifier_fields: [username]
+    free_text_fields: [video_description, hashtag_names, voice_to_text]
+  comment:
+    key_fields: [comment_id]
+    allowed_fields:
+      - comment_id
+      - video_id
+      - parent_comment_id
+      - create_time
+      - text
+      - like_count
+      - reply_count
+    identifier_fields: []
+    free_text_fields: [text]
+default_record_type: video
+
+target_kinds: [queries]
+
+prohibited:
+  - "Access without an approved Research Application; a developer account alone is not sufficient (Research Terms II; Research API FAQ)."
+  - "Using TikTok Research Tools or data for any commercial or unauthorized purpose (Research Terms III.2)."
+  - "Publishing research outputs in a way that can be linked back to a specific TikTok user or individual (Research Terms III.2)."
+  - "Building profiles of individual users or individual devices (Research Terms III.4)."
+  - "Disclosing, sharing, selling or transferring TikTok Research Data to any third party (Research Terms IV)."
+  - "Keeping data longer than necessary for the Research, or failing to refresh at least every 30 days and delete data no longer available (Research Terms III.3(e))."
+  - "Using non-research TikTok endpoints or scraping tiktok.com; this collector uses only /v2/research/* endpoints."
+
+citations:
+  limits.daily_quota_units: https://developers.tiktok.com/doc/research-api-faq
+  limits.quota_reset_timezone: https://developers.tiktok.com/doc/research-api-faq
+  limits.method_costs: https://developers.tiktok.com/doc/research-api-faq
+  limits.page_sizes: https://developers.tiktok.com/doc/research-api-specs-query-videos
+  retention.must_refresh_or_delete_days: https://www.tiktok.com/legal/page/global/terms-of-service-research-api/en
+  retention.honor_deletions_required: https://www.tiktok.com/legal/page/global/terms-of-service-research-api/en
+  prohibited_uses: https://www.tiktok.com/legal/page/global/terms-of-service-research-api/en
+
+notes: >
+  NEEDS REVIEW. The Research API is available only to researchers whose Research Application
+  TikTok has approved (Research Terms I-II: non-profit academic or public-interest research).
+  A human must verify: (1) the project has an approved research client and the
+  CCT_TIKTOK_CLIENT_KEY / CCT_TIKTOK_CLIENT_SECRET belong to it; (2) the quota TikTok assigned
+  to the project (the FAQ default is 1,000 requests and 100,000 records per day; TikTok may
+  adjust it per project, Terms III.3(a)); (3) the institution's plan for the 30-day refresh:
+  the API has no practical lookup-by-id for deletion checks (video queries need a <=30-day
+  date window), so exists() cannot detect deletions and compliance depends on re-running the
+  collection at least every 30 days and deleting records not returned. The refresh interval
+  is 30 days per the Research Terms effective January 22, 2026 (re-check on each review).
+  Each video query spans at most 30 days (end_date no more than 30 days after start_date), so
+  longer windows are split. Statistics (views, followers) can lag up to 10 days. Client access
+  tokens last 2 hours. Usage is non-commercial only.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Research Tools Terms IV (Confidentiality): TikTok Research Data, "including aggregated,
+  # de-identified, or anonymized data", may not be disclosed, shared or transferred "to any
+  # third party". Only what is published in the paper (sent to TikTok 7 days before, III(f)).
+  public: none
+  controlled_access: false
+  notes: "Other researchers replicate as approved Lab Group Members or with TikTok's written authorization."
+  sources:
+    - https://www.tiktok.com/legal/page/global/terms-of-service-research-api/en
+  citations:
+    public: https://www.tiktok.com/legal/page/global/terms-of-service-research-api/en
+    controlled_access: https://www.tiktok.com/legal/page/global/terms-of-service-research-api/en
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: 47a325b74492f882855ead539a32bad735b89e991558343d242e93099e91905b

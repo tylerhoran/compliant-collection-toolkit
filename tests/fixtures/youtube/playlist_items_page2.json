@@ -1,0 +1,10 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "etag": "p2",
+  "nextPageToken": "PAGE3",
+  "pageInfo": {"totalResults": 5, "resultsPerPage": 3},
+  "items": [
+    {"kind": "youtube#playlistItem", "id": "pi4", "contentDetails": {"videoId": "vid_before_4", "videoPublishedAt": "2025-12-20T08:30:00Z"}},
+    {"kind": "youtube#playlistItem", "id": "pi5", "contentDetails": {"videoId": "vid_before_5", "videoPublishedAt": "2025-11-01T08:30:00Z"}}
+  ]
+}

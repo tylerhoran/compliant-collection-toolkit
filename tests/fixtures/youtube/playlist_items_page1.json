@@ -1,0 +1,11 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "etag": "p1",
+  "nextPageToken": "PAGE2",
+  "pageInfo": {"totalResults": 5, "resultsPerPage": 3},
+  "items": [
+    {"kind": "youtube#playlistItem", "id": "pi1", "contentDetails": {"videoId": "vid_after_01", "videoPublishedAt": "2026-04-02T10:00:00Z"}},
+    {"kind": "youtube#playlistItem", "id": "pi2", "contentDetails": {"videoId": "vid_inwin_02", "videoPublishedAt": "2026-03-15T12:00:00Z"}},
+    {"kind": "youtube#playlistItem", "id": "pi3", "contentDetails": {"videoId": "vid_inwin_03", "videoPublishedAt": "2026-02-01T08:30:00Z"}}
+  ]
+}

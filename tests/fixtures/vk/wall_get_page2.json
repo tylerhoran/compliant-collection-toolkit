@@ -1,0 +1,69 @@
+{
+ "response": {
+  "count": 50,
+  "items": [
+   {
+    "id": 103,
+    "owner_id": -1,
+    "from_id": -1,
+    "date": 1772703000,
+    "text": "post 103",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 10,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 2,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 500
+    },
+    "attachments": [],
+    "marked_as_ads": 0,
+    "copy_history": [
+     {
+      "id": 55,
+      "owner_id": -99,
+      "from_id": -99,
+      "date": 1772323200,
+      "text": "orig",
+      "post_type": "post"
+     }
+    ]
+   },
+   {
+    "id": 102,
+    "owner_id": -1,
+    "from_id": -1,
+    "date": 1771579800,
+    "text": "post 102",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 10,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 2,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 500
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   }
+  ]
+ }
+}

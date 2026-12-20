@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Live study{% endblock %}
+{% block body %}
+{% set p = plan.preset %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Live study · real platform APIs</p>
+    <h1>{{ p.research_question }}</h1>
+    <p class="lede">{{ p.summary }}</p>
+  </div>
+</div>
+
+<div class="banner info">
+  <p><b>This page collects real data.</b> The Run button calls the live platform APIs with the credentials configured on this machine,
+  through the same catalog collectors and pipeline as <code>cct build</code> and <code>cct run</code>. It only runs if the compliance check below passes.
+  Identifiers are pseudonymized before anything is written. Every run is a <b>pilot run under a pending IRB submission</b>; nothing here is IRB approval.</p>
+</div>
+
+<section aria-labelledby="presets-h">
+  <h2 id="presets-h" class="visually-hidden">Choose a study</h2>
+  <ul class="grid preset-grid">
+    {% for key, pr in presets.items() %}
+    <li class="card{% if key == p.key %} current{% endif %}">
+      <div class="card-head"><a class="name" href="/study?preset={{ key }}" {% if key == p.key %}aria-current="true"{% endif %}>{{ pr.title }}</a>{% if key == p.key %}<span class="chip info">selected</span>{% endif %}</div>
+      <p class="small muted">{{ pr.research_question }}</p>
+      <div class="card-foot"><span>{{ pr.platforms | map('platform_label') | join(' · ') }}</span><span>last {{ pr.window_days }} days</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<h2><span class="step-n" aria-hidden="true">1</span>What will be collected</h2>
+{% set start, end = p.window(plan.today) %}
+<p class="hint">Window: <b>{{ start }}</b> to <b>{{ end }}</b> (UTC, the last {{ p.window_days }} full days). At most the listed number of records per platform, split evenly across its targets, to keep quota use small. Targets were checked live on {{ p.checked }}.</p>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th scope="col">Platform</th><th scope="col">Targets</th><th scope="col">Fields</th><th scope="col" class="num">Record cap</th><th scope="col">Why these targets</th></tr></thead>
+  <tbody>
+  {% for s in p.sources %}
+    <tr>
+      <th scope="row">{{ s.platform | platform_label }}</th>
+      <td>{% for kind, vals in s.targets.items() %}<div><span class="muted xs">{{ kind }}</span> {% for v in vals %}<code>{{ v }}</code>{% if s.labels.get(v) %} <span class="small">{{ s.labels[v] }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endfor %}</td>
+      <td><ul class="fields">{% for rtype, fl in s.fields.items() %}{% for f in fl %}<li class="field{% if f in plan.spec.privacy.pseudonymize %} id{% endif %}">{{ f }}</li>{% endfor %}{% endfor %}</ul></td>
+      <td class="num">{{ p.cap_for(s.platform) }}</td>
+      <td class="small">{{ s.why }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="legend small"><span><span class="field id">purple fields</span> are {{ ui.term("pseudonymize", "pseudonymized") }} in memory before anything is written.</span></p>
+
+<h2><span class="step-n" aria-hidden="true">2</span>Compliance verdict, before anything runs</h2>
+{{ ui.verdict(plan.report, plan.policy.institution if plan.policy else '', heading="h3") }}
+
+<div class="cols">
+  <section class="panel" aria-labelledby="signoff-h">
+    <h3 id="signoff-h">Platform rules sign-offs</h3>
+    <p class="hint">A person must sign off each platform's rules file (<code>cct rules approve</code>) before a build can pass.</p>
+    {{ ui.signoffs(plan.signoffs) }}
+  </section>
+  <section class="panel" aria-labelledby="find-h">
+    <h3 id="find-h">Findings</h3>
+    <details class="disclose"><summary>Errors, warnings and questions ({{ plan.report.errors | length }} / {{ plan.report.warnings | length }} / {{ plan.report.questions | length }})</summary>{{ ui.findings(plan.report, heading="h4") }}</details>
+  </section>
+</div>
+
+<h2><span class="step-n" aria-hidden="true">3</span>Run it</h2>
+<section class="panel run-panel">
+  {% if plan.ok %}
+  <form method="post" action="/study/run" data-busy="Collecting live data… (usually under a minute)">
+    <input type="hidden" name="preset" value="{{ p.key }}">
+    <button class="btn primary lg" type="submit">Run live study</button>
+  </form>
+  <p class="small">Builds the pipeline from catalog components, collects from {{ p.platforms | map('platform_label') | join(', ') }}, writes pseudonymized Parquet under <code>~/.cct/studies/</code>, then shows counts, timelines, cross-platform signals and the draft paperwork for this exact spec.</p>
+  {% else %}
+  <button class="btn primary lg" type="button" disabled aria-describedby="blocked-why">Run live study</button>
+  <p class="small bad" id="blocked-why"><b>Blocked.</b> cct fails closed: the spec has {{ plan.report.errors | length }} blocking error{{ 's' if plan.report.errors | length != 1 }} (listed above), so nothing can be built or collected.</p>
+  {% endif %}
+</section>
+
+<details class="disclose"><summary>The project spec ({{ ui.term("spec_hash", "fingerprint") }} <code>{{ plan.spec.spec_hash()[:12] }}</code>)</summary>
+  <pre class="code" tabindex="0">{{ spec_yaml }}</pre>
+</details>
+{% if plan.docs %}
+<details class="disclose"><summary>Draft paperwork for this spec (drafts for IRB review)</summary>
+  <div data-tabs class="subtabs">{{ ui.doc_tabs(plan.docs, "plandoc") }}</div>
+</details>
+{% endif %}
+
+{% if recent %}
+<h2>Earlier runs on this machine</h2>
+<p class="hint">Loaded from the study folders under <code>~/.cct/studies/</code>; results pages are rebuilt from each run's own files.</p>
+<ul class="small" data-demo="recent-runs">
+  {% for r in recent %}<li><a href="/study/results/{{ r.id }}">{{ r.title }}</a> · {{ r.started_at }} · {{ r.status.replace('_', ' ') }}{% if r.collected %} · {{ r.records }} records{% endif %}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

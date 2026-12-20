@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Secrets: never commit
+.env
+.env.*
+secrets.toml
+secrets.yaml
+.cct/
+*.session
+*.session-journal
+pseudonymization.key
+
+# Collected data and run outputs
+/data/
+# (cct/demo/data/ holds synthetic demo responses and is tracked)
+runs/
+*.parquet

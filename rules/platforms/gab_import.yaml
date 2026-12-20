@@ -1,0 +1,86 @@
+# Gab (Zeeschuimer import): import of user-captured Zeeschuimer NDJSON files.
+# No network access; no numeric limits apply. Blocked (needs_review) until a human review.
+platform: gab_import
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://gab.com/about/tos
+  - https://github.com/digitalmethodsinitiative/zeeschuimer
+  - https://github.com/digitalmethodsinitiative/4cat
+
+limits: {}
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [post_id]
+    allowed_fields:
+      - post_id
+      - thread_id
+      - created_at
+      - text
+      - reaction_count
+      - favourites_count
+      - replies_count
+      - reblogs_count
+      - mentions
+      - hashtags
+      - group_id
+      - group_title
+      - group_member_count
+      - group_is_private
+      - author_id
+      - author_username
+      - author_account
+      - author_display_name
+      - link_url
+      - link_title
+      - link_description
+      - captured_at
+    identifier_fields: [author_id, author_username, author_account, author_display_name, mentions]
+    free_text_fields: [text, hashtags, link_title, link_description]
+default_record_type: post
+
+target_kinds: [files]
+
+prohibited:
+  - "Running Zeeschuimer or any other browser capture as an unattended/automated scraper."
+  - "Downloading media (images, video, audio) referenced by captured items."
+  - "Importing captures whose collection violated the platform terms without institutional approval."
+
+citations: {}
+
+notes: >
+  The Terms of Service (updated 2024-01-08) prohibit robots and spiders. replies_count is read only from the long-form key (4CAT also reads the short key 'rc', which collides with reactions). No official documented API was found (2026-12-19). Status is needs_review because this imports data a researcher captured from their own logged-in browsing with the Zeeschuimer extension; a human must review (1) the platform terms for automated collection/scraping, (2) the institution's policy and IRB protocol for browser-captured data, and (3) that the capturing account's own feed personalization is acceptable as a sampling frame. The import makes no network calls, so no rate or quota limits apply. Platform deletions cannot be detected (exists() reports every key as present), so honor_platform_deletions is not enforced by this collector. Media URLs, profile pictures, bios, emails and precise coordinates are never kept.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Browser-capture import: no API licence grants any redistribution right, and the platform's
+  # terms govern the captured content. Fail closed until a reviewer finds a clause permitting it.
+  public: none
+  controlled_access: false
+  sources:
+    - https://gab.com/about/tos
+  citations:
+    public: https://gab.com/about/tos
+    controlled_access: https://gab.com/about/tos
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: 'Reviewed 2026-12-20: researcher-initiated Zeeschuimer captures of content the researcher views while logged in; no automated collection by cct; IRB must accept browser-capture collection.'
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: 6b7e68d8a555d8794e4577e609ccf4dcc66a7a43803338a6ed631c680adbcb56

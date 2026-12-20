@@ -1,0 +1,97 @@
+{# Shared UI components. Import with: {% import "_macros.html" as ui with context %} #}
+
+{# A term with a plain-language tooltip (hover or keyboard focus). #}
+{% macro term(key, label=None) -%}
+{%- set tid = "tip-" ~ key ~ "-" ~ range(1000000) | random -%}
+<span class="term"><span class="term-label" tabindex="0" aria-describedby="{{ tid }}">{{ label or key }}</span><span class="tip" role="tooltip" id="{{ tid }}">{{ glossary[key] }}</span></span>
+{%- endmacro %}
+
+{# A small "?" that explains a term without underlining the text next to it. #}
+{% macro help(key, label) -%}
+{%- set tid = "tip-" ~ key ~ "-" ~ range(1000000) | random -%}
+<span class="term"><span class="help-q term-label" tabindex="0" role="img" aria-label="What is {{ label }}?" aria-describedby="{{ tid }}">?</span><span class="tip" role="tooltip" id="{{ tid }}">{{ glossary[key] }}</span></span>
+{%- endmacro %}
+
+{# The one-glance compliance result.
+   mode: "check" (spec checker / intake) or "demo" (verdict for real use of a demo spec). #}
+{% macro verdict(real, policy_name=None, mode="check", heading="h2") -%}
+{%- set n_err = real.errors | length -%}
+{%- set n_warn = real.warnings | length -%}
+{%- set n_q = real.questions | length -%}
+<section class="verdict {{ 'ok' if real.ok else 'bad' }}" aria-labelledby="verdict-h">
+  <span class="verdict-tag">{% if real.ok %}PASS{% elif mode == 'demo' %}BLOCKED{% else %}FAIL{% endif %}</span>
+  <div>
+    {% if real.ok %}
+      <{{ heading }} id="verdict-h">{% if mode == 'demo' %}This demo's spec would pass the compliance check{% else %}Passes the compliance check{% endif %}</{{ heading }}>
+      <p>No blocking errors against the shipped platform rules{% if policy_name %} and the <b>{{ policy_name }}</b> policy{% endif %}. The assembler can build a pipeline from catalog components.
+      {% if mode == 'demo' %}The records on this page are still synthetic.{% endif %}
+      This is not IRB approval.</p>
+    {% else %}
+      <{{ heading }} id="verdict-h">{% if mode == 'demo' %}Blocked for real use{% else %}Blocked: {{ n_err }} issue{{ 's' if n_err != 1 }} must be fixed before a pipeline can be built{% endif %}</{{ heading }}>
+      <p>{% if mode == 'demo' %}With the shipped rules, a researcher running this spec would get {{ n_err }} blocking error{{ 's' if n_err != 1 }}:{% else %}cct fails closed. Why:{% endif %}</p>
+      <ul class="why">
+        {% for e in real.errors[:5] %}<li>{{ e.message }} <code class="xs">{{ e.code }}</code></li>{% endfor %}
+        {% if n_err > 5 %}<li class="muted">…and {{ n_err - 5 }} more below.</li>{% endif %}
+      </ul>
+    {% endif %}
+    <div class="tally">
+      <span class="chip {{ 'bad' if n_err else '' }}">{{ n_err }} blocking error{{ 's' if n_err != 1 }}</span>
+      <span class="chip {{ 'warn' if n_warn else '' }}">{{ n_warn }} warning{{ 's' if n_warn != 1 }}</span>
+      <span class="chip {{ 'info' if n_q else '' }}">{{ n_q }} question{{ 's' if n_q != 1 }} for your protocol</span>
+    </div>
+    <p class="meta">Spec {{ term("spec_hash", "fingerprint") }} <code>{{ real.spec_hash[:12] }}</code> · checked {{ real.checked_on }}{% if policy_name is not none %} · institution policy: {{ policy_name or 'none found' }}{% endif %}</p>
+  </div>
+</section>
+{%- endmacro %}
+
+{# collector -> stage -> stage ... with plain-language titles. #}
+{% macro pipeline(source, stages, label="Pipeline stages") -%}
+<ol class="pipeline" aria-label="{{ label }}">
+  <li><span class="stage src" title="Collector from the catalog">{{ source }}</span></li>
+  {% for s in stages %}<li><span class="stage{% if s == 'pseudonymize' %} priv{% endif %}" title="{{ stage_help.get(s, '') }}">{{ s }}</span></li>{% endfor %}
+</ol>
+{%- endmacro %}
+
+{# Errors / warnings / questions, message first, code as metadata. #}
+{% macro findings(real, heading="h3") -%}
+{% for label, blurb, items, cls in [
+    ("Blocking errors", "Must be fixed. Any error stops the build.", real.errors, "bad"),
+    ("Warnings", "Don't block the build, but your IRB may ask about them.", real.warnings, "warn"),
+    ("Questions for your protocol", "Answer these in intake or in your IRB submission.", real.questions, "q")] %}
+<div class="findings-group">
+  <{{ heading }}>{{ label }} <span class="count {{ cls if items else '' }}">{{ items | length }}</span></{{ heading }}>
+  {% if items %}
+  <p class="hint">{{ blurb }}</p>
+  <ul class="findings {{ cls }}">
+    {% for f in items %}<li><span class="msg-text">{{ f.message }}</span><span class="meta"><code>{{ f.code }}</code>{% if f.path %} · {{ f.path }}{% endif %}</span></li>{% endfor %}
+  </ul>
+  {% else %}<p class="hint">None.</p>{% endif %}
+</div>
+{% endfor %}
+{%- endmacro %}
+
+{# Tabbed draft paperwork. #}
+{% macro paperwork(docs, idp="doc", heading="h2") -%}
+<section class="panel" data-tabs aria-labelledby="{{ idp }}-h">
+  <{{ heading }} id="{{ idp }}-h">Draft paperwork</{{ heading }}>
+  <p class="hint">Generated from the spec and the rules files. Every document is a <b>draft for IRB review</b>; cct does not approve anything.</p>
+  {{ doc_tabs(docs, idp) }}
+</section>
+{%- endmacro %}
+
+{% macro doc_tabs(docs, idp="doc") -%}
+{% set names = {"irb_protocol": "IRB protocol (draft)", "dmp": "Data-management plan", "methods": "Methods paragraph"} %}
+<div class="tabs" role="tablist" aria-label="Draft documents">{% for name in docs %}<button type="button" role="tab" id="{{ idp }}-tab-{{ name }}" aria-controls="{{ idp }}-{{ name }}" aria-selected="{{ 'true' if loop.first else 'false' }}" {% if not loop.first %}tabindex="-1"{% endif %} data-tab="{{ idp }}-{{ name }}">{{ names.get(name, name.replace('_', ' ')) }}</button>{% endfor %}</div>
+{% for name, text in docs.items() %}<article class="doc" role="tabpanel" id="{{ idp }}-{{ name }}" aria-labelledby="{{ idp }}-tab-{{ name }}" data-pane="{{ idp }}-{{ name }}" tabindex="0" {% if not loop.first %}hidden{% endif %}>{{ text | md | safe }}</article>{% endfor %}
+{%- endmacro %}
+
+{# Rules sign-offs per platform (who signed, when, which rules version). #}
+{% macro signoffs(signoffs) -%}
+<table class="mini">
+  {% for s in signoffs %}
+  <tr><th scope="row">{{ s.platform | platform_label }}</th>
+    <td>{% if s.reviewer %}<span class="ok">✓ signed off</span> by <b>{{ s.reviewer }}</b> on {{ s.date }}{% if s.note %}<br><span class="muted xs">“{{ s.note }}”</span>{% endif %}{% else %}<span class="bad">✗ not signed off</span>{% endif %}
+    <br><span class="muted xs">rules reviewed {{ s.rules_last_reviewed }} · sha256 <code>{{ (s.rules_sha256 or '')[:12] }}</code></span></td></tr>
+  {% endfor %}
+</table>
+{%- endmacro %}

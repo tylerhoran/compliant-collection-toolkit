@@ -1,0 +1,109 @@
+{
+ "hitsTotal": 14,
+ "posts": [
+  {
+   "uri": "at://did:plc:demoresidentone222222222/app.bsky.feed.post/3ldemo222222p",
+   "cid": "bafyreidemo3ldemo222222p",
+   "author": {
+    "did": "did:plc:demoresidentone222222222",
+    "handle": "maple-resident.example",
+    "displayName": "Demo Resident One",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Heat pump rebate inspector came today. Quick and friendly.",
+    "createdAt": "2026-02-14T16:20:00.000Z",
+    "langs": [
+     "en"
+    ]
+   },
+   "replyCount": 0,
+   "repostCount": 0,
+   "likeCount": 6,
+   "quoteCount": 0,
+   "indexedAt": "2026-02-14T16:20:00.512Z",
+   "labels": []
+  },
+  {
+   "uri": "at://did:plc:demoinstaller22222222222/app.bsky.feed.post/3ldemo222222q",
+   "cid": "bafyreidemo3ldemo222222q",
+   "author": {
+    "did": "did:plc:demoinstaller22222222222",
+    "handle": "hvac-installer.example",
+    "displayName": "Demo Installer",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Bomba de calor: el reembolso estatal cubre hasta 8.000 dólares. Pregunten.",
+    "createdAt": "2026-02-04T12:00:00.000Z",
+    "langs": [
+     "es"
+    ]
+   },
+   "replyCount": 2,
+   "repostCount": 5,
+   "likeCount": 19,
+   "quoteCount": 0,
+   "indexedAt": "2026-02-04T12:00:00.512Z",
+   "labels": []
+  },
+  {
+   "uri": "at://did:plc:demotenantunion222222222/app.bsky.feed.post/3ldemo222222r",
+   "cid": "bafyreidemo3ldemo222222r",
+   "author": {
+    "did": "did:plc:demotenantunion222222222",
+    "handle": "tenantunion.example",
+    "displayName": "Demo Tenant Union",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Tenants' meeting tonight on heat pump rebates and rent increases.",
+    "createdAt": "2026-01-28T23:00:00.000Z",
+    "langs": [
+     "en"
+    ]
+   },
+   "replyCount": 1,
+   "repostCount": 6,
+   "likeCount": 15,
+   "quoteCount": 0,
+   "indexedAt": "2026-01-28T23:00:00.512Z",
+   "labels": []
+  },
+  {
+   "uri": "at://did:plc:demoresidenttwo222222222/app.bsky.feed.post/3ldemo222222s",
+   "cid": "bafyreidemo3ldemo222222s",
+   "author": {
+    "did": "did:plc:demoresidenttwo222222222",
+    "handle": "bikecommuter.example",
+    "displayName": "Demo Resident Two",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+    "labels": [],
+    "createdAt": "2024-02-01T00:00:00.000Z"
+   },
+   "record": {
+    "$type": "app.bsky.feed.post",
+    "text": "Heat pump rebate opened for 2026 applications today.",
+    "createdAt": "2026-01-05T09:30:00.000Z",
+    "langs": [
+     "en"
+    ]
+   },
+   "replyCount": 2,
+   "repostCount": 11,
+   "likeCount": 37,
+   "quoteCount": 0,
+   "indexedAt": "2026-01-05T09:30:00.512Z",
+   "labels": []
+  }
+ ]
+}

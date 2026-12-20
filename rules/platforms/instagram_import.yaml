@@ -1,0 +1,88 @@
+# Instagram (Zeeschuimer import): import of user-captured Zeeschuimer NDJSON files.
+# No network access; no numeric limits apply. Blocked (needs_review) until a human review.
+platform: instagram_import
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://help.instagram.com/581066165581870
+  - https://github.com/digitalmethodsinitiative/zeeschuimer
+  - https://github.com/digitalmethodsinitiative/4cat
+  - https://transparency.meta.com/researchtools/meta-content-library
+
+limits: {}
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [post_id]
+    allowed_fields:
+      - post_id
+      - url
+      - created_at
+      - caption
+      - hashtags
+      - author_id
+      - author_username
+      - author_fullname
+      - author_verified
+      - coauthor_ids
+      - coauthor_usernames
+      - coauthor_fullnames
+      - usertags
+      - media_type
+      - num_media
+      - play_count
+      - likes_hidden
+      - like_count
+      - comment_count
+      - location_id
+      - location_name
+      - is_partial
+      - captured_at
+    identifier_fields: [author_id, author_username, author_fullname, coauthor_ids, coauthor_usernames, coauthor_fullnames, usertags]
+    free_text_fields: [caption, hashtags, location_name]
+default_record_type: post
+
+target_kinds: [files]
+
+prohibited:
+  - "Running Zeeschuimer or any other browser capture as an unattended/automated scraper."
+  - "Downloading media (images, video, audio) referenced by captured items."
+  - "Importing captures whose collection violated the platform terms without institutional approval."
+
+citations: {}
+
+notes: >
+  Instagram Terms of Use prohibit collecting information in an automated way without permission. The ToS page (help.instagram.com) could not be fetched automatically on 2026-12-19; a human must read it in a browser. Official route: Meta Content Library and Content Library API (https://transparency.meta.com/researchtools/meta-content-library), open to qualifying academic and non-profit researchers; it covers public Instagram content including comments. Prefer it over browser capture. The Instagram Graph API only covers business/creator accounts the app is authorized for and is not a general research route. Status is needs_review because this imports data a researcher captured from their own logged-in browsing with the Zeeschuimer extension; a human must review (1) the platform terms for automated collection/scraping, (2) the institution's policy and IRB protocol for browser-captured data, and (3) that the capturing account's own feed personalization is acceptable as a sampling frame. The import makes no network calls, so no rate or quota limits apply. Platform deletions cannot be detected (exists() reports every key as present), so honor_platform_deletions is not enforced by this collector. Media URLs, profile pictures, bios, emails and precise coordinates are never kept.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Browser-capture import: no API licence grants any redistribution right, and the platform's
+  # terms govern the captured content. Fail closed until a reviewer finds a clause permitting it.
+  public: none
+  controlled_access: false
+  sources:
+    - https://help.instagram.com/581066165581870
+  citations:
+    public: https://help.instagram.com/581066165581870
+    controlled_access: https://help.instagram.com/581066165581870
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: 'Reviewed 2026-12-20: researcher-initiated Zeeschuimer captures of content the researcher views while logged in; no automated collection by cct; IRB must accept browser-capture collection.'
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: 123499249b4b715f03b18bd69cd7bf6133f576ae7724fad6da192241137b30a5

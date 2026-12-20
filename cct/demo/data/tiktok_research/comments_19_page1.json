@@ -1,0 +1,31 @@
+{
+ "data": {
+  "comments": [
+   {
+    "id": 7610000000000000141,
+    "video_id": 7600000000000000019,
+    "text": "Appreciate the follow-up, most accounts move on after the news cycle",
+    "like_count": 540,
+    "reply_count": 1,
+    "parent_comment_id": 7600000000000000019,
+    "create_time": 1794506700
+   },
+   {
+    "id": 7610000000000000142,
+    "video_id": 7600000000000000019,
+    "text": "Part two when the rules are published please",
+    "like_count": 310,
+    "reply_count": 0,
+    "parent_comment_id": 7600000000000000019,
+    "create_time": 1794562800
+   }
+  ],
+  "cursor": 2,
+  "has_more": false
+ },
+ "error": {
+  "code": "ok",
+  "message": "",
+  "log_id": "20261219000000000000000000000026"
+ }
+}

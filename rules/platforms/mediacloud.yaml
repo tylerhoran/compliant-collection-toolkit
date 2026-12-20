@@ -1,0 +1,112 @@
+# Media Cloud search API (v4, https://search.mediacloud.org/api/) platform rules.
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+platform: mediacloud
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://www.mediacloud.org/documentation/search-api-guide
+  - https://www.mediacloud.org/documentation/faqs
+  - https://www.mediacloud.org/legal/media-cloud-terms-of-use
+  - https://github.com/mediacloud/api-client
+  - https://pypi.org/project/mediacloud/
+
+limits:
+  # The FAQ states a default quota of 4000 API requests per WEEK, enforced client-side by the
+  # quota ledger; a server-reported quota error also stops the run with a quota_exhausted gap.
+  period_quotas:
+    week: 4000
+  daily_quota_units: null
+  method_costs: {}
+  separate_buckets: {}
+  page_sizes: {}
+  # FAQ: "Certain API endpoints are rate-limited to 2 requests per minute." = 0.0333/s.
+  requests_per_second: 0.0333
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+# News-story metadata from media outlets (title, URL, outlet, dates, language). No author,
+# user-account or audience fields are collected. Titles may name people in the news; they are
+# treated as free text.
+data_on_people: false
+prohibited_uses: []
+
+record_types:
+  story:
+    key_fields: [story_id]
+    allowed_fields:
+      - story_id
+      - title
+      - url
+      - publish_date
+      - indexed_date
+      - media_name
+      - media_url
+      - language
+    identifier_fields: []
+    free_text_fields: [title]
+default_record_type: story
+
+# queries: Media Cloud boolean query strings (required). collections / sources: numeric
+# Media Cloud collection and source ids that restrict every query (strongly recommended).
+target_kinds: [queries, collections, sources]
+
+prohibited:
+  - "Requesting or storing full story text (Media Cloud cannot release story text due to copyright; `expanded` is staff-only)."
+  - "Creating multiple accounts to circumvent the API request limit (Terms of Use 2.4)."
+  - "Selling, leasing or sublicensing a Media Cloud API key or access to it (Terms of Use 2.4)."
+  - "Commercial use such as market or brand research (Terms of Use 2.1: the platform is not designed for it)."
+
+citations:
+  limits.period_quotas: https://www.mediacloud.org/documentation/faqs
+  limits.requests_per_second: https://www.mediacloud.org/documentation/faqs
+
+notes: >
+  NEEDS REVIEW. The current Media Cloud API is the v4 search API at
+  https://search.mediacloud.org/api/ (the v2 api.mediacloud.org used by minet is retired);
+  it is documented through the official `mediacloud` Python client (github.com/mediacloud/api-client,
+  SearchApi.story_list -> GET search/story-list, auth header "Authorization: Token <key>",
+  pagination_token paging) and the tutorial notebooks linked from the Search API guide. There
+  is no standalone HTTP reference, so endpoint and field names were verified from the official
+  client and server source (github.com/mediacloud/web-search). A human must verify before
+  activation: (1) the default quota of 4000 API requests per week (FAQ) is enforced client-side
+  via limits.period_quotas.week; confirm the account's actual quota (it may be higher). (2) The FAQ says "certain" endpoints are limited to 2 requests/minute without naming
+  them; server source applies 2/m to search endpoints for regular users (100/m for staff or
+  high-rate groups, discoverable via search/api-params "query-rate"), so 2/m is applied to all
+  calls. (3) Terms of Use 2.2 allow reproducing "Platform Outputs", but 2.3 states Media Cloud
+  gives no permission for third-party content; confirm storing and sharing story titles and URLs
+  (but not text) in research datasets is acceptable for your project. Terms of Use 2.1 describe
+  the platform as designed for academic, nonprofit and journalistic research, which supports
+  this use. Higher quotas are available on request (FAQ).
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Terms of Use 2.2: "You may use, reproduce, distribute, and/or display any Platform Outputs";
+  # 2.3: Media Cloud gives no permission for third-party content. Story metadata is shared;
+  # headlines (publisher content) are not.
+  public: fields
+  public_fields:
+    story: [story_id, url, publish_date, indexed_date, media_name, media_url, language]
+  # The terms neither permit nor forbid an archive deposit, and headlines belong to publishers.
+  controlled_access: false
+  sources:
+    - https://www.mediacloud.org/legal/media-cloud-terms-of-use
+  citations:
+    public: https://www.mediacloud.org/legal/media-cloud-terms-of-use
+    public_fields: https://www.mediacloud.org/legal/media-cloud-terms-of-use
+    controlled_access: https://www.mediacloud.org/legal/media-cloud-terms-of-use
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: d6c37a00d28b7d364c4424d475b46329d23761e2187399a9cbee2b8aca2a64d3

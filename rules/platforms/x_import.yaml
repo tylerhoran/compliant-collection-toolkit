@@ -1,0 +1,98 @@
+# X/Twitter (Zeeschuimer import): import of user-captured Zeeschuimer NDJSON files.
+# No network access; no numeric limits apply. Blocked (needs_review) until a human review.
+platform: x_import
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://x.com/en/tos
+  - https://github.com/digitalmethodsinitiative/zeeschuimer
+  - https://github.com/digitalmethodsinitiative/4cat
+  - https://docs.x.com/overview
+
+limits: {}
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  tweet:
+    key_fields: [tweet_id]
+    allowed_fields:
+      - tweet_id
+      - conversation_id
+      - created_at
+      - text
+      - author_id
+      - author_username
+      - author_name
+      - author_followers
+      - author_following
+      - author_verified
+      - language
+      - possibly_sensitive
+      - is_promoted
+      - retweet_count
+      - reply_count
+      - like_count
+      - quote_count
+      - impression_count
+      - is_retweet
+      - retweeted_username
+      - is_quote
+      - quoted_tweet_id
+      - quoted_username
+      - quoted_text
+      - is_quote_withheld
+      - is_reply
+      - replied_username
+      - is_withheld
+      - hashtags
+      - urls
+      - mentions
+      - place_name
+      - captured_at
+    identifier_fields: [author_id, author_username, author_name, retweeted_username, quoted_username, replied_username, mentions]
+    free_text_fields: [text, quoted_text, hashtags]
+default_record_type: tweet
+
+target_kinds: [files]
+
+prohibited:
+  - "Running Zeeschuimer or any other browser capture as an unattended/automated scraper."
+  - "Downloading media (images, video, audio) referenced by captured items."
+  - "Importing captures whose collection violated the platform terms without institutional approval."
+
+citations: {}
+
+notes: >
+  The X Terms prohibit scraping or crawling without prior written consent and set liquidated damages for accessing more than 1,000,000 posts in 24 hours. New terms take effect 2027-01-17; re-review then. Official route: X API (https://docs.x.com/overview), pay-per-use and Enterprise tiers; there is no academic tier and no verified DSA researcher-access page as of 2026-12-19. Status is needs_review because this imports data a researcher captured from their own logged-in browsing with the Zeeschuimer extension; a human must review (1) the platform terms for automated collection/scraping, (2) the institution's policy and IRB protocol for browser-captured data, and (3) that the capturing account's own feed personalization is acceptable as a sampling frame. The import makes no network calls, so no rate or quota limits apply. Platform deletions cannot be detected (exists() reports every key as present), so honor_platform_deletions is not enforced by this collector. Media URLs, profile pictures, bios, emails and precise coordinates are never kept.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Browser-capture import: no API licence grants any redistribution right, and the platform's
+  # terms govern the captured content. Fail closed until a reviewer finds a clause permitting it.
+  public: none
+  controlled_access: false
+  sources:
+    - https://x.com/en/tos
+  citations:
+    public: https://x.com/en/tos
+    controlled_access: https://x.com/en/tos
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: 'Reviewed 2026-12-20: researcher-initiated Zeeschuimer captures of content the researcher views while logged in; no automated collection by cct; IRB must accept browser-capture collection.'
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: da79eb619178ad6f2678a7769b9d3ed52b62eaf2f56ad9317bebb629e27665bc

@@ -1,0 +1,59 @@
+{
+ "response": {
+  "count": 12,
+  "items": [
+   {
+    "id": 49,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1789205400,
+    "text": "Survey: how do you get to work? Results next month.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 44,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 2,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 2800
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 48,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1788249600,
+    "text": "Welcome to the new season of the community.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 37,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 1,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 2500
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   }
+  ]
+ }
+}

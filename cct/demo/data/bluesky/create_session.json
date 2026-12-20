@@ -1,0 +1,25 @@
+{
+ "did": "did:plc:demoresearcher2222222222",
+ "handle": "demo-research-lab.example",
+ "email": "lab@example.edu",
+ "emailConfirmed": true,
+ "accessJwt": "DEMO-ACCESS-JWT",
+ "refreshJwt": "DEMO-REFRESH-JWT",
+ "active": true,
+ "didDoc": {
+  "@context": [
+   "https://www.w3.org/ns/did/v1"
+  ],
+  "id": "did:plc:demoresearcher2222222222",
+  "alsoKnownAs": [
+   "at://demo-research-lab.example"
+  ],
+  "service": [
+   {
+    "id": "#atproto_pds",
+    "type": "AtprotoPersonalDataServer",
+    "serviceEndpoint": "https://pds.demo.example"
+   }
+  ]
+ }
+}

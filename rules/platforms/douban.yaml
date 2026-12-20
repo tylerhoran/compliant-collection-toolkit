@@ -1,0 +1,65 @@
+# Douban group posts. NO collector exists, and none is planned: 4CAT collects Douban by
+# scraping group HTML pages, which cct does not do. This file exists so that specs naming
+# douban fail closed with an explicit reason (status needs_review) instead of "unknown
+# platform". Field list mirrors 4CAT's douban data source (datasources/douban/search_douban.py)
+# minus avatar and image URLs; it documents the data shape only and authorizes nothing.
+platform: douban
+status: needs_review
+last_reviewed: 2026-12-19
+sources:
+  - https://www.douban.com/about/agreement
+  - https://accounts.douban.com/passport/agreement
+  - https://www.douban.com/about/legal
+  - https://github.com/digitalmethodsinitiative/4cat
+
+limits: {}
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [post_id]
+    allowed_fields:
+      - post_id
+      - group_id
+      - group_name
+      - thread_id
+      - subject
+      - body
+      - author_id
+      - author_name
+      - created_at
+      - like_count
+      - is_highlighted
+      - is_reply
+      - is_topic_elite
+    identifier_fields: [author_id, author_name]
+    free_text_fields: [subject, body]
+default_record_type: post
+
+target_kinds: [groups]
+
+prohibited:
+  - "Scraping Douban HTML pages (the only route 4CAT uses); cct ships no Douban collector."
+  - "Using any Douban data access without Douban's written permission (see the legal notice)."
+
+citations: {}
+
+notes: >
+  No compliant access route was found (checked 2026-12-19). Douban's former public developer
+  API is gone: api.douban.com returns 404 at its root, developers.douban.com does not resolve,
+  and www.douban.com/service/apidoc/ returns 404. No official shutdown announcement was found;
+  claims about the shutdown (around 2018-2019) are third-party. Douban's legal notice
+  (https://www.douban.com/about/legal) states that any use of its content, including via API,
+  requires written permission. A human must review the user agreement
+  (https://www.douban.com/about/agreement), PRC data-protection law (PIPL) and cross-border
+  transfer rules, and whether written permission or a data partnership with Douban is
+  obtainable. Until then builds for this platform are blocked. A Zeeschuimer import is not
+  possible either: Zeeschuimer has no Douban module.

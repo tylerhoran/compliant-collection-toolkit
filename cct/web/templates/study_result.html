@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Study results{% endblock %}
+{% block body %}
+{% set p = plan.preset %}
+{% set m = res.manifest %}
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/study?preset={{ p.key }}">Live study</a></li><li aria-current="page">Results {{ res.id }}</li></ol></nav>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ p.title }}</p>
+    <h1>{{ p.research_question }}</h1>
+    {% if a %}<p class="lede">{{ a.total_records | num }} records from {{ a.platforms | length }} platforms, {{ a.window_start }} to {{ a.window_end }} (UTC), collected in {{ '%.0f' % res.seconds }} seconds.</p>{% endif %}
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/study/results/{{ res.id }}/spec.yaml" download>Download spec.yaml</a>
+    {% if m %}<a class="btn" href="/study/results/{{ res.id }}/manifest.json" download>Download manifest.json</a>{% endif %}
+    <form method="post" action="/study/run" data-busy="Collecting…"><input type="hidden" name="preset" value="{{ p.key }}"><button class="btn quiet" type="submit">↻ Run again</button></form>
+  </div>
+</div>
+
+<ul class="label-row" aria-label="About this data">
+  {% if res.collected %}<li class="chip ok big">Real data from live platform APIs</li>
+  <li class="chip big priv-chip">Pseudonymized before anything touched disk</li>{% else %}<li class="chip bad big">Nothing was collected</li>{% endif %}
+  <li class="chip warn big">{{ pilot_label }}</li>
+  <li class="chip info big">Descriptive counts, not findings</li>
+</ul>
+
+{{ ui.verdict(plan.report, plan.policy.institution if plan.policy else '') }}
+
+{% if res.error %}<div class="banner {{ 'bad' if not res.collected or res.status in ('failed', 'error') else 'warn' }}" role="alert"><p><b>{% if res.status == 'blocked' %}Blocked:{% else %}Problem during the run:{% endif %}</b> {{ res.error }}</p></div>{% endif %}
+
+{% if a %}
+<section class="panel" aria-labelledby="run-h">
+  <h2 id="run-h">This run</h2>
+  <ul class="stats" style="margin-top:0">
+    {% for ps in a.platforms %}<li><b>{{ ps.records | num }}</b><span>{{ ps.platform | platform_label }} {{ ps.record_type }}s</span></li>{% endfor %}
+    <li><b>{{ '%.0f' % res.seconds }} s</b><span>run time</span></li>
+    <li><b class="{{ 'warn' if m and m.gaps else 'ok' }}">{{ m.gaps | length if m else 0 }}</b><span>known {{ ui.term("gap", "gaps") }}</span></li>
+    {% for platform, buckets in res.quota.items() %}{% for bucket, used in buckets.items() %}<li><b>{{ used }}</b><span>{{ platform | platform_label }} quota {{ 'units' if bucket == 'units' else 'calls (' ~ bucket ~ ')' }}</span></li>{% endfor %}{% endfor %}
+  </ul>
+  <p class="small">Run status: <b class="{{ 'ok' if res.status == 'completed' else 'warn' }}">{{ res.status.replace('_', ' ') }}</b>. Output: <code>{{ res.workdir }}</code></p>
+</section>
+
+<h2>Volume over time</h2>
+<p class="hint">Records per {{ a.bin_hours }} hours (UTC){% if a.platforms | selectattr('volume_unit', 'ne', 'records') | list %}; Wikipedia shows page views{% endif %}. Each platform has its own scale. <span class="swatch" style="background:{{ colors.on_topic }}"></span> matches the study's topic keywords · <span class="swatch" style="background:{{ colors.other }}"></span> everything else the accounts published. Hover a bar for exact numbers.</p>
+<div class="chart-grid">
+  {% for ps in a.platforms %}
+  <figure class="panel chart-card">
+    <figcaption><b>{{ ps.platform | platform_label }}</b> <span class="muted small">{{ ps.on_topic | num }} of {{ ps.records | num }} {{ ps.record_type }}s on topic ({{ '%.0f' % (100 * ps.on_topic / ps.records) if ps.records else 0 }}%)</span></figcaption>
+    {{ charts[ps.platform] | safe }}
+    {% set capped = res.targets | selectattr('platform', 'eq', ps.platform) | selectattr('cap_hit') | list %}
+    {% if capped %}<p class="xs warn">Record cap reached for {{ capped | map(attribute='target') | join(', ') }}: counts are a sample of the window, not totals ({{ {'telegram': 'oldest items first', 'youtube': 'newest items first', 'bluesky': 'newest items first'}.get(ps.platform, 'in the order the API returns them') }}).</p>{% endif %}
+  </figure>
+  {% endfor %}
+</div>
+<details class="disclose"><summary>Daily table and topic keywords</summary>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th scope="col">Day (UTC)</th>{% for ps in a.platforms %}<th scope="col" class="num">{{ ps.platform | platform_label }} ({{ ps.volume_unit }})</th><th scope="col" class="num">on topic</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% set days = a.platforms | map(attribute='daily') | map('list') | sum(start=[]) | unique | sort %}
+    {% for d in days %}<tr><th scope="row">{{ d }}</th>{% for ps in a.platforms %}<td class="num">{{ ps.daily.get(d, 0) | num }}</td><td class="num">{{ ps.daily_on_topic.get(d, 0) | num }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="small">A record is “on topic” if its text, title, description, hashtags or article name contains any of: {% for k in a.topic_keywords %}<code>{{ k }}</code>{% if not loop.last %} {% endif %}{% endfor %} (case-insensitive substring match). This is a simple keyword filter, not a classifier: it misses some relevant items and includes some passing mentions.</p>
+</details>
+
+<div class="cols">
+  <section class="panel" aria-labelledby="acct-h">
+    <h2 id="acct-h">By account</h2>
+    <p class="hint">Records per account and share on topic. Bluesky account handles are pseudonymized (<span class="field id">purple</span>), so they appear as keyed codes.</p>
+    <table class="data">
+      <thead><tr><th scope="col">Platform</th><th scope="col">Account</th><th scope="col" class="num">Records</th><th scope="col" class="num">On topic</th></tr></thead>
+      <tbody>
+      {% for ps in a.platforms %}{% for row in ps.accounts %}
+        {% set is_pseudo = row.account.startswith('p_') %}
+        <tr><td>{{ ps.platform | platform_label }}</td><td class="{{ 'priv' if is_pseudo }}" title="{{ row.account }}">{{ row.account[:14] ~ '…' if is_pseudo else (labels.get(row.account) or labels.get('@' ~ row.account) or row.account) }}</td><td class="num">{{ row.records }}</td><td class="num">{{ '%.0f' % (100 * row.share) }}%</td></tr>
+      {% endfor %}{% endfor %}
+      </tbody>
+    </table>
+    <h3 class="small" style="margin-top:var(--s4)">Targets and record caps</h3>
+    <table class="data">
+      <thead><tr><th scope="col">Target</th><th scope="col" class="num">Collected</th><th scope="col" class="num">Cap</th></tr></thead>
+      <tbody>{% for t in res.targets %}<tr><td>{{ t.platform | platform_label }} <code>{{ t.target }}</code>{% if labels.get(t.target) %} <span class="small muted">{{ labels[t.target] }}</span>{% endif %}</td><td class="num">{{ t.records }}</td><td class="num {{ 'warn' if t.cap_hit }}">{{ t.cap }}{% if t.cap_hit %} reached{% endif %}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-labelledby="eng-h">
+    <h2 id="eng-h">Engagement</h2>
+    <p class="hint">Public counts at collection time. Platforms count different things, so compare within a platform, not across.</p>
+    <table class="data">
+      <thead><tr><th scope="col">Platform</th><th scope="col">Metric</th><th scope="col" class="num">Total</th><th scope="col" class="num">Median</th><th scope="col" class="num">Max</th></tr></thead>
+      <tbody>
+      {% for ps in a.platforms %}{% for metric, st in ps.engagement.items() %}
+        <tr><td>{% if loop.first %}{{ ps.platform | platform_label }}{% endif %}</td><td><code>{{ metric }}</code></td><td class="num">{{ st.total | num }}</td><td class="num">{{ st.median | num }}</td><td class="num">{{ st.max | num }}</td></tr>
+      {% endfor %}{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<h2>Cross-platform signals</h2>
+<p class="hint">Terms found on at least two platforms, with how many records contain them and when each platform first had one, <b>within this sample</b>. “First” means first in the collected records, not first on the internet; record caps and posting schedules affect it.</p>
+<section class="panel" data-tabs aria-label="Cross-platform signals">
+  <div class="tabs" role="tablist" aria-label="Signal type">
+    {% for key, label, sigs in [("domains", "Link domains", a.domains), ("hashtags", "Hashtags", a.hashtags), ("keywords", "Keywords", a.keywords)] %}<button type="button" role="tab" id="sig-tab-{{ key }}" aria-controls="sig-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" {% if not loop.first %}tabindex="-1"{% endif %} data-tab="sig-{{ key }}">{{ label }}<span class="count">{{ sigs | length }}</span></button>{% endfor %}
+  </div>
+  {% set text_platforms = a.platforms | selectattr('volume_unit', 'eq', 'records') | map(attribute='platform') | list %}
+  {% for key, sigs, blurb in [("domains", a.domains, "Domains of links in post text, titles and descriptions (YouTube descriptions include channel boilerplate links)."), ("hashtags", a.hashtags, "Hashtags in text plus Bluesky's hashtag field."), ("keywords", a.keywords, "Words of four or more letters in titles and post text, minus common stopwords (English, Russian, Ukrainian). Ranked by spread across platforms.")] %}
+  <div role="tabpanel" id="sig-{{ key }}" aria-labelledby="sig-tab-{{ key }}" data-pane="sig-{{ key }}" {% if not loop.first %}hidden{% endif %}>
+    <p class="hint">{{ blurb }}</p>
+    {% if sigs %}
+    <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th scope="col">{{ key[:-1] }}</th>{% for pl in text_platforms %}<th scope="col" class="num">{{ pl | platform_label }}</th>{% endfor %}<th scope="col">First seen</th></tr></thead>
+      <tbody>
+      {% for s in sigs %}
+        <tr><th scope="row"><code>{{ '#' if key == 'hashtags' }}{{ s.term }}</code></th>
+          {% for pl in text_platforms %}{% set v = s.per_platform.get(pl) %}<td class="num">{% if v %}{{ v.count }} <span class="muted xs">({{ '%.0f' % (100 * v.share) }}%)</span><br><span class="muted xs">{{ v.first_seen.strftime('%b %d %H:%M') }}{% if pl != s.first_platform %} · +{{ s.lag_hours(pl) }}h{% endif %}</span>{% else %}<span class="muted">–</span>{% endif %}</td>{% endfor %}
+          <td>{{ s.first_platform | platform_label }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% elif text_platforms | length < 2 %}<p class="muted">This study has fewer than two text platforms, so there is nothing to compare.</p>
+    {% else %}<p class="muted">No {{ key }} appear on two or more platforms in this sample.</p>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+<h2>Top items per platform</h2>
+<p class="hint">Ranked by the platform's main public count. Text is shown here, on this local screen only; it may name people. It is never printed by the CLI or written to logs.</p>
+<div class="cols">
+  {% for ps in a.platforms if ps.top_items %}
+  <section class="panel" aria-labelledby="top-{{ ps.platform }}">
+    <h3 id="top-{{ ps.platform }}">{{ ps.platform | platform_label }} <span class="muted small">by {{ ps.top_metric or ps.volume_unit }}</span></h3>
+    <ol class="top-items">
+      {% for it in ps.top_items %}
+      <li>
+        <p class="snippet">{% if it.url %}<a href="{{ it.url }}" rel="noopener noreferrer" target="_blank">{{ it.snippet or '(no text)' }}</a>{% else %}{{ it.snippet or '(no text)' }}{% endif %}{% if it.on_topic and ps.volume_unit == 'records' %} <span class="chip info">on topic</span>{% endif %}</p>
+        <p class="xs muted">{% if it.account %}{% if it.account.startswith('p_') %}<span class="priv-text" title="{{ it.account }}">{{ it.account[:14] }}…</span>{% else %}{{ labels.get(it.account) or labels.get('@' ~ it.account) or it.account }}{% endif %} · {% endif %}{% if it.when %}{{ it.when.strftime('%b %d %H:%M') }} UTC · {% endif %}{% for k, v in it.metrics.items() if v is not none %}{{ v | num }} {{ k.replace('_count', 's').replace('_', ' ') }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2>Provenance</h2>
+<div class="cols">
+  <section class="panel" aria-labelledby="prov-h">
+    <h3 id="prov-h">Run manifest</h3>
+    <dl class="kv">
+      <dt>{{ ui.term("spec_hash", "Spec hash") }}</dt><dd><code>{{ plan.spec.spec_hash()[:16] }}…</code></dd>
+      {% if m %}
+      <dt>Run id</dt><dd><code>{{ m.run_id }}</code></dd>
+      <dt>Catalog</dt><dd>{{ catalog_version }}</dd>
+      <dt>Started / finished</dt><dd class="small">{{ m.started_at }} → {{ m.finished_at }}</dd>
+      <dt>Pipelines</dt><dd>{% for line in m.pipeline %}<div class="mono xs">{{ line }}</div>{% endfor %}</dd>
+      {% endif %}
+      <dt>Institution policy</dt><dd>{{ plan.policy.institution if plan.policy else 'none found' }}</dd>
+      <dt>IRB</dt><dd>{{ plan.spec.project.irb.status.value }} · pilot run under a pending IRB submission</dd>
+    </dl>
+    <p class="hint">Every record also carries <code>_provenance</code>: spec hash, catalog and collector versions, API version and collection time.</p>
+  </section>
+  <section class="panel" aria-labelledby="so-h">
+    <h3 id="so-h">Rules sign-offs used</h3>
+    {{ ui.signoffs(plan.signoffs) }}
+  </section>
+</div>
+
+{% if m %}
+<section class="panel" aria-labelledby="gaps-h">
+  <h3 id="gaps-h">Known gaps <span class="count {{ 'warn' if m.gaps }}">{{ m.gaps | length }}</span></h3>
+  <p class="hint">{{ glossary.gap }}</p>
+  {% if m.gaps %}
+  <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Platform</th><th scope="col">Target</th><th scope="col">Reason</th><th scope="col">Detail</th></tr></thead>
+    <tbody>{% for g in m.gaps %}<tr><td>{{ g.platform | platform_label }}</td><td>{{ g.target }}</td><td><code>{{ g.reason }}</code></td><td class="small">{{ g.detail }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">No gaps recorded.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if plan.docs %}{{ ui.paperwork(plan.docs, "studydoc") }}{% endif %}
+
+<details class="disclose"><summary>The project spec that ran</summary><pre class="code" tabindex="0">{{ spec_yaml }}</pre></details>
+{% endblock %}

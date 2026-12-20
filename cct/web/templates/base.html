@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}cct{% endblock %} · Compliant Collection Toolkit</title>
+  <link rel="stylesheet" href="/static/style.css?v={{ static_v }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {% set path = request.url.path %}
+  <header class="topbar">
+    <a class="brand" href="/" {% if path == '/' %}aria-current="page"{% endif %}><span class="logo" aria-hidden="true">cct</span><span class="brand-name">Compliant Collection Toolkit</span></a>
+    <nav aria-label="Main">
+      <ol>
+        <li><a href="/intake" {% if path.startswith('/intake') %}aria-current="page"{% endif %}><span class="n" aria-hidden="true">1</span>Project intake</a></li>
+        <li><a href="/check" {% if path.startswith('/check') %}aria-current="page"{% endif %}><span class="n" aria-hidden="true">2</span>Spec checker</a></li>
+        <li><a href="/study" {% if path.startswith('/study') %}aria-current="page"{% endif %}><span class="n" aria-hidden="true">3</span>Live study</a></li>
+        <li><a href="/demos" {% if path.startswith('/demo') %}aria-current="page"{% endif %}>Demos</a></li>
+        <li><a href="/catalog" {% if path.startswith('/catalog') or path.startswith('/platforms') %}aria-current="page"{% endif %}>Platform catalog</a></li>
+        <li><a href="/how" {% if path.startswith('/how') %}aria-current="page"{% endif %}>How it works</a></li>
+      </ol>
+    </nav>
+    <span class="ver" title="cct version · catalog version">v{{ version }} · catalog {{ catalog_version }}</span>
+  </header>
+  <main id="main" tabindex="-1">{% block body %}{% endblock %}</main>
+  <footer>
+    <p>cct helps researchers prepare compliant, reproducible collection and drafts for IRB review.
+    It does not approve anything and is not an IRB. Demo data is synthetic. This web app runs locally; only the Live study page collects real data, through the catalog collectors and only after the compliance check passes.</p>
+  </footer>
+  <script>
+    // Accessible tabs: click or arrow keys; each group only controls its own panes.
+    document.querySelectorAll('[data-tabs]').forEach(function (group) {
+      var own = function (sel) {
+        return Array.prototype.filter.call(group.querySelectorAll(sel), function (el) {
+          return el.closest('[data-tabs]') === group;
+        });
+      };
+      var buttons = own('[data-tab]'), panes = own('[data-pane]');
+      function select(b, focus) {
+        buttons.forEach(function (x) {
+          var on = x === b;
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+          x.tabIndex = on ? 0 : -1;
+        });
+        panes.forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== b.getAttribute('data-tab'); });
+        if (focus) b.focus();
+      }
+      buttons.forEach(function (b, i) {
+        b.addEventListener('click', function () { select(b, false); });
+        b.addEventListener('keydown', function (e) {
+          var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : null;
+          if (j === null) return;
+          e.preventDefault();
+          select(buttons[(j + buttons.length) % buttons.length], true);
+        });
+      });
+    });
+    // Busy state for slow forms.
+    document.querySelectorAll('form[data-busy]').forEach(function (f) {
+      f.addEventListener('submit', function () {
+        var b = f.querySelector('button[type=submit], button:not([type])');
+        if (b) { b.setAttribute('aria-busy', 'true'); b.textContent = f.getAttribute('data-busy'); setTimeout(function () { b.disabled = true; }, 0); }
+      });
+    });
+  </script>
+</body>
+</html>

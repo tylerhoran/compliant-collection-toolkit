@@ -1,0 +1,53 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "after": null,
+   "dist": 1,
+   "modhash": "",
+   "before": null,
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "id": "dmo010",
+      "name": "t3_dmo010",
+      "subreddit": "examplecity_demo",
+      "subreddit_id": "t5_demo01",
+      "author": "demo_user_44",
+      "author_fullname": "t2_44x",
+      "created_utc": 1767884400.0,
+      "edited": false,
+      "title": "What issues should the candidates be asked about?",
+      "selftext": "The forum organizers are collecting questions. Housing? Buses? Flooding?",
+      "url": "https://www.reddit.com/r/examplecity_demo/comments/dmo010/what_issues_should_the_candidates_be/",
+      "domain": "self.examplecity_demo",
+      "permalink": "/r/examplecity_demo/comments/dmo010/what_issues_should_the_candidates_be/",
+      "is_self": true,
+      "score": 63,
+      "upvote_ratio": 0.96,
+      "num_comments": 0,
+      "over_18": false,
+      "spoiler": false,
+      "stickied": false,
+      "locked": false,
+      "link_flair_text": "Discussion",
+      "removed_by_category": null,
+      "thumbnail": "self",
+      "ups": 63
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "Listing",
+  "data": {
+   "after": null,
+   "dist": 0,
+   "modhash": "",
+   "before": null,
+   "children": []
+  }
+ }
+]

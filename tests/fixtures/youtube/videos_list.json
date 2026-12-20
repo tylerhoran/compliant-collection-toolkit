@@ -1,0 +1,27 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "v1",
+  "items": [
+    {
+      "kind": "youtube#video", "etag": "e2", "id": "vid_inwin_02",
+      "snippet": {
+        "publishedAt": "2026-03-15T12:00:00Z", "channelId": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Evening bulletin", "description": "Today's headlines.",
+        "channelTitle": "Example News", "tags": ["news", "bulletin"], "categoryId": "25",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {"duration": "PT12M3S"},
+      "statistics": {"viewCount": "15230", "likeCount": "410", "commentCount": "3"}
+    },
+    {
+      "kind": "youtube#video", "etag": "e3", "id": "vid_inwin_03",
+      "snippet": {
+        "publishedAt": "2026-02-01T08:30:00Z", "channelId": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Morning update", "description": "",
+        "channelTitle": "Example News", "categoryId": "25"
+      },
+      "contentDetails": {"duration": "PT4M"},
+      "statistics": {"viewCount": "900", "commentCount": "0"}
+    }
+  ]
+}

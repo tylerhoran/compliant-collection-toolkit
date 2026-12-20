@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Spec checker{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Step 2 of the workflow</p>
+    <h1>Spec checker</h1>
+    <p class="lede">Check a {{ ui.term("spec", "project spec") }} against the platform rules and your institution's policy. You'll see whether a pipeline can be built, exactly why not if it can't, and the draft paperwork. Nothing is collected here.</p>
+  </div>
+  <a class="btn" href="/intake">No spec yet? Use project intake</a>
+</div>
+
+<div class="cols wide-left">
+  <div>
+    <form method="get" action="/check" class="panel" aria-label="Load an example spec">
+      <label class="field-label" for="example-select">Start from an example</label>
+      <div class="row">
+        <select id="example-select" name="example">
+          {% if not selected %}<option value="" selected disabled>Your edited spec (choose an example to replace it)</option>{% endif %}
+          {% for name in examples %}<option value="{{ name }}" {% if name == selected %}selected{% endif %}>{{ name.replace('_', ' ') }}</option>{% endfor %}
+        </select>
+        <button class="btn" type="submit">Load</button>
+      </div>
+    </form>
+
+    <form method="post" action="/check" class="panel" data-busy="Checking…">
+      <label class="field-label" for="spec-text">Project spec (YAML)</label>
+      <p class="hint" id="spec-hint">Edit freely; the check runs on whatever is in the box.</p>
+      <textarea id="spec-text" name="spec_text" spellcheck="false" aria-describedby="spec-hint">{{ text }}</textarea>
+      <button class="btn primary lg" type="submit">Check compliance</button>
+      <details class="disclose">
+        <summary>Things to try</summary>
+        <ul class="try-list">
+          <li>Set <code>delete_after_days: 365</code>: YouTube only allows storing data for 30 days.</li>
+          <li>Add <code>author_display_name</code> to the comment fields without pseudonymizing it.</li>
+          <li>Change the IRB status to <code>none</code>.</li>
+        </ul>
+      </details>
+    </form>
+  </div>
+
+  <div aria-live="polite">
+    {% if result %}
+      {% if result.invalid %}
+        <section class="verdict bad" aria-labelledby="inv-h">
+          <span class="verdict-tag">FAIL</span>
+          <div>
+            <h2 id="inv-h">Invalid spec</h2>
+            <p>The YAML could not be read as a project spec, so no check was run. The parser says:</p>
+            <pre class="code">{{ result.invalid }}</pre>
+          </div>
+        </section>
+      {% else %}
+        {% set real = result.report %}
+        {{ ui.verdict(real, result.policy.institution if result.policy else '') }}
+        {% if result.config %}
+        <section class="panel" aria-labelledby="pipe-h">
+          <h2 id="pipe-h">Pipeline the assembler would build</h2>
+          <p class="hint">Only catalog components, in a fixed order. Hover a stage for what it does.</p>
+          {% for sc in result.config.sources %}
+          {{ ui.pipeline(sc.collector, sc.stages | map(attribute="name") | list) }}
+          {% endfor %}
+          {% if result.config.vault_path %}<p class="hint">Deletion-lookup vault: <code>{{ result.config.vault_path }}</code></p>{% endif %}
+          <p class="hint">Next, on your machine: <code>cct build spec.yaml</code>, then <code>cct run</code>.</p>
+        </section>
+        {% else %}
+        <section class="panel sunk" aria-labelledby="pipe-h">
+          <h2 id="pipe-h">No pipeline</h2>
+          <p class="hint" style="margin:0">cct fails closed: the assembler does not build anything until every blocking error is fixed.</p>
+        </section>
+        {% endif %}
+        <section class="panel" aria-labelledby="find-h">
+          <h2 id="find-h">Full report</h2>
+          {{ ui.findings(real) }}
+        </section>
+        {% if result.docs %}{{ ui.paperwork(result.docs, "chk") }}{% endif %}
+      {% endif %}
+    {% else %}
+      <section class="panel" aria-labelledby="how-h">
+        <h2 id="how-h">What you'll get</h2>
+        <ol class="next-steps">
+          <li><div><b>A verdict</b> — <span class="chip ok">PASS</span> or <span class="chip bad">FAIL</span>, with the reason for every blocking error, in plain language.</div></li>
+          <li><div><b>The pipeline</b> the assembler would build from catalog components, if the spec passes.</div></li>
+          <li><div><b>Draft paperwork</b>: IRB protocol language, a data-management plan and a methods paragraph, each marked as a draft for IRB review.</div></li>
+        </ol>
+        <p class="hint" style="margin-top:var(--s4)">Press <b>Check compliance</b> to run the check on the example on the left.</p>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

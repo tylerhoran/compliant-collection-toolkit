@@ -1,0 +1,87 @@
+{
+ "response": {
+  "count": 4,
+  "current_level_count": 4,
+  "can_post": true,
+  "items": [
+   {
+    "id": 931,
+    "from_id": 910000205,
+    "date": 1795890600,
+    "text": "Four stops is not enough for that distance.",
+    "post_id": 2240,
+    "owner_id": -900000003,
+    "parents_stack": [],
+    "likes": {
+     "count": 13,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    }
+   },
+   {
+    "id": 932,
+    "from_id": 910000207,
+    "date": 1795893300,
+    "text": "Good news for the north side.",
+    "post_id": 2240,
+    "owner_id": -900000003,
+    "parents_stack": [],
+    "likes": {
+     "count": 7,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    }
+   },
+   {
+    "id": 933,
+    "from_id": 910000201,
+    "date": 1795935600,
+    "text": "Construction should be done at night to avoid traffic.",
+    "post_id": 2240,
+    "owner_id": -900000003,
+    "parents_stack": [],
+    "likes": {
+     "count": 5,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    },
+    "reply_to_user": 910000207,
+    "reply_to_comment": 932
+   },
+   {
+    "id": 934,
+    "from_id": 910000208,
+    "date": 1795945800,
+    "text": "When will the route map be published?",
+    "post_id": 2240,
+    "owner_id": -900000003,
+    "parents_stack": [],
+    "likes": {
+     "count": 3,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    }
+   }
+  ]
+ }
+}

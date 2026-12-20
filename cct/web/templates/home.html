@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Home{% endblock %}
+{% block body %}
+<section class="hero" aria-labelledby="hero-h">
+  <div>
+    <p class="eyebrow">For computational social science research teams</p>
+    <h1 id="hero-h">Plan social-media data collection that is checked against platform terms before it starts.</h1>
+    <p class="lede">
+      cct turns a short description of your study into a {{ ui.term("spec", "project spec") }}, checks it
+      against each platform's published terms and your institution's policy, and only then
+      assembles a collection pipeline from vetted parts. It also drafts the IRB protocol
+      language, data-management plan and methods paragraph for you to edit.
+    </p>
+    <div class="cta">
+      <a class="btn primary lg" href="/intake">Start a project spec</a>
+      <a class="btn lg" href="/demos">See an offline demo</a>
+    </div>
+    <p class="small muted" style="margin-top:var(--s3)">You can go back and change any answer. Nothing is collected in this web app, and nothing leaves your computer unless you switch on the optional assistant.</p>
+  </div>
+  <aside class="panel" aria-labelledby="who-h">
+    <h2 id="who-h" class="visually-hidden">Who it is for</h2>
+    <ul class="audience">
+      <li><b>PIs and center leads</b><span>See, per platform, what is allowed, what is blocked and why, with a source link for every rule.</span></li>
+      <li><b>Graduate students</b><span>Answer plain questions instead of writing YAML. Fix problems before they reach the IRB.</span></li>
+      <li><b>IRB and data stewards</b><span>Get drafts that state exactly what is collected, how identifiers are protected and when data is deleted.</span></li>
+    </ul>
+  </aside>
+</section>
+
+<section aria-labelledby="flow-h">
+  <h2 id="flow-h">How a project moves through cct</h2>
+  <ol class="workflow">
+    <li>
+      <span class="n">Step 1</span>
+      <h3>Describe your study</h3>
+      <p>A guided interview asks what a data engineer and an IRB reviewer would ask: platforms, accounts, fields, time window, minors, retention.</p>
+      <a class="go" href="/intake">Open project intake →</a>
+    </li>
+    <li>
+      <span class="n">Step 2</span>
+      <h3>Check compliance</h3>
+      <p>The spec is checked against cited platform rules and institution policy. Anything unknown, unreviewed or out of date blocks the build, with the reason.</p>
+      <a class="go" href="/check">Open the spec checker →</a>
+    </li>
+    <li>
+      <span class="n">Step 3</span>
+      <h3>Assemble &amp; draft paperwork</h3>
+      <p>A passing spec becomes a pipeline built only from catalog components, plus draft IRB, data-management and methods text.</p>
+      <a class="go" href="/check?example=youtube_comments_pilot">See a passing example →</a>
+    </li>
+    <li>
+      <span class="n">Step 4</span>
+      <h3>Run where you work</h3>
+      <p>Run on a laptop or lab server with <code>cct build</code> and <code>cct run</code>. Compliance is re-checked at run time, and every record carries its provenance.</p>
+      <a class="go" href="/how">How it works →</a>
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="status-h">
+  <div class="section-head">
+    <h2 id="status-h">Platform status today</h2>
+    <a href="/catalog" class="small">Browse all {{ stats.platforms }} platform rules files →</a>
+  </div>
+  <div class="panel" style="margin-top:var(--s3)">
+    <ul class="status-line">
+      <li><span class="chip ok"><span class="dot" aria-hidden="true"></span>Active</span> <b>{{ stats.active }}</b> platform{{ 's' if stats.active != 1 }} reviewed and usable:
+        {% for c in active %}<a href="/platforms/{{ c.name }}">{{ c.display }}</a>{{ ", " if not loop.last }}{% endfor %}</li>
+      <li><span class="chip warn"><span class="dot" aria-hidden="true"></span>Needs review</span> <b>{{ stats.review }}</b> blocked for real use until a person reviews the platform's terms {{ ui.help("needs_review", "needs review") }}</li>
+      <li><b>{{ stats.demos }}</b> collectors have an offline demo on synthetic data</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="limits-h">
+  <h2 id="limits-h">What cct will and won't do</h2>
+  <div class="limits">
+    <div class="panel">
+      <h3>Assembles, never improvises</h3>
+      <p>Pipelines are made only from vetted, tested catalog components. No collection code is written at run time, by a person or by an AI model.</p>
+    </div>
+    <div class="panel">
+      <h3>Protects people at collection</h3>
+      <p>Account identifiers are {{ ui.term("pseudonymize", "pseudonymized") }} in memory before anything touches disk, and retention limits are enforced with deletion sweeps.</p>
+    </div>
+    <div class="panel">
+      <h3>Drafts, does not approve</h3>
+      <p>Generated documents are marked <b>draft for IRB review</b>. cct does not grant approval, and a passing check is not a legal opinion on a platform's terms.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

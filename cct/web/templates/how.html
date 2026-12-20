@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}How it works{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>How it works</h1>
+    <p class="lede">cct separates what a researcher wants (the spec) from what a platform allows (the rules files) and what an institution requires (the policy). Code only ever reads the rules; it never decides them.</p>
+  </div>
+</div>
+
+<ol class="steps">
+  <li class="step"><span class="n">1 · INTAKE</span><h3>Describe the study</h3>
+    <p>An interview (web or <code>cct intake</code>) asks what a senior data engineer and an IRB reviewer would ask, and writes a versioned <code>spec.yaml</code>. An optional AI assistant may only suggest answers you confirm. <a href="/intake">Start</a></p></li>
+  <li class="step"><span class="n">2 · CHECK</span><h3>Check compliance</h3>
+    <p>The spec is checked against machine-readable platform rules (every limit cited, reviewed within 180 days) and the institution's policy. Unknown platform, missing rule, stale review or any error: no pipeline. <a href="/check">Try it</a></p></li>
+  <li class="step"><span class="n">3 · ASSEMBLE</span><h3>Assemble, don't generate</h3>
+    <p>The assembler selects and configures vetted catalog components. It never writes collection code. The run script only calls the catalog runtime.</p></li>
+  <li class="step"><span class="n">4 · RUN</span><h3>Run anywhere</h3>
+    <p>Laptop, lab cloud or hosted. Compliance is re-checked at run time; a changed spec, rules file or catalog version refuses to run until rebuilt.</p></li>
+  <li class="step"><span class="n">5 · PAPERWORK</span><h3>Draft the paperwork</h3>
+    <p>Draft IRB protocol language, a data-management plan and a methods paragraph, generated from the spec and rules. Every document is marked as a draft for IRB review.</p></li>
+</ol>
+
+<section class="panel" aria-labelledby="stages-h">
+  <h2 id="stages-h">Pipeline stages</h2>
+  <p class="hint">Every collector runs through the same stages, in this order.</p>
+  {{ ui.pipeline("collector", stages) }}
+  <dl class="stage-list">
+    {% for s in stages %}<dt>{{ s }}</dt><dd>{{ stage_help.get(s, '') }}</dd>{% endfor %}
+  </dl>
+</section>
+
+<section class="panel" aria-labelledby="nn-h">
+  <h2 id="nn-h">Non-negotiables</h2>
+  <ul class="ticks">
+    <li>Compliance is data, not prose: rules live in versioned YAML with a source URL per value.</li>
+    <li>Fail closed: anything unknown or unreviewed blocks the build.</li>
+    <li>Privacy at the point of collection: raw identifiers never reach disk unless explicitly justified and allowed.</li>
+    <li>Provenance on every record and every run, including known gaps.</li>
+    <li>Retention sweeps and platform-deletion checks keep the dataset within the platform's terms.</li>
+    <li>cct prepares drafts for IRB review; it never claims approval.</li>
+  </ul>
+</section>
+
+<section class="panel" id="glossary" aria-labelledby="gl-h">
+  <h2 id="gl-h">Glossary</h2>
+  {% set names = {"spec": "Project spec", "rules_file": "Rules file", "active": "Active", "needs_review": "Needs review",
+                  "record_type": "Record type", "identifier": "Identifier field", "free_text": "Free-text field",
+                  "key": "Key field", "pseudonymize": "Pseudonymize", "gap": "Gap", "manifest": "Run manifest",
+                  "spec_hash": "Spec fingerprint (hash)", "synthetic": "Synthetic replay", "assembler": "Assembler",
+                  "target_kind": "Target kind", "dmp": "DMP"} %}
+  <dl class="kv">
+    {% for key, label in names.items() %}<dt id="g-{{ key }}"><b>{{ label }}</b></dt><dd>{{ glossary[key] }}</dd>{% endfor %}
+  </dl>
+</section>
+{% endblock %}

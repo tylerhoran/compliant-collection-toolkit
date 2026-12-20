@@ -1,0 +1,55 @@
+{
+ "stories": [
+  {
+   "id": "50cbb65ffcf69ad6eea14422aca56b8c94db6046bc6a63541271ff7590bfdade",
+   "media_name": "coastal-courier.example",
+   "media_url": "coastal-courier.example",
+   "title": "Heat wave photo gallery: how the region kept cool",
+   "publish_date": null,
+   "url": "https://coastal-courier.example/2026/07/12/heat-wave-photo-gallery-how-the-region-kept-cool",
+   "language": "en",
+   "indexed_date": "2026-07-12T10:00:00"
+  },
+  {
+   "id": "f57ce453c37a1a9e22c72729076ccbbc765242f382be65b438f31f6fa6e62e05",
+   "media_name": "riverside-times.example",
+   "media_url": "riverside-times.example",
+   "title": "State extends heat emergency declaration for three more counties",
+   "publish_date": "2026-08-02",
+   "url": "https://riverside-times.example/2026/08/02/state-extends-heat-emergency-declaration-for-three-more-coun",
+   "language": "en",
+   "indexed_date": "2026-08-02T08:17:00"
+  },
+  {
+   "id": "dd5643e1e7ef02cdcb77939eb623ee82ea8100027de044b7a99f86f4ccf86320",
+   "media_name": "metro-daily.example",
+   "media_url": "metro-daily.example",
+   "title": "Heat wave tests new tree-canopy program in east-side neighborhoods",
+   "publish_date": "2026-08-11",
+   "url": "https://metro-daily.example/2026/08/11/heat-wave-tests-new-tree-canopy-program-in-east-side-neighbo",
+   "language": "en",
+   "indexed_date": "2026-08-11T09:24:00"
+  },
+  {
+   "id": "02fde9c2753733f13ae87e461f1a8d4acf3f86a4d987f727b889d95d4feb017d",
+   "media_name": "coastal-courier.example",
+   "media_url": "coastal-courier.example",
+   "title": "Late-summer heat wave arrives as students return to class",
+   "publish_date": "2026-08-19",
+   "url": "https://coastal-courier.example/2026/08/19/late-summer-heat-wave-arrives-as-students-return-to-class",
+   "language": "en",
+   "indexed_date": "2026-08-19T10:31:00"
+  },
+  {
+   "id": "030afcb5787afbd4422aee97929125ec9d242b34e965653fd910e40848743cd5",
+   "media_name": "prairie-public-radio.example",
+   "media_url": "prairie-public-radio.example",
+   "title": "Officials review summer heat response ahead of next year",
+   "publish_date": "2026-08-27",
+   "url": "https://prairie-public-radio.example/2026/08/27/officials-review-summer-heat-response-ahead-of-next-year",
+   "language": "en",
+   "indexed_date": "2026-08-27T11:38:00"
+  }
+ ],
+ "pagination_token": null
+}

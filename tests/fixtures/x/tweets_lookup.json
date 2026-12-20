@@ -1,0 +1,26 @@
+{
+  "data": [
+    {"id": "1869000000000000003", "edit_history_tweet_ids": ["1869000000000000003"], "text": "Heat records again this week #climate #weather"}
+  ],
+  "errors": [
+    {
+      "value": "1868000000000000002",
+      "detail": "Could not find tweet with ids: [1868000000000000002].",
+      "title": "Not Found Error",
+      "resource_type": "tweet",
+      "parameter": "ids",
+      "resource_id": "1868000000000000002",
+      "type": "https://api.x.com/2/problems/resource-not-found"
+    },
+    {
+      "value": "1866000000000000005",
+      "detail": "Sorry, you are not authorized to see the Tweet with ids: [1866000000000000005].",
+      "title": "Authorization Error",
+      "resource_type": "tweet",
+      "parameter": "ids",
+      "resource_id": "1866000000000000005",
+      "section": "data",
+      "type": "https://api.x.com/2/problems/not-authorized-for-resource"
+    }
+  ]
+}

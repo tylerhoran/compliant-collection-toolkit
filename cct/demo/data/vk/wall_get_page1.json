@@ -1,0 +1,139 @@
+{
+ "response": {
+  "count": 12,
+  "items": [
+   {
+    "id": 12,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1786784400,
+    "text": "Community rules: be civil, no personal attacks, stay on topic (public transport in Demo City).",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 340,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 12,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 21000
+    },
+    "attachments": [],
+    "marked_as_ads": 0,
+    "is_pinned": 1
+   },
+   {
+    "id": 58,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1795887000,
+    "text": "The city council approved the tram line extension to the northern districts. Construction is planned to start in spring. What do you think?",
+    "post_type": "post",
+    "comments": {
+     "count": 7,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 412,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 88,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 18400
+    },
+    "attachments": [],
+    "marked_as_ads": 0,
+    "signer_id": 910000101
+   },
+   {
+    "id": 57,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1795248900,
+    "text": "Route 14 will run every 8 minutes at rush hour starting Monday, per the transit department.",
+    "post_type": "post",
+    "comments": {
+     "count": 3,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 236,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 41,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 11200
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 56,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1794683100,
+    "text": "Poll results: 64% of members say evening service is the top priority, ahead of new routes.",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 187,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 19,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 9800
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   },
+   {
+    "id": 55,
+    "owner_id": -900000001,
+    "from_id": -900000001,
+    "date": 1793968800,
+    "text": "Reminder: public hearing on the fare reform is on Thursday at 18:00 in the city hall annex.",
+    "post_type": "post",
+    "comments": {
+     "count": 2,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 154,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 63,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 8700
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   }
+  ]
+ }
+}

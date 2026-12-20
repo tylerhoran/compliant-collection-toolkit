@@ -1,0 +1,21 @@
+{
+ "kind": "youtube#channelListResponse",
+ "etag": "demo-ch",
+ "pageInfo": {
+  "totalResults": 1,
+  "resultsPerPage": 5
+ },
+ "items": [
+  {
+   "kind": "youtube#channel",
+   "etag": "demo-ch-1",
+   "id": "UCdemoNewsroom000000000A",
+   "contentDetails": {
+    "relatedPlaylists": {
+     "likes": "",
+     "uploads": "UUdemoNewsroom000000000A"
+    }
+   }
+  }
+ ]
+}

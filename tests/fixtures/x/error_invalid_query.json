@@ -1,0 +1,6 @@
+{
+  "errors": [{"parameters": {"query": ["((("]}, "message": "There were errors processing your request: missing EOF at ')' (at position 3)"}],
+  "title": "Invalid Request",
+  "detail": "One or more parameters to your request was invalid.",
+  "type": "https://api.x.com/2/problems/invalid-request"
+}

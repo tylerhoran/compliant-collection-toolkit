@@ -1,0 +1,11 @@
+{
+  "data": {
+    "comments": [
+      {"id": 7290100000000000001, "video_id": 7290000000000000001, "text": "Beautiful views!", "like_count": 4, "reply_count": 1, "parent_comment_id": 7290000000000000001, "create_time": 1696510000},
+      {"id": 7290100000000000002, "video_id": 7290000000000000001, "text": "Posted long after the window", "like_count": 0, "reply_count": 0, "parent_comment_id": 7290000000000000001, "create_time": 1735000000}
+    ],
+    "cursor": 2,
+    "has_more": true
+  },
+  "error": {"code": "ok", "message": "", "log_id": "20261219000000000000000000000005"}
+}

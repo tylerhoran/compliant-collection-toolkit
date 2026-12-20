@@ -1,0 +1,102 @@
+# Telegram (MTProto user API) platform rules.
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+platform: telegram
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://core.telegram.org/api/terms
+  - https://core.telegram.org/api/obtaining_api_id
+  - https://core.telegram.org/api/errors
+  - https://core.telegram.org/api/offsets
+  - https://core.telegram.org/method/messages.getHistory
+
+limits:
+  daily_quota_units: null
+  method_costs: {}
+  separate_buckets: {}
+  page_sizes:
+    # "typically between 1 and 100" per api/offsets; not a hard documented cap for getHistory.
+    messages.getHistory: 100
+  # Conservative client-side pacing. Telegram does not publish a rate; FLOOD_WAIT_X (420)
+  # tells the client how many seconds to wait and must always be honored.
+  requests_per_second: 1.0
+  honor_flood_wait: true
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+# API ToS 1.5: data obtained from Telegram may not be used to train, fine-tune or develop AI/ML models.
+prohibited_uses: [ml_training]
+
+record_types:
+  message:
+    key_fields: [channel_id, message_id]
+    allowed_fields:
+      - message_id
+      - channel_id
+      - channel_username
+      - date
+      - edit_date
+      - text
+      - views
+      - forwards
+      - replies_count
+      - author_id
+      - author_signature
+      - reply_to_message_id
+      - fwd_from_id
+      - media_type
+      - grouped_id
+    identifier_fields: [author_id, author_signature, fwd_from_id]
+    free_text_fields: [text]
+default_record_type: message
+
+target_kinds: [channels]
+
+prohibited:
+  - "Using the Bot API for bulk collection (bots cannot call messages.getHistory)."
+  - "Flooding, spamming, or faking subscriber/view counters (permanent ban per obtaining_api_id)."
+  - "Using collected data to train or fine-tune AI/ML models (API ToS 1.5)."
+  - "Collecting from private chats or groups the research account was not legitimately admitted to."
+
+citations:
+  limits.page_sizes: https://core.telegram.org/api/offsets
+  limits.requests_per_second: https://core.telegram.org/api/errors
+  limits.honor_flood_wait: https://core.telegram.org/api/errors
+  prohibited_uses: https://core.telegram.org/api/terms
+
+notes: >
+  Requires your own api_id (https://core.telegram.org/api/obtaining_api_id). Logins from unofficial
+  clients are placed under observation; use a dedicated research account. Client apps must guard
+  users' privacy (API ToS 1.1).
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # API Terms 1.5 incorporate the Content Licensing terms: data "is licensed on a retractable,
+  # limited, non-exclusive, non-transferable and non-sublicensable basis solely to the extent
+  # strictly required to operate the relevant service". Record-level data is not shared.
+  public: aggregates_only
+  controlled_access: false
+  notes: "The content-licensing terms also limit access to 'ordinary, legitimate, and intended use'; review before relying on Telegram data at all."
+  sources:
+    - https://core.telegram.org/api/terms
+    - https://telegram.org/tos/content-licensing
+  citations:
+    public: https://telegram.org/tos/content-licensing
+    controlled_access: https://telegram.org/tos/content-licensing
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: a2ba309ace1123f30297db49213b6a731a89df9999f89a63a8ef2ddf134cd92c

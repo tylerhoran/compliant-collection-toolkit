@@ -1,0 +1,49 @@
+{
+ "data": {
+  "comments": [
+   {
+    "id": 7610000000000000101,
+    "video_id": 7600000000000000011,
+    "text": "Using candy for permits is genius, stealing this for my class",
+    "like_count": 2140,
+    "reply_count": 12,
+    "parent_comment_id": 7600000000000000011,
+    "create_time": 1790269320
+   },
+   {
+    "id": 7610000000000000102,
+    "video_id": 7600000000000000011,
+    "text": "But what happens when someone eats their permits",
+    "like_count": 3870,
+    "reply_count": 41,
+    "parent_comment_id": 7600000000000000011,
+    "create_time": 1790273460
+   },
+   {
+    "id": 7610000000000000103,
+    "video_id": 7600000000000000011,
+    "text": "This is better than my econ professor explained it",
+    "like_count": 1290,
+    "reply_count": 3,
+    "parent_comment_id": 7600000000000000011,
+    "create_time": 1790304000
+   },
+   {
+    "id": 7610000000000000104,
+    "video_id": 7600000000000000011,
+    "text": "Do the kids who pollute less get to sell candy to the others?",
+    "like_count": 610,
+    "reply_count": 5,
+    "parent_comment_id": 7600000000000000011,
+    "create_time": 1790341500
+   }
+  ],
+  "cursor": 4,
+  "has_more": true
+ },
+ "error": {
+  "code": "ok",
+  "message": "",
+  "log_id": "20261219000000000000000000000021"
+ }
+}

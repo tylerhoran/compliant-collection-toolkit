@@ -1,0 +1,42 @@
+{
+  "kind": "Listing",
+  "data": {
+    "after": null,
+    "dist": 1,
+    "modhash": "",
+    "before": null,
+    "children": [
+      {
+        "kind": "t3",
+        "data": {
+          "id": "q1",
+          "name": "t3_q1",
+          "subreddit": "othersub",
+          "subreddit_id": "t5_2qh1i",
+          "author": "user_q1",
+          "author_fullname": "t2_aq1",
+          "created_utc": 1772323200.0,
+          "edited": false,
+          "title": "Title q1",
+          "selftext": "Body of q1",
+          "url": "https://www.reddit.com/r/examplesub/comments/q1/title_q1/",
+          "domain": "self.examplesub",
+          "permalink": "/r/examplesub/comments/q1/title_q1/",
+          "is_self": true,
+          "score": 42,
+          "upvote_ratio": 0.93,
+          "num_comments": 3,
+          "over_18": false,
+          "spoiler": false,
+          "stickied": false,
+          "locked": false,
+          "link_flair_text": null,
+          "removed_by_category": null,
+          "author_flair_text": "flair",
+          "thumbnail": "self",
+          "ups": 42
+        }
+      }
+    ]
+  }
+}

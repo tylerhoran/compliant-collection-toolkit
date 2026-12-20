@@ -1,0 +1,39 @@
+{
+  "data": {
+    "videos": [
+      {
+        "id": 7290000000000000001,
+        "username": "creator_one",
+        "create_time": 1696500000,
+        "region_code": "US",
+        "video_description": "Fall hike vlog #hiking #autumn",
+        "hashtag_names": ["hiking", "autumn"],
+        "voice_to_text": "welcome back to the channel",
+        "view_count": 15200,
+        "like_count": 900,
+        "comment_count": 3,
+        "share_count": 12,
+        "music_id": 6800000000000000001,
+        "video_duration": 42
+      },
+      {
+        "id": 7290000000000000002,
+        "username": "creator_two",
+        "create_time": 1696000000,
+        "region_code": "GB",
+        "video_description": "Trail tips #hiking",
+        "hashtag_names": ["hiking"],
+        "view_count": 300,
+        "like_count": 20,
+        "comment_count": 0,
+        "share_count": 1,
+        "music_id": 6800000000000000002,
+        "video_duration": 15
+      }
+    ],
+    "cursor": 100,
+    "has_more": true,
+    "search_id": "7201388084379271726"
+  },
+  "error": {"code": "ok", "message": "", "log_id": "20261219000000000000000000000002"}
+}

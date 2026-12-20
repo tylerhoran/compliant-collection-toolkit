@@ -1,0 +1,10 @@
+{
+  "response": {
+    "count": 3,
+    "items": [
+      {"id": 601, "from_id": 34567, "date": 1774015200, "text": "Reply in the window", "post_id": 104, "owner_id": -1, "parents_stack": [501], "reply_to_user": 12345, "reply_to_comment": 501, "likes": {"count": 1}},
+      {"id": 602, "from_id": 45678, "date": 1774020000, "text": "", "post_id": 104, "owner_id": -1, "parents_stack": [501], "deleted": true},
+      {"id": 603, "from_id": 23456, "date": 1776300000, "text": "Reply after the window", "post_id": 104, "owner_id": -1, "parents_stack": [501], "attachments": [{"type": "sticker", "sticker": {"sticker_id": 1}}]}
+    ]
+  }
+}

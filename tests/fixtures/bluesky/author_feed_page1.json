@@ -1,0 +1,120 @@
+{
+  "cursor": "FCURSOR2",
+  "feed": [
+    {
+      "post": {
+        "uri": "at://did:plc:alice000000000000000000/app.bsky.feed.post/3ka0000000010",
+        "cid": "bafyreicid3ka0000000010",
+        "author": {
+          "did": "did:plc:alice000000000000000000",
+          "handle": "alice.bsky.social",
+          "displayName": "Example alice",
+          "avatar": "https://cdn.bsky.app/img/avatar/plain/x/y@jpeg",
+          "labels": [],
+          "createdAt": "2023-05-01T00:00:00.000Z"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "after window",
+          "createdAt": "2026-04-02T00:00:00Z",
+          "langs": [
+            "en"
+          ]
+        },
+        "replyCount": 0,
+        "repostCount": 0,
+        "likeCount": 0,
+        "quoteCount": 0,
+        "indexedAt": "2026-04-02T00:00:01Z",
+        "labels": []
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:alice000000000000000000/app.bsky.feed.post/3ka0000000011",
+        "cid": "bafyreicid3ka0000000011",
+        "author": {
+          "did": "did:plc:alice000000000000000000",
+          "handle": "alice.bsky.social",
+          "displayName": "Example alice",
+          "avatar": "https://cdn.bsky.app/img/avatar/plain/x/y@jpeg",
+          "labels": [],
+          "createdAt": "2023-05-01T00:00:00.000Z"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "in window with media",
+          "createdAt": "2026-03-15T12:00:00Z",
+          "embed": {
+            "$type": "app.bsky.embed.recordWithMedia",
+            "media": {
+              "$type": "app.bsky.embed.images",
+              "images": [
+                {
+                  "alt": "chart",
+                  "image": {
+                    "$type": "blob",
+                    "ref": {
+                      "$link": "bafkimg"
+                    },
+                    "mimeType": "image/jpeg",
+                    "size": 1000
+                  }
+                }
+              ]
+            },
+            "record": {
+              "$type": "app.bsky.embed.record",
+              "record": {
+                "uri": "at://did:plc:alice000000000000000000/app.bsky.feed.post/3kq0000000009",
+                "cid": "bafyq2"
+              }
+            }
+          }
+        },
+        "replyCount": 0,
+        "repostCount": 0,
+        "likeCount": 0,
+        "quoteCount": 0,
+        "indexedAt": "2026-03-15T12:00:01Z",
+        "labels": []
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:bob00000000000000000000/app.bsky.feed.post/3ka0000000012",
+        "cid": "bafyreicid3ka0000000012",
+        "author": {
+          "did": "did:plc:bob00000000000000000000",
+          "handle": "bob.example.com",
+          "displayName": "Example bob",
+          "avatar": "https://cdn.bsky.app/img/avatar/plain/x/y@jpeg",
+          "labels": [],
+          "createdAt": "2023-05-01T00:00:00.000Z"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "reposted by alice",
+          "createdAt": "2026-03-14T00:00:00Z",
+          "langs": [
+            "en"
+          ]
+        },
+        "replyCount": 0,
+        "repostCount": 0,
+        "likeCount": 0,
+        "quoteCount": 0,
+        "indexedAt": "2026-03-14T00:00:01Z",
+        "labels": []
+      },
+      "reason": {
+        "$type": "app.bsky.feed.defs#reasonRepost",
+        "by": {
+          "did": "did:plc:alice000000000000000000",
+          "handle": "alice.bsky.social"
+        },
+        "indexedAt": "2026-03-14T01:00:00Z"
+      }
+    }
+  ]
+}

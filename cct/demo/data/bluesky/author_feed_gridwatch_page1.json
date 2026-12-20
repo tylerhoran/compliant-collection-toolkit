@@ -1,0 +1,163 @@
+{
+ "feed": [
+  {
+   "post": {
+    "uri": "at://did:plc:demogridwatch22222222222/app.bsky.feed.post/3ldemo222222g",
+    "cid": "bafyreidemo3ldemo222222g",
+    "author": {
+     "did": "did:plc:demogridwatch22222222222",
+     "handle": "gridwatch.example",
+     "displayName": "Demo Grid Watch",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Quoting this because the waitlist matters more than the rebate amount. Installers are the bottleneck.",
+     "createdAt": "2026-03-27T09:20:00.000Z",
+     "langs": [
+      "en"
+     ],
+     "embed": {
+      "$type": "app.bsky.embed.record",
+      "record": {
+       "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo2222223",
+       "cid": "bafyreidemo3ldemo2222223"
+      }
+     }
+    },
+    "replyCount": 6,
+    "repostCount": 14,
+    "likeCount": 91,
+    "quoteCount": 2,
+    "indexedAt": "2026-03-27T09:20:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:demogridwatch22222222222/app.bsky.feed.post/3ldemo222222i",
+    "cid": "bafyreidemo3ldemo222222i",
+    "author": {
+     "did": "did:plc:demogridwatch22222222222",
+     "handle": "gridwatch.example",
+     "displayName": "Demo Grid Watch",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "@climatedesk.example the deadline is the 15th but applications postmarked by then count too.",
+     "createdAt": "2026-03-09T13:10:00.000Z",
+     "langs": [
+      "en"
+     ],
+     "reply": {
+      "root": {
+       "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo2222224",
+       "cid": "bafyreidemo3ldemo2222224"
+      },
+      "parent": {
+       "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo2222224",
+       "cid": "bafyreidemo3ldemo2222224"
+      }
+     }
+    },
+    "replyCount": 1,
+    "repostCount": 0,
+    "likeCount": 12,
+    "quoteCount": 0,
+    "indexedAt": "2026-03-09T13:10:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:demogridwatch22222222222/app.bsky.feed.post/3ldemo222222h",
+    "cid": "bafyreidemo3ldemo222222h",
+    "author": {
+     "did": "did:plc:demogridwatch22222222222",
+     "handle": "gridwatch.example",
+     "displayName": "Demo Grid Watch",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Cold snap check: heat pumps held up fine at -15C across the metered homes we track. #heatpump",
+     "createdAt": "2026-02-12T07:45:00.000Z",
+     "langs": [
+      "en"
+     ],
+     "facets": [
+      {
+       "index": {
+        "byteStart": 84,
+        "byteEnd": 93
+       },
+       "features": [
+        {
+         "$type": "app.bsky.richtext.facet#tag",
+         "tag": "heatpump"
+        }
+       ]
+      }
+     ],
+     "embed": {
+      "$type": "app.bsky.embed.images",
+      "images": [
+       {
+        "alt": "Bar chart of indoor temperatures",
+        "image": {
+         "$type": "blob",
+         "ref": {
+          "$link": "bafkreidemoimage"
+         },
+         "mimeType": "image/png",
+         "size": 48211
+        }
+       }
+      ]
+     }
+    },
+    "replyCount": 9,
+    "repostCount": 33,
+    "likeCount": 175,
+    "quoteCount": 5,
+    "indexedAt": "2026-02-12T07:45:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:demogridwatch22222222222/app.bsky.feed.post/3ldemo222222j",
+    "cid": "bafyreidemo3ldemo222222j",
+    "author": {
+     "did": "did:plc:demogridwatch22222222222",
+     "handle": "gridwatch.example",
+     "displayName": "Demo Grid Watch",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Utility filing shows winter peak up 4% year over year.",
+     "createdAt": "2026-01-21T18:30:00.000Z",
+     "langs": [
+      "en"
+     ]
+    },
+    "replyCount": 2,
+    "repostCount": 10,
+    "likeCount": 58,
+    "quoteCount": 0,
+    "indexedAt": "2026-01-21T18:30:00.512Z",
+    "labels": []
+   }
+  }
+ ]
+}

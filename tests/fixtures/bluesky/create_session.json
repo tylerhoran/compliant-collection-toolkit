@@ -1,0 +1,25 @@
+{
+  "did": "did:plc:alice000000000000000000",
+  "handle": "collector.bsky.social",
+  "email": "researcher@example.org",
+  "emailConfirmed": true,
+  "accessJwt": "ACCESS-JWT-1",
+  "refreshJwt": "REFRESH-JWT-1",
+  "active": true,
+  "didDoc": {
+    "@context": [
+      "https://www.w3.org/ns/did/v1"
+    ],
+    "id": "did:plc:alice000000000000000000",
+    "alsoKnownAs": [
+      "at://collector.bsky.social"
+    ],
+    "service": [
+      {
+        "id": "#atproto_pds",
+        "type": "AtprotoPersonalDataServer",
+        "serviceEndpoint": "https://morel.us-east.host.bsky.network"
+      }
+    ]
+  }
+}

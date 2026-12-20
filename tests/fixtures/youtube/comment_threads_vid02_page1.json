@@ -1,0 +1,43 @@
+{
+  "kind": "youtube#commentThreadListResponse",
+  "etag": "ct1",
+  "nextPageToken": "CPAGE2",
+  "pageInfo": {"totalResults": 2, "resultsPerPage": 2},
+  "items": [
+    {
+      "kind": "youtube#commentThread", "id": "thr1",
+      "snippet": {
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaaa", "videoId": "vid_inwin_02", "totalReplyCount": 2,
+        "canReply": true, "isPublic": true,
+        "topLevelComment": {
+          "kind": "youtube#comment", "id": "cmt_A",
+          "snippet": {
+            "channelId": "UCaaaaaaaaaaaaaaaaaaaaaa", "videoId": "vid_inwin_02",
+            "textDisplay": "Great report", "textOriginal": "Great report",
+            "authorDisplayName": "@viewer_one", "authorProfileImageUrl": "https://yt3.example/a.jpg",
+            "authorChannelUrl": "http://www.youtube.com/@viewer_one",
+            "authorChannelId": {"value": "UCviewer1xxxxxxxxxxxxxxx"},
+            "canRate": true, "viewerRating": "none", "likeCount": 5,
+            "publishedAt": "2026-03-20T09:00:00Z", "updatedAt": "2026-03-20T09:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "kind": "youtube#commentThread", "id": "thr2",
+      "snippet": {
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaaa", "videoId": "vid_inwin_02", "totalReplyCount": 0,
+        "canReply": true, "isPublic": true,
+        "topLevelComment": {
+          "kind": "youtube#comment", "id": "cmt_B",
+          "snippet": {
+            "videoId": "vid_inwin_02", "textDisplay": "Posted after the window",
+            "textOriginal": "Posted after the window", "authorDisplayName": "@viewer_two",
+            "authorChannelId": {"value": "UCviewer2xxxxxxxxxxxxxxx"}, "likeCount": 0,
+            "publishedAt": "2026-04-05T09:00:00Z", "updatedAt": "2026-04-05T09:00:00Z"
+          }
+        }
+      }
+    }
+  ]
+}

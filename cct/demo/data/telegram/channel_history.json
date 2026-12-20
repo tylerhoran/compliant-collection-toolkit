@@ -1,0 +1,192 @@
+{
+ "channels": [
+  {
+   "id": 990000101,
+   "username": "demo_health_desk",
+   "title": "Demo City Health Desk",
+   "messages": [
+    {
+     "id": 401,
+     "date": "2025-12-29T09:00:00Z",
+     "message": "Holiday clinic hours are posted on our website.",
+     "views": 2210,
+     "forwards": 14
+    },
+    {
+     "id": 402,
+     "date": "2026-01-05T08:30:00Z",
+     "message": "Measles vaccination clinics open this week at all four community centers. No appointment needed; bring your child's vaccination card if you have it.",
+     "views": 5830,
+     "forwards": 211,
+     "replies": 18,
+     "post_author": "Outreach Team",
+     "media": "photo"
+    },
+    {
+     "id": 403,
+     "date": "2026-01-05T08:31:00Z",
+     "service": true
+    },
+    {
+     "id": 404,
+     "date": "2026-01-12T14:00:00Z",
+     "message": "Q&A: Is the MMR vaccine safe for children with egg allergies? Yes. Our pediatric nurse explains why in the thread below.",
+     "views": 4102,
+     "forwards": 96,
+     "replies": 31,
+     "post_author": "Outreach Team"
+    },
+    {
+     "id": 405,
+     "date": "2026-01-19T10:15:00Z",
+     "message": "Update: 1,240 doses given in the first two weeks. Thank you to everyone who came out.",
+     "views": 3977,
+     "forwards": 58,
+     "replies": 9,
+     "edit_date": "2026-01-19T11:02:00Z"
+    },
+    {
+     "id": 406,
+     "date": "2026-01-26T09:00:00Z",
+     "message": "Cold weather advisory tonight. Warming centers are open from 6 pm; see the map.",
+     "views": 6620,
+     "forwards": 340,
+     "media": "photo",
+     "grouped_id": 7700001
+    },
+    {
+     "id": 407,
+     "date": "2026-01-26T09:00:05Z",
+     "message": "",
+     "views": 6615,
+     "media": "photo",
+     "grouped_id": 7700001
+    },
+    {
+     "id": 410,
+     "date": "2026-02-09T16:45:00Z",
+     "message": "Myth vs fact: vaccines do not cause the illness they protect against. Share this with a friend who has questions.",
+     "views": 7310,
+     "forwards": 512,
+     "replies": 44,
+     "post_author": "Dr. Demo Medical Officer"
+    },
+    {
+     "id": 411,
+     "date": "2026-02-16T12:00:00Z",
+     "message": "Correction to yesterday's post: the Eastside clinic closes at 5 pm, not 6 pm.",
+     "views": 3011,
+     "forwards": 22,
+     "reply_to": 410
+    },
+    {
+     "id": 412,
+     "date": "2026-02-27T08:00:00Z",
+     "message": "School-entry vaccine deadline is March 15. Clinics have extended hours through the deadline.",
+     "views": 5244,
+     "forwards": 187,
+     "replies": 12,
+     "post_author": "Outreach Team"
+    },
+    {
+     "id": 413,
+     "date": "2026-03-10T15:20:00Z",
+     "message": "Two new measles cases confirmed in the county. If you were at the Central Library on March 3 between 2 and 5 pm, check your vaccination status.",
+     "views": 11873,
+     "forwards": 1290,
+     "replies": 87,
+     "post_author": "Dr. Demo Medical Officer"
+    },
+    {
+     "id": 414,
+     "date": "2026-03-24T09:30:00Z",
+     "message": "Spring allergy or something else? A quick guide to when to see a doctor.",
+     "views": 2904,
+     "forwards": 41,
+     "replies": 6
+    },
+    {
+     "id": 415,
+     "date": "2026-04-02T10:00:00Z",
+     "message": "April clinic schedule is out.",
+     "views": 1820,
+     "forwards": 9
+    }
+   ]
+  },
+  {
+   "id": 990000202,
+   "username": "demo_civic_wire",
+   "title": "Demo Civic Wire",
+   "messages": [
+    {
+     "id": 88,
+     "date": "2026-01-06T07:00:00Z",
+     "message": "Morning briefing: the county health department begins its measles vaccination push today.",
+     "views": 1410,
+     "forwards": 12
+    },
+    {
+     "id": 89,
+     "date": "2026-01-12T14:05:00Z",
+     "message": "",
+     "views": 1302,
+     "forwards": 3,
+     "fwd_from_channel": 990000101
+    },
+    {
+     "id": 90,
+     "date": "2026-01-30T19:00:00Z",
+     "message": "Council hears testimony on school vaccine exemptions; vote expected next month.",
+     "views": 2280,
+     "forwards": 64,
+     "replies": 22
+    },
+    {
+     "id": 91,
+     "date": "2026-02-10T08:15:00Z",
+     "message": "Shared from the health desk: a myth-vs-fact explainer on vaccines.",
+     "views": 1987,
+     "forwards": 40,
+     "fwd_from_channel": 990000101
+    },
+    {
+     "id": 92,
+     "date": "2026-02-24T21:30:00Z",
+     "message": "Exemption bill passes committee 4-3. Full floor vote in March.",
+     "views": 3120,
+     "forwards": 98,
+     "replies": 37,
+     "post_author": "Politics Desk"
+    },
+    {
+     "id": 93,
+     "date": "2026-03-11T06:45:00Z",
+     "message": "Health officials confirm two measles cases. Exposure site details from the health desk below.",
+     "views": 4876,
+     "forwards": 233,
+     "fwd_from_channel": 990000101
+    },
+    {
+     "id": 94,
+     "date": "2026-03-19T18:10:00Z",
+     "message": "Poll: 71% of parents surveyed say they trust the county health department for vaccine information.",
+     "views": 2655,
+     "forwards": 71,
+     "replies": 15,
+     "post_author": "Data Desk",
+     "media": "photo"
+    },
+    {
+     "id": 95,
+     "date": "2026-03-30T20:00:00Z",
+     "message": "Exemption bill fails on the floor, 6-5. Sponsors say they will try again next session.",
+     "views": 3904,
+     "forwards": 120,
+     "replies": 49,
+     "post_author": "Politics Desk"
+    }
+   ]
+  }
+ ]
+}

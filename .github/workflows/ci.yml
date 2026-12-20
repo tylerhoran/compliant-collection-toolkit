@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so rules-file review dates are re-checked even without code changes.
+    - cron: "0 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked --python 3.12
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Typecheck
+        run: uv run mypy cct
+      - name: Validate rules files
+        # Fails on uncited limits or reviews older than 180 days; warns after 90.
+        run: uv run cct rules validate
+      - name: Check example specs
+        run: |
+          for spec in examples/specs/*.yaml; do
+            uv run cct check "$spec"
+          done
+      - name: Check blocked example specs still fail
+        run: |
+          for spec in examples/specs/blocked/*.yaml; do
+            if uv run cct check "$spec" > /dev/null; then
+              echo "::error::$spec passed but is expected to be blocked"; exit 1
+            fi
+          done
+      - name: Tests
+        # No live API calls: collectors are tested against recorded responses.
+        run: uv run pytest -q

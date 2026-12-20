@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "id": "1995137537519616000",
+   "edit_history_tweet_ids": [
+    "1995137537519616000"
+   ],
+   "text": "Thread: what the county flu dashboard does and does not tell you about local spread.",
+   "author_id": "9000000003",
+   "created_at": "2026-12-15T12:45:00.000Z",
+   "conversation_id": "1995137537519616000",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 34,
+    "reply_count": 12,
+    "like_count": 88,
+    "quote_count": 7,
+    "bookmark_count": 8,
+    "impression_count": 3376
+   }
+  },
+  {
+   "id": "1995137323610112000",
+   "edit_history_tweet_ids": [
+    "1995137323610112000"
+   ],
+   "text": "Fine. Got the flu shot. Arm hurts. Still skeptical of everything else.",
+   "author_id": "9000000006",
+   "created_at": "2026-12-14T22:35:00.000Z",
+   "conversation_id": "1995137323610112000",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 12,
+    "reply_count": 38,
+    "like_count": 260,
+    "quote_count": 15,
+    "bookmark_count": 26,
+    "impression_count": 9740
+   },
+   "referenced_tweets": [
+    {
+     "type": "quoted",
+     "id": "1995135567035596800"
+    }
+   ]
+  },
+  {
+   "id": "1995137136124723200",
+   "edit_history_tweet_ids": [
+    "1995137136124723200"
+   ],
+   "text": "Reminder that a flu shot is also about protecting babies too young to be vaccinated.",
+   "author_id": "9000000002",
+   "created_at": "2026-12-14T10:10:00.000Z",
+   "conversation_id": "1995137136124723200",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 61,
+    "reply_count": 9,
+    "like_count": 145,
+    "quote_count": 5,
+    "bookmark_count": 14,
+    "impression_count": 5485
+   }
+  },
+  {
+   "id": "1995136876916736000",
+   "edit_history_tweet_ids": [
+    "1995136876916736000"
+   ],
+   "text": "Students: free flu shots at the student health center through finals week. Bring your campus ID. #FluShot",
+   "author_id": "9000000007",
+   "created_at": "2026-12-13T17:00:00.000Z",
+   "conversation_id": "1995136876916736000",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 40,
+    "reply_count": 3,
+    "like_count": 66,
+    "quote_count": 0,
+    "bookmark_count": 6,
+    "impression_count": 2562
+   },
+   "entities": {
+    "hashtags": [
+     {
+      "start": 97,
+      "end": 105,
+      "tag": "FluShot"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1995136474263552000",
+   "edit_history_tweet_ids": [
+    "1995136474263552000"
+   ],
+   "text": "County says flu hospitalizations doubled since Thanksgiving. Clinics extending hours next week.",
+   "author_id": "9000000008",
+   "created_at": "2026-12-12T14:20:00.000Z",
+   "conversation_id": "1995136474263552000",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 96,
+    "reply_count": 21,
+    "like_count": 158,
+    "quote_count": 9,
+    "bookmark_count": 15,
+    "impression_count": 5966
+   }
+  },
+  {
+   "id": "1995136225121894400",
+   "edit_history_tweet_ids": [
+    "1995136225121894400"
+   ],
+   "text": "Took all three kids for flu shots. Zero tears (from them). Lollipops are a powerful incentive. #FluShot",
+   "author_id": "9000000004",
+   "created_at": "2026-12-11T21:50:00.000Z",
+   "conversation_id": "1995136225121894400",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 18,
+    "reply_count": 44,
+    "like_count": 302,
+    "quote_count": 6,
+    "bookmark_count": 30,
+    "impression_count": 11294
+   },
+   "entities": {
+    "hashtags": [
+     {
+      "start": 95,
+      "end": 103,
+      "tag": "FluShot"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1995136038894796800",
+   "edit_history_tweet_ids": [
+    "1995136038894796800"
+   ],
+   "text": "Walk-in flu shots today until 7pm. Most insurance covered, free for uninsured through the county program. #FluShot",
+   "author_id": "9000000005",
+   "created_at": "2026-12-11T09:30:00.000Z",
+   "conversation_id": "1995136038894796800",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 12,
+    "reply_count": 2,
+    "like_count": 37,
+    "quote_count": 0,
+    "bookmark_count": 3,
+    "impression_count": 1489
+   },
+   "entities": {
+    "hashtags": [
+     {
+      "start": 106,
+      "end": 114,
+      "tag": "FluShot"
+     }
+    ]
+   }
+  }
+ ],
+ "includes": {
+  "users": [
+   {
+    "id": "9000000002",
+    "name": "Neighborhood Nurse (demo)",
+    "username": "nurse_on_elm_demo"
+   },
+   {
+    "id": "9000000003",
+    "name": "Civic Example",
+    "username": "civic_example"
+   },
+   {
+    "id": "9000000004",
+    "name": "Parent of Three (demo)",
+    "username": "parent_of_three_demo"
+   },
+   {
+    "id": "9000000005",
+    "name": "Pharmacy Corner (demo)",
+    "username": "pharmacy_corner_demo"
+   },
+   {
+    "id": "9000000006",
+    "name": "Skeptical Sam (demo)",
+    "username": "skeptic_sam_demo"
+   },
+   {
+    "id": "9000000007",
+    "name": "Campus Health Example",
+    "username": "campus_health_ex"
+   },
+   {
+    "id": "9000000008",
+    "name": "Local Reporter (demo)",
+    "username": "local_reporter_demo"
+   }
+  ]
+ },
+ "meta": {
+  "newest_id": "1995137537519616000",
+  "oldest_id": "1995136038894796800",
+  "result_count": 7,
+  "next_token": "demo_next_token_b2"
+ }
+}

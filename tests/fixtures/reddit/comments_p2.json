@@ -1,0 +1,182 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "dist": 1,
+      "modhash": "",
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "p2",
+            "name": "t3_p2",
+            "subreddit": "examplesub",
+            "subreddit_id": "t5_2qh1i",
+            "author": "user_p2",
+            "author_fullname": "t2_ap2",
+            "created_utc": 1774008000.0,
+            "edited": false,
+            "title": "Title p2",
+            "selftext": "Body of p2",
+            "url": "https://www.reddit.com/r/examplesub/comments/p2/title_p2/",
+            "domain": "self.examplesub",
+            "permalink": "/r/examplesub/comments/p2/title_p2/",
+            "is_self": true,
+            "score": 42,
+            "upvote_ratio": 0.93,
+            "num_comments": 3,
+            "over_18": false,
+            "spoiler": false,
+            "stickied": false,
+            "locked": false,
+            "link_flair_text": null,
+            "removed_by_category": null,
+            "author_flair_text": "flair",
+            "thumbnail": "self",
+            "ups": 42
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "dist": 4,
+      "modhash": "",
+      "before": null,
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c1",
+            "name": "t1_c1",
+            "link_id": "t3_p2",
+            "parent_id": "t3_p2",
+            "subreddit": "examplesub",
+            "author": "commenter_c1",
+            "author_fullname": "t2_cc1",
+            "created_utc": 1774051200.0,
+            "edited": false,
+            "body": "comment c1",
+            "score": 5,
+            "depth": 0,
+            "is_submitter": false,
+            "stickied": false,
+            "distinguished": null,
+            "permalink": "/r/examplesub/comments/p2/title/c1/",
+            "replies": {
+              "kind": "Listing",
+              "data": {
+                "after": null,
+                "dist": 2,
+                "modhash": "",
+                "before": null,
+                "children": [
+                  {
+                    "kind": "t1",
+                    "data": {
+                      "id": "c2",
+                      "name": "t1_c2",
+                      "link_id": "t3_p2",
+                      "parent_id": "t1_c1",
+                      "subreddit": "examplesub",
+                      "author": "commenter_c2",
+                      "author_fullname": "t2_cc2",
+                      "created_utc": 1774137600.0,
+                      "edited": false,
+                      "body": "comment c2",
+                      "score": 5,
+                      "depth": 1,
+                      "is_submitter": true,
+                      "stickied": false,
+                      "distinguished": null,
+                      "permalink": "/r/examplesub/comments/p2/title/c2/",
+                      "replies": ""
+                    }
+                  },
+                  {
+                    "kind": "more",
+                    "data": {
+                      "count": 4,
+                      "name": "t1__",
+                      "id": "_",
+                      "parent_id": "t1_c1",
+                      "depth": 1,
+                      "children": [
+                        "c9",
+                        "c10"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c3",
+            "name": "t1_c3",
+            "link_id": "t3_p2",
+            "parent_id": "t3_p2",
+            "subreddit": "examplesub",
+            "author": "[deleted]",
+            "author_fullname": null,
+            "created_utc": 1774224000.0,
+            "edited": false,
+            "body": "[deleted]",
+            "score": 5,
+            "depth": 0,
+            "is_submitter": false,
+            "stickied": false,
+            "distinguished": null,
+            "permalink": "/r/examplesub/comments/p2/title/c3/",
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c4",
+            "name": "t1_c4",
+            "link_id": "t3_p2",
+            "parent_id": "t3_p2",
+            "subreddit": "examplesub",
+            "author": "commenter_c4",
+            "author_fullname": "t2_cc4",
+            "created_utc": 1775174400.0,
+            "edited": false,
+            "body": "comment c4",
+            "score": 5,
+            "depth": 0,
+            "is_submitter": false,
+            "stickied": false,
+            "distinguished": null,
+            "permalink": "/r/examplesub/comments/p2/title/c4/",
+            "replies": ""
+          }
+        },
+        {
+          "kind": "more",
+          "data": {
+            "count": 7,
+            "name": "t1_c5",
+            "id": "c5",
+            "parent_id": "t3_p2",
+            "depth": 0,
+            "children": [
+              "c5",
+              "c6",
+              "c7"
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

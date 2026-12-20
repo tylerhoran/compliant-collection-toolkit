@@ -1,0 +1,61 @@
+{
+ "cursor": "DEMO_F4",
+ "feed": [
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo222222e",
+    "cid": "bafyreidemo3ldemo222222e",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Winter storm prep checklist.",
+     "createdAt": "2025-12-10T11:00:00.000Z",
+     "langs": [
+      "en"
+     ]
+    },
+    "replyCount": 0,
+    "repostCount": 18,
+    "likeCount": 51,
+    "quoteCount": 0,
+    "indexedAt": "2025-12-10T11:00:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo222222f",
+    "cid": "bafyreidemo3ldemo222222f",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Council committee hears public comment on electrification.",
+     "createdAt": "2025-11-28T19:00:00.000Z",
+     "langs": [
+      "en"
+     ]
+    },
+    "replyCount": 3,
+    "repostCount": 7,
+    "likeCount": 40,
+    "quoteCount": 0,
+    "indexedAt": "2025-11-28T19:00:00.512Z",
+    "labels": []
+   }
+  }
+ ]
+}

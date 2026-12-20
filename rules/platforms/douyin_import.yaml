@@ -1,0 +1,92 @@
+# Douyin (Zeeschuimer import): import of user-captured Zeeschuimer NDJSON files.
+# No network access; no numeric limits apply. Blocked (needs_review) until a human review.
+platform: douyin_import
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://www.douyin.com/agreements/?id=6773906068725565448
+  - https://github.com/digitalmethodsinitiative/zeeschuimer
+  - https://github.com/digitalmethodsinitiative/4cat
+  - https://developer.open-douyin.com/
+
+limits: {}
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [post_id]
+    allowed_fields:
+      - post_id
+      - thread_id
+      - created_at
+      - description
+      - region
+      - hashtags
+      - mentioned_sec_uids
+      - video_tags
+      - prevent_download
+      - duration
+      - is_image_post
+      - music_author
+      - music_title
+      - collect_count
+      - comment_count
+      - like_count
+      - download_count
+      - forward_count
+      - play_count
+      - share_count
+      - author_id
+      - author_sec_uid
+      - author_nickname
+      - part_of_collection
+      - collection_id
+      - collection_name
+      - captured_at
+    identifier_fields: [author_id, author_sec_uid, author_nickname, mentioned_sec_uids, music_author]
+    free_text_fields: [description, hashtags]
+default_record_type: post
+
+target_kinds: [files]
+
+prohibited:
+  - "Running Zeeschuimer or any other browser capture as an unattended/automated scraper."
+  - "Downloading media (images, video, audio) referenced by captured items."
+  - "Importing captures whose collection violated the platform terms without institutional approval."
+
+citations: {}
+
+notes: >
+  The user service agreement (effective 2026-02-20) explicitly prohibits crawling. PRC data-protection law (PIPL) and cross-border transfer rules must be reviewed. Live-stream items are not imported (recorded as gaps). No research route: the Douyin Open Platform (https://developer.open-douyin.com/) covers mini-programs, login, publishing and an authorized account's own data, not public content search. Status is needs_review because this imports data a researcher captured from their own logged-in browsing with the Zeeschuimer extension; a human must review (1) the platform terms for automated collection/scraping, (2) the institution's policy and IRB protocol for browser-captured data, and (3) that the capturing account's own feed personalization is acceptable as a sampling frame. The import makes no network calls, so no rate or quota limits apply. Platform deletions cannot be detected (exists() reports every key as present), so honor_platform_deletions is not enforced by this collector. Media URLs, profile pictures, bios, emails and precise coordinates are never kept.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Browser-capture import: no API licence grants any redistribution right, and the platform's
+  # terms govern the captured content. Fail closed until a reviewer finds a clause permitting it.
+  public: none
+  controlled_access: false
+  sources:
+    - https://www.douyin.com/agreements/?id=6773906068725565448
+  citations:
+    public: https://www.douyin.com/agreements/?id=6773906068725565448
+    controlled_access: https://www.douyin.com/agreements/?id=6773906068725565448
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: 'Reviewed 2026-12-20: researcher-initiated Zeeschuimer captures of content the researcher views while logged in; no automated collection by cct; IRB must accept browser-capture collection.'
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: 8004e6e4f8ce2e9ebcb70ba2b30a6d6ce313f4ce3454773ec44e9f4b8ad61567

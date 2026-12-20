@@ -1,0 +1,147 @@
+{
+ "kind": "youtube#commentThreadListResponse",
+ "etag": "demo-demo-vid-02_page1",
+ "pageInfo": {
+  "totalResults": 4,
+  "resultsPerPage": 4
+ },
+ "items": [
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo02a",
+   "id": "Ugdemo02a",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-02",
+    "totalReplyCount": 0,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo02a",
+     "id": "Ugdemo02a",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-02",
+      "textDisplay": "Watching this again after the election. The transit answers aged well.",
+      "textOriginal": "Watching this again after the election. The transit answers aged well.",
+      "authorDisplayName": "@demo_viewer_01",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_01",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000001"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 3,
+      "publishedAt": "2026-04-09T13:12:00Z",
+      "updatedAt": "2026-04-09T13:12:00Z"
+     }
+    }
+   }
+  },
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo02b",
+   "id": "Ugdemo02b",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-02",
+    "totalReplyCount": 3,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo02b",
+     "id": "Ugdemo02b",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-02",
+      "textDisplay": "Thanks for fact-checking the budget numbers, that segment at 9:40 was really useful.",
+      "textOriginal": "Thanks for fact-checking the budget numbers, that segment at 9:40 was really useful.",
+      "authorDisplayName": "@demo_viewer_02",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_02",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000002"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 41,
+      "publishedAt": "2026-03-30T02:15:00Z",
+      "updatedAt": "2026-03-30T02:15:00Z"
+     }
+    }
+   }
+  },
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo02c",
+   "id": "Ugdemo02c",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-02",
+    "totalReplyCount": 6,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo02c",
+     "id": "Ugdemo02c",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-02",
+      "textDisplay": "Nobody actually answered the question about rent stabilization.",
+      "textOriginal": "Nobody actually answered the question about rent stabilization.",
+      "authorDisplayName": "@demo_viewer_03",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_03",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000003"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 28,
+      "publishedAt": "2026-03-29T18:47:00Z",
+      "updatedAt": "2026-03-29T18:47:00Z"
+     }
+    }
+   }
+  },
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo02d",
+   "id": "Ugdemo02d",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-02",
+    "totalReplyCount": 1,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo02d",
+     "id": "Ugdemo02d",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-02",
+      "textDisplay": "Would love a longer piece on the bus network redesign.",
+      "textOriginal": "Would love a longer piece on the bus network redesign.",
+      "authorDisplayName": "@demo_viewer_04",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_04",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000004"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 12,
+      "publishedAt": "2026-03-29T11:05:00Z",
+      "updatedAt": "2026-03-29T11:05:00Z"
+     }
+    }
+   }
+  }
+ ],
+ "nextPageToken": "DEMO_CPAGE2"
+}

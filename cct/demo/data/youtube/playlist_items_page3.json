@@ -1,0 +1,29 @@
+{
+ "kind": "youtube#playlistItemListResponse",
+ "etag": "demo-pl-3",
+ "nextPageToken": "PAGE4",
+ "pageInfo": {
+  "totalResults": 214,
+  "resultsPerPage": 5
+ },
+ "items": [
+  {
+   "kind": "youtube#playlistItem",
+   "etag": "demo-pi-11",
+   "id": "demo-pi-11",
+   "contentDetails": {
+    "videoId": "demo-vid-11",
+    "videoPublishedAt": "2025-12-19T18:00:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "etag": "demo-pi-12",
+   "id": "demo-pi-12",
+   "contentDetails": {
+    "videoId": "demo-vid-12",
+    "videoPublishedAt": "2025-12-05T18:00:00Z"
+   }
+  }
+ ]
+}

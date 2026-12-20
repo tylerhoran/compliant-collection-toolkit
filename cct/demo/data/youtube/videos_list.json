@@ -1,0 +1,253 @@
+{
+ "kind": "youtube#videoListResponse",
+ "etag": "demo-videos",
+ "pageInfo": {
+  "totalResults": 9,
+  "resultsPerPage": 9
+ },
+ "items": [
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-02",
+   "id": "demo-vid-02",
+   "snippet": {
+    "publishedAt": "2026-03-28T23:30:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Riverton mayoral debate: full recap and fact check",
+    "description": "We recap Thursday's debate between the three mayoral candidates and check their claims on housing, transit and the city budget.",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "election",
+     "debate",
+     "fact check"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT14M22S"
+   },
+   "statistics": {
+    "viewCount": "48210",
+    "likeCount": "1320",
+    "commentCount": "212"
+   }
+  },
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-03",
+   "id": "demo-vid-03",
+   "snippet": {
+    "publishedAt": "2026-03-21T16:00:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Where do the candidates stand on bus service?",
+    "description": "A side-by-side look at each campaign's transit plan.",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "transit",
+     "election"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT8M05S"
+   },
+   "statistics": {
+    "viewCount": "12904",
+    "likeCount": "377",
+    "commentCount": "41"
+   }
+  },
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-04",
+   "id": "demo-vid-04",
+   "snippet": {
+    "publishedAt": "2026-03-14T15:00:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Early voting opens: what you need to bring",
+    "description": "Polling locations, ID rules and hours for early voting in Riverton.",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "voting",
+     "how to"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT3M40S"
+   },
+   "statistics": {
+    "viewCount": "30551",
+    "likeCount": "802",
+    "commentCount": "0"
+   }
+  },
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-05",
+   "id": "demo-vid-05",
+   "snippet": {
+    "publishedAt": "2026-03-06T22:00:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Council candidates forum, District 4",
+    "description": "Highlights from the District 4 candidates forum at the public library.",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "city council",
+     "forum"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT22M10S"
+   },
+   "statistics": {
+    "viewCount": "7730",
+    "likeCount": "190",
+    "commentCount": "58"
+   }
+  },
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-06",
+   "id": "demo-vid-06",
+   "snippet": {
+    "publishedAt": "2026-02-27T18:00:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Explained: the proposed property tax levy",
+    "description": "What the levy on the March ballot would fund and what it would cost a typical household.",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "ballot measure",
+     "taxes",
+     "explainer"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT6M51S"
+   },
+   "statistics": {
+    "viewCount": "21045",
+    "likeCount": "540",
+    "commentCount": "133"
+   }
+  },
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-07",
+   "id": "demo-vid-07",
+   "snippet": {
+    "publishedAt": "2026-02-18T23:00:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Poll: housing costs top voters' concerns",
+    "description": "Our new poll of 600 likely voters, with the margin of error and question wording.",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "poll",
+     "housing"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT5M12S"
+   },
+   "statistics": {
+    "viewCount": "26380",
+    "likeCount": "611",
+    "commentCount": "97"
+   }
+  },
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-08",
+   "id": "demo-vid-08",
+   "snippet": {
+    "publishedAt": "2026-02-07T17:30:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Meet the candidates: a five-minute guide",
+    "description": "",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "election",
+     "candidates"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT5M02S"
+   },
+   "statistics": {
+    "viewCount": "40112",
+    "likeCount": "1010",
+    "commentCount": "76"
+   }
+  },
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-09",
+   "id": "demo-vid-09",
+   "snippet": {
+    "publishedAt": "2026-01-24T16:00:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Filing deadline passes; ballot is set",
+    "description": "Three candidates for mayor and eleven for city council will appear on the ballot.",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "election"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT2M48S"
+   },
+   "statistics": {
+    "viewCount": "9820",
+    "likeCount": "205",
+    "commentCount": "22"
+   }
+  },
+  {
+   "kind": "youtube#video",
+   "etag": "demo-v-demo-vid-10",
+   "id": "demo-vid-10",
+   "snippet": {
+    "publishedAt": "2026-01-10T19:00:00Z",
+    "channelId": "UCdemoNewsroom000000000A",
+    "title": "Year ahead: the races to watch in Riverton",
+    "description": "Our politics desk previews the 2026 municipal election calendar.",
+    "channelTitle": "Example News",
+    "tags": [
+     "riverton",
+     "preview"
+    ],
+    "categoryId": "25",
+    "defaultLanguage": "en"
+   },
+   "contentDetails": {
+    "duration": "PT11M30S"
+   },
+   "statistics": {
+    "viewCount": "15377",
+    "likeCount": "402",
+    "commentCount": "18"
+   }
+  }
+ ]
+}

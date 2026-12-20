@@ -1,0 +1,13 @@
+{
+ "errors": [
+  {
+   "value": "former_clinic_demo",
+   "detail": "Could not find user with username: [former_clinic_demo].",
+   "title": "Not Found Error",
+   "resource_type": "user",
+   "parameter": "username",
+   "resource_id": "former_clinic_demo",
+   "type": "https://api.x.com/2/problems/resource-not-found"
+  }
+ ]
+}

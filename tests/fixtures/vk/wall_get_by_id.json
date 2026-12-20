@@ -1,0 +1,32 @@
+{
+ "response": {
+  "items": [
+   {
+    "id": 105,
+    "owner_id": -1,
+    "from_id": -1,
+    "date": 1775124000,
+    "text": "post 105",
+    "post_type": "post",
+    "comments": {
+     "count": 0,
+     "can_post": 1
+    },
+    "likes": {
+     "count": 10,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "reposts": {
+     "count": 2,
+     "user_reposted": 0
+    },
+    "views": {
+     "count": 500
+    },
+    "attachments": [],
+    "marked_as_ads": 0
+   }
+  ]
+ }
+}

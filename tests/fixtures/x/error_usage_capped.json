@@ -1,0 +1,6 @@
+{
+  "type": "https://api.x.com/2/problems/usage-capped",
+  "title": "Usage cap exceeded",
+  "detail": "Usage cap exceeded: Monthly product cap",
+  "status": 429
+}

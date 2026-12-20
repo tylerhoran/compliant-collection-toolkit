@@ -1,0 +1,49 @@
+{
+ "response": {
+  "count": 7,
+  "current_level_count": 7,
+  "can_post": true,
+  "items": [
+   {
+    "id": 906,
+    "from_id": 910000202,
+    "date": 1795940100,
+    "text": "Compare with the timeline for the last extension: three years late.",
+    "post_id": 58,
+    "owner_id": -900000001,
+    "parents_stack": [],
+    "likes": {
+     "count": 22,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    },
+    "reply_to_user": 910000201,
+    "reply_to_comment": 901
+   },
+   {
+    "id": 907,
+    "from_id": 910000206,
+    "date": 1795951800,
+    "text": "Who is paying for it? The budget documents are not public yet.",
+    "post_id": 58,
+    "owner_id": -900000001,
+    "parents_stack": [],
+    "likes": {
+     "count": 18,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    }
+   }
+  ]
+ }
+}

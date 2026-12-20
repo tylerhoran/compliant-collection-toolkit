@@ -1,0 +1,5 @@
+{"items":[
+ {"project":"en.wikipedia","article":"Climate_change","granularity":"daily","timestamp":"2024010100","access":"all-access","agent":"user","views":2356},
+ {"project":"en.wikipedia","article":"Climate_change","granularity":"daily","timestamp":"2024010200","access":"all-access","agent":"user","views":2984},
+ {"project":"en.wikipedia","article":"Climate_change","granularity":"daily","timestamp":"2024010300","access":"all-access","agent":"user","views":3161}
+]}

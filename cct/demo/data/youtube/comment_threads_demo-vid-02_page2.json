@@ -1,0 +1,112 @@
+{
+ "kind": "youtube#commentThreadListResponse",
+ "etag": "demo-demo-vid-02_page2",
+ "pageInfo": {
+  "totalResults": 3,
+  "resultsPerPage": 3
+ },
+ "items": [
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo02e",
+   "id": "Ugdemo02e",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-02",
+    "totalReplyCount": 0,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo02e",
+     "id": "Ugdemo02e",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-02",
+      "textDisplay": "The moderator did a good job keeping time.",
+      "textOriginal": "The moderator did a good job keeping time.",
+      "authorDisplayName": "@demo_viewer_05",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_05",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000005"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 9,
+      "publishedAt": "2026-03-29T04:30:00Z",
+      "updatedAt": "2026-03-29T04:30:00Z"
+     }
+    }
+   }
+  },
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo02f",
+   "id": "Ugdemo02f",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-02",
+    "totalReplyCount": 4,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo02f",
+     "id": "Ugdemo02f",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-02",
+      "textDisplay": "Candidate B's claim about the police budget is misleading, glad you flagged it.",
+      "textOriginal": "Candidate B's claim about the police budget is misleading, glad you flagged it.",
+      "authorDisplayName": "@demo_viewer_01",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_01",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000001"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 17,
+      "publishedAt": "2026-03-29T01:58:00Z",
+      "updatedAt": "2026-03-29T02:10:00Z"
+     }
+    }
+   }
+  },
+  {
+   "kind": "youtube#commentThread",
+   "etag": "demo-t-Ugdemo02g",
+   "id": "Ugdemo02g",
+   "snippet": {
+    "channelId": "UCdemoNewsroom000000000A",
+    "videoId": "demo-vid-02",
+    "totalReplyCount": 2,
+    "canReply": true,
+    "isPublic": true,
+    "topLevelComment": {
+     "kind": "youtube#comment",
+     "etag": "demo-c-Ugdemo02g",
+     "id": "Ugdemo02g",
+     "snippet": {
+      "channelId": "UCdemoNewsroom000000000A",
+      "videoId": "demo-vid-02",
+      "textDisplay": "Is there a transcript of the debate anywhere?",
+      "textOriginal": "Is there a transcript of the debate anywhere?",
+      "authorDisplayName": "@demo_viewer_06",
+      "authorProfileImageUrl": "https://yt3.example/demo-avatar.jpg",
+      "authorChannelUrl": "http://www.youtube.com/@demo_viewer_06",
+      "authorChannelId": {
+       "value": "UCdemoViewer000000000006"
+      },
+      "canRate": true,
+      "viewerRating": "none",
+      "likeCount": 6,
+      "publishedAt": "2026-03-29T00:20:00Z",
+      "updatedAt": "2026-03-29T00:20:00Z"
+     }
+    }
+   }
+  }
+ ]
+}

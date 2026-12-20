@@ -1,0 +1,54 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "dist": 1,
+      "modhash": "",
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "p4",
+            "name": "t3_p4",
+            "subreddit": "examplesub",
+            "subreddit_id": "t5_2qh1i",
+            "author": "user_p4",
+            "author_fullname": "t2_ap4",
+            "created_utc": 1769904000.0,
+            "edited": false,
+            "title": "Title p4",
+            "selftext": "Body of p4",
+            "url": "https://www.reddit.com/r/examplesub/comments/p4/title_p4/",
+            "domain": "self.examplesub",
+            "permalink": "/r/examplesub/comments/p4/title_p4/",
+            "is_self": true,
+            "score": 42,
+            "upvote_ratio": 0.93,
+            "num_comments": 3,
+            "over_18": false,
+            "spoiler": false,
+            "stickied": false,
+            "locked": false,
+            "link_flair_text": null,
+            "removed_by_category": null,
+            "author_flair_text": "flair",
+            "thumbnail": "self",
+            "ups": 42
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "dist": 0,
+      "modhash": "",
+      "before": null,
+      "children": []
+    }
+  }
+]

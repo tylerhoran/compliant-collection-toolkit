@@ -1,0 +1,73 @@
+{
+  "kind": "Listing",
+  "data": {
+    "after": "t3_p5",
+    "dist": 2,
+    "modhash": "",
+    "before": null,
+    "children": [
+      {
+        "kind": "t3",
+        "data": {
+          "id": "p4",
+          "name": "t3_p4",
+          "subreddit": "examplesub",
+          "subreddit_id": "t5_2qh1i",
+          "author": "user_p4",
+          "author_fullname": "t2_ap4",
+          "created_utc": 1769904000.0,
+          "edited": false,
+          "title": "Title p4",
+          "selftext": "",
+          "url": "https://example.org/article",
+          "domain": "example.org",
+          "permalink": "/r/examplesub/comments/p4/title_p4/",
+          "is_self": false,
+          "score": 42,
+          "upvote_ratio": 0.93,
+          "num_comments": 3,
+          "over_18": false,
+          "spoiler": false,
+          "stickied": false,
+          "locked": false,
+          "link_flair_text": null,
+          "removed_by_category": null,
+          "author_flair_text": "flair",
+          "thumbnail": "self",
+          "ups": 42
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "id": "p5",
+          "name": "t3_p5",
+          "subreddit": "examplesub",
+          "subreddit_id": "t5_2qh1i",
+          "author": "user_p5",
+          "author_fullname": "t2_ap5",
+          "created_utc": 1767052800.0,
+          "edited": false,
+          "title": "Title p5",
+          "selftext": "Body of p5",
+          "url": "https://www.reddit.com/r/examplesub/comments/p5/title_p5/",
+          "domain": "self.examplesub",
+          "permalink": "/r/examplesub/comments/p5/title_p5/",
+          "is_self": true,
+          "score": 42,
+          "upvote_ratio": 0.93,
+          "num_comments": 3,
+          "over_18": false,
+          "spoiler": false,
+          "stickied": false,
+          "locked": false,
+          "link_flair_text": null,
+          "removed_by_category": null,
+          "author_flair_text": "flair",
+          "thumbnail": "self",
+          "ups": 42
+        }
+      }
+    ]
+  }
+}

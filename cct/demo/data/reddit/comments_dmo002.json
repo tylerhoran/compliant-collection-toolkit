@@ -1,0 +1,199 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "after": null,
+   "dist": 1,
+   "modhash": "",
+   "before": null,
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "id": "dmo002",
+      "name": "t3_dmo002",
+      "subreddit": "examplecity_demo",
+      "subreddit_id": "t5_demo01",
+      "author": "demo_user_07",
+      "author_fullname": "t2_07x",
+      "created_utc": 1774753800.0,
+      "edited": false,
+      "title": "Debate discussion thread: mayoral candidates on housing and transit",
+      "selftext": "Post your reactions here. Please keep it civil and stick to the issues.",
+      "url": "https://www.reddit.com/r/examplecity_demo/comments/dmo002/debate_discussion_thread_mayoral_candidates_on/",
+      "domain": "self.examplecity_demo",
+      "permalink": "/r/examplecity_demo/comments/dmo002/debate_discussion_thread_mayoral_candidates_on/",
+      "is_self": true,
+      "score": 388,
+      "upvote_ratio": 0.95,
+      "num_comments": 41,
+      "over_18": false,
+      "spoiler": false,
+      "stickied": false,
+      "locked": false,
+      "link_flair_text": "Discussion",
+      "removed_by_category": null,
+      "thumbnail": "self",
+      "ups": 388
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "Listing",
+  "data": {
+   "after": null,
+   "dist": 3,
+   "modhash": "",
+   "before": null,
+   "children": [
+    {
+     "kind": "t1",
+     "data": {
+      "id": "dmc001",
+      "name": "t1_dmc001",
+      "link_id": "t3_dmo002",
+      "parent_id": "t3_dmo002",
+      "subreddit": "examplecity_demo",
+      "author": "demo_user_15",
+      "author_fullname": "t2_15x",
+      "created_utc": 1774755600.0,
+      "edited": false,
+      "body": "Candidate A had the most specific housing plan. Candidate C kept pivoting to public safety.",
+      "score": 54,
+      "depth": 0,
+      "is_submitter": false,
+      "stickied": false,
+      "distinguished": null,
+      "permalink": "/r/examplecity_demo/comments/dmo002/_/dmc001/",
+      "replies": {
+       "kind": "Listing",
+       "data": {
+        "after": null,
+        "dist": 2,
+        "modhash": "",
+        "before": null,
+        "children": [
+         {
+          "kind": "t1",
+          "data": {
+           "id": "dmc002",
+           "name": "t1_dmc002",
+           "link_id": "t3_dmo002",
+           "parent_id": "t1_dmc001",
+           "subreddit": "examplecity_demo",
+           "author": "demo_user_22",
+           "author_fullname": "t2_22x",
+           "created_utc": 1774756920.0,
+           "edited": false,
+           "body": "Specific, sure, but the numbers didn't add up. Where is the money for 2,000 units coming from?",
+           "score": 31,
+           "depth": 1,
+           "is_submitter": false,
+           "stickied": false,
+           "distinguished": null,
+           "permalink": "/r/examplecity_demo/comments/dmo002/_/dmc002/",
+           "replies": {
+            "kind": "Listing",
+            "data": {
+             "after": null,
+             "dist": 1,
+             "modhash": "",
+             "before": null,
+             "children": [
+              {
+               "kind": "t1",
+               "data": {
+                "id": "dmc003",
+                "name": "t1_dmc003",
+                "link_id": "t3_dmo002",
+                "parent_id": "t1_dmc002",
+                "subreddit": "examplecity_demo",
+                "author": "demo_user_15",
+                "author_fullname": "t2_15x",
+                "created_utc": 1774758000.0,
+                "edited": false,
+                "body": "State housing trust plus the bond from last year. It was in the fact check.",
+                "score": 18,
+                "depth": 2,
+                "is_submitter": false,
+                "stickied": false,
+                "distinguished": null,
+                "permalink": "/r/examplecity_demo/comments/dmo002/_/dmc003/",
+                "replies": ""
+               }
+              }
+             ]
+            }
+           }
+          }
+         },
+         {
+          "kind": "more",
+          "data": {
+           "count": 23,
+           "name": "t1_dmc020",
+           "id": "dmc020",
+           "parent_id": "t1_dmc001",
+           "depth": 1,
+           "children": [
+            "dmc020",
+            "dmc021",
+            "dmc022"
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "kind": "t1",
+     "data": {
+      "id": "dmc004",
+      "name": "t1_dmc004",
+      "link_id": "t3_dmo002",
+      "parent_id": "t3_dmo002",
+      "subreddit": "examplecity_demo",
+      "author": "demo_user_07",
+      "author_fullname": "t2_07x",
+      "created_utc": 1774761300.0,
+      "edited": false,
+      "body": "OP here: thread is getting heated. Attack the ideas, not each other.",
+      "score": 40,
+      "depth": 0,
+      "is_submitter": true,
+      "stickied": false,
+      "distinguished": null,
+      "permalink": "/r/examplecity_demo/comments/dmo002/_/dmc004/",
+      "replies": ""
+     }
+    },
+    {
+     "kind": "t1",
+     "data": {
+      "id": "dmc005",
+      "name": "t1_dmc005",
+      "link_id": "t3_dmo002",
+      "parent_id": "t3_dmo002",
+      "subreddit": "examplecity_demo",
+      "author": "demo_user_33",
+      "author_fullname": "t2_33x",
+      "created_utc": 1774788480.0,
+      "edited": false,
+      "body": "Nobody talked about the bus network redesign, which affects way more people than the stadium.",
+      "score": 27,
+      "depth": 0,
+      "is_submitter": false,
+      "stickied": false,
+      "distinguished": null,
+      "permalink": "/r/examplecity_demo/comments/dmo002/_/dmc005/",
+      "replies": ""
+     }
+    }
+   ]
+  }
+ }
+]

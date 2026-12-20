@@ -1,0 +1,31 @@
+{
+ "data": {
+  "comments": [
+   {
+    "id": 7610000000000000121,
+    "video_id": 7600000000000000008,
+    "text": "The rebate covers most of it for most households",
+    "like_count": 1430,
+    "reply_count": 22,
+    "parent_comment_id": 7600000000000000008,
+    "create_time": 1789606800
+   },
+   {
+    "id": 7610000000000000122,
+    "video_id": 7600000000000000008,
+    "text": "Same question here, nobody ever answers it",
+    "like_count": 880,
+    "reply_count": 6,
+    "parent_comment_id": 7600000000000000008,
+    "create_time": 1789615200
+   }
+  ],
+  "cursor": 2,
+  "has_more": false
+ },
+ "error": {
+  "code": "ok",
+  "message": "",
+  "log_id": "20261219000000000000000000000024"
+ }
+}

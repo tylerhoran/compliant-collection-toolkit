@@ -1,0 +1,89 @@
+{{ draft_header }}
+
+# Data Collection Procedures: {{ spec.project.title or "(untitled project)" }}
+
+*Prepared {{ today }} · spec `{{ spec_hash[:12] }}` · cct catalog {{ catalog_version }}*
+
+**Principal investigator:** {{ spec.project.pi or "(not specified)" }}
+**Institution:** {{ spec.project.institution or "(not specified)" }}
+**IRB status recorded in spec:** {{ spec.project.irb.status.value }}{% if spec.project.irb.protocol_id %} (protocol {{ spec.project.irb.protocol_id }}){% endif %}
+
+
+## Research question
+
+{{ spec.project.research_question or "(not specified)" }}
+
+## Data sources and procedures
+
+This project collects publicly accessible content through official platform APIs, using
+pre-built, tested collection components. No content is collected through scraping or
+automated browsing, and no private messages are accessed.
+
+{% for s in sources %}
+### {{ s.platform | platform_name }}
+
+- **Targets:** {% for kind, vals in s.targets.items() %}{{ kind }}: {{ vals | join(", ") }}{% if not loop.last %}; {% endif %}{% endfor %}
+
+- **Collection window:** {{ s.window_start }} to {{ s.window_end }} (UTC)
+- **Collector:** {{ s.collector }}
+{% for rtype, fields in s.record_types.items() %}
+- **{{ rtype | platform_name }} fields collected:** {% for f in fields %}`{{ f.name }}`{% if f.pseudonymized %} (pseudonymized){% elif f.identifier %} (identifier, retained raw){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+
+{% endfor %}
+{% if s.rules.prohibited %}
+- **Platform restrictions observed:**
+{% for p in s.rules.prohibited %}
+  - {{ p }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+## Human subjects considerations
+
+- **Population:** people who authored the collected public content.
+- **Minors:** {% if spec.population.includes_minors == "unknown" %}It is not known whether minors are included. The investigator should describe how this will be assessed.{% elif spec.population.includes_minors %}The population may include minors; additional safeguards are described below.{% else %}The investigator does not expect minors in the population.{% endif %}
+
+- **Regions:** {{ spec.population.regions | join(", ") if spec.population.regions else "(not specified)" }}
+- **Interaction:** none. Data are collected without contacting or interacting with users.
+
+## Privacy protections
+
+{% if spec.privacy.pseudonymize %}
+- The identifier fields {% for f in spec.privacy.pseudonymize %}`{{ f }}`{% if not loop.last %}, {% endif %}{% endfor %} are replaced at the point of collection with keyed pseudonyms (HMAC-SHA256). {% if vault_used %}Raw identifiers are never written to the dataset.{% else %}Raw identifiers are never written to disk.{% endif %} The key is stored separately from the data; without it, pseudonyms cannot be reversed or recomputed.
+{% endif %}
+{% if vault_used %}
+- Some record keys embed account identifiers (for example, the author's DID in a Bluesky post address). So that content deleted on the platform can be removed from the dataset, as the platform's terms require, the original keys are kept in a separate deletion-lookup file stored with the pseudonymization key, outside the dataset and readable only by its owner. It is used only for deletion checks; entries are removed when their records are deleted or expire, and the file is destroyed with the key.
+{% endif %}
+{% if spec.privacy.retain_raw_identifiers %}
+- Raw identifiers **are** retained. Justification: {{ spec.privacy.raw_identifier_justification }}
+{% else %}
+- Raw identifiers are not retained.
+{% endif %}
+- Only the fields listed above are stored. Every other field returned by the APIs is discarded in memory.
+{% set ft = [] %}{% for s in sources %}{% for rtype, fields in s.record_types.items() %}{% for f in fields if f.free_text %}{% set _ = ft.append(s.platform ~ " " ~ rtype ~ "." ~ f.name) %}{% endfor %}{% endfor %}{% endfor %}
+{% if ft %}
+- Free-text fields ({{ ft | join(", ") }}) may contain incidental personal information, such as names or handles mentioned in text. Pseudonymization does not remove this information. Describe any additional handling here.
+{% endif %}
+
+## Retention and deletion
+
+- Data are deleted {% if spec.retention.delete_after_days %}{{ spec.retention.delete_after_days }} days after collection{% else %}(retention period not set){% endif %} by an automated retention sweep.
+{% if spec.retention.honor_platform_deletions %}
+- Content that is deleted on the source platform is removed from the dataset during periodic deletion checks.
+{% endif %}
+{% for s in sources %}{% if s.rules.retention.max_days %}
+- {{ s.platform | platform_name }} terms limit storage to {{ s.rules.retention.max_days }} days.
+{% endif %}{% endfor %}
+
+## Open items flagged by the compliance check
+
+{% if report.warnings or report.questions %}
+{% for w in report.warnings %}
+- ⚠️ {{ w.message }}
+{% endfor %}
+{% for q in report.questions %}
+- ❓ {{ q.message }}
+{% endfor %}
+{% else %}
+- None.
+{% endif %}

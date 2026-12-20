@@ -1,0 +1,39 @@
+# BLOCKED BY DESIGN: `cct check` fails with deletion_check_unavailable. Without the
+# deletion-lookup vault, pseudonymized Bluesky post keys cannot be checked for deletions, which
+# Bluesky requires. CI asserts that every spec in this folder fails.
+# Pilot: public Bluesky posts matching election keywords plus posts by selected public accounts.
+spec_version: 1
+project:
+  title: Bluesky election discourse pilot
+  research_question: How do public Bluesky posts about the 2026 primaries frame election integrity?
+  pi: Dr. Example PI
+  institution: Example University
+  irb: { status: pending, protocol_id: IRB-2026-0003 }
+  intended_uses: [content_analysis, descriptive_analysis]
+sources:
+  - platform: bluesky
+    targets:
+      queries: ["election integrity", "#primaries"]
+      actors: ["bsky.app"]
+    fields:
+      post: [uri, author_did, text, created_at, like_count, repost_count, reply_count,
+             quote_count, langs, reply_parent_uri, embed_type, hashtags]
+    window: { start: 2026-01-01, end: 2026-03-31 }
+population:
+  includes_minors: unknown
+  regions: [US]
+privacy:
+  pseudonymize: [uri, author_did, reply_parent_uri]
+  retain_raw_identifiers: false
+  # Post URIs embed the author's DID, so record keys are pseudonymized. To still honor Bluesky
+  # deletions, keep the original keys in the deletion-lookup vault (outside the dataset, 0600,
+  # beside the pseudonymization key; used only for deletion checks).
+  deletion_lookup_vault: false
+retention:
+  delete_after_days: 365
+  # Bluesky Developer Guidelines: services must have a method for deleting content a user has
+  # requested to be deleted; deletion sweeps use getPosts.
+  honor_platform_deletions: true
+outputs:
+  sink: local_parquet
+  path: ./data

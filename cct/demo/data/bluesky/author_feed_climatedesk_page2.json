@@ -1,0 +1,145 @@
+{
+ "cursor": "DEMO_F3",
+ "feed": [
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo222222a",
+    "cid": "bafyreidemo3ldemo222222a",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "We asked five installers what the rebate backlog looks like. Average wait: 7 weeks. #heatpump",
+     "createdAt": "2026-02-19T16:40:00.000Z",
+     "langs": [
+      "en"
+     ],
+     "facets": [
+      {
+       "index": {
+        "byteStart": 84,
+        "byteEnd": 93
+       },
+       "features": [
+        {
+         "$type": "app.bsky.richtext.facet#tag",
+         "tag": "heatpump"
+        }
+       ]
+      }
+     ]
+    },
+    "replyCount": 11,
+    "repostCount": 39,
+    "likeCount": 266,
+    "quoteCount": 4,
+    "indexedAt": "2026-02-19T16:40:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo222222b",
+    "cid": "bafyreidemo3ldemo222222b",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Correction: the income cap is 150% of area median income, not 120%. We've updated the story.",
+     "createdAt": "2026-02-03T10:15:00.000Z",
+     "langs": [
+      "en"
+     ]
+    },
+    "replyCount": 4,
+    "repostCount": 22,
+    "likeCount": 95,
+    "quoteCount": 1,
+    "indexedAt": "2026-02-03T10:15:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo222222c",
+    "cid": "bafyreidemo3ldemo222222c",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "New year, new rules: what changes for home energy rebates in 2026. #climatepolicy",
+     "createdAt": "2026-01-06T14:00:00.000Z",
+     "langs": [
+      "en"
+     ],
+     "facets": [
+      {
+       "index": {
+        "byteStart": 67,
+        "byteEnd": 81
+       },
+       "features": [
+        {
+         "$type": "app.bsky.richtext.facet#tag",
+         "tag": "climatepolicy"
+        }
+       ]
+      }
+     ]
+    },
+    "replyCount": 8,
+    "repostCount": 51,
+    "likeCount": 210,
+    "quoteCount": 3,
+    "indexedAt": "2026-01-06T14:00:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo222222d",
+    "cid": "bafyreidemo3ldemo222222d",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Our year-end review of local climate stories.",
+     "createdAt": "2025-12-22T15:00:00.000Z",
+     "langs": [
+      "en"
+     ]
+    },
+    "replyCount": 1,
+    "repostCount": 9,
+    "likeCount": 64,
+    "quoteCount": 0,
+    "indexedAt": "2025-12-22T15:00:00.512Z",
+    "labels": []
+   }
+  }
+ ]
+}

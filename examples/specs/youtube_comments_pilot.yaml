@@ -1,0 +1,31 @@
+# Pilot: public comments on news-channel uploads. Passes `cct check` with warnings.
+spec_version: 1
+project:
+  title: YouTube news comments pilot
+  research_question: How do comment-section discussions differ across news channels during Q1 2026?
+  pi: Dr. Example PI
+  institution: Example University
+  irb: { status: pending, protocol_id: IRB-2026-0001 }
+  intended_uses: [content_analysis, descriptive_analysis]
+sources:
+  - platform: youtube
+    targets:
+      channels: ["@examplenews"]
+    fields:
+      video: [video_id, channel_id, channel_title, published_at, title, view_count, comment_count]
+      comment: [comment_id, video_id, published_at, text, like_count, reply_count, author_channel_id]
+    window: { start: 2026-01-01, end: 2026-03-31 }
+    expected_volume: { items_per_target: 120, children_per_item: 200 }
+population:
+  includes_minors: unknown
+  regions: [US]
+privacy:
+  pseudonymize: [author_channel_id]
+  retain_raw_identifiers: false
+retention:
+  # YouTube API policy: Non-Authorized Data may be stored for at most 30 days.
+  delete_after_days: 30
+  honor_platform_deletions: true
+outputs:
+  sink: local_parquet
+  path: ./data

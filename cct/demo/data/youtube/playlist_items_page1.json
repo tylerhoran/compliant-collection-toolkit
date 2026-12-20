@@ -1,0 +1,56 @@
+{
+ "kind": "youtube#playlistItemListResponse",
+ "etag": "demo-pl-1",
+ "nextPageToken": "PAGE2",
+ "pageInfo": {
+  "totalResults": 214,
+  "resultsPerPage": 5
+ },
+ "items": [
+  {
+   "kind": "youtube#playlistItem",
+   "etag": "demo-pi-01",
+   "id": "demo-pi-01",
+   "contentDetails": {
+    "videoId": "demo-vid-01",
+    "videoPublishedAt": "2026-04-03T17:00:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "etag": "demo-pi-02",
+   "id": "demo-pi-02",
+   "contentDetails": {
+    "videoId": "demo-vid-02",
+    "videoPublishedAt": "2026-03-28T23:30:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "etag": "demo-pi-03",
+   "id": "demo-pi-03",
+   "contentDetails": {
+    "videoId": "demo-vid-03",
+    "videoPublishedAt": "2026-03-21T16:00:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "etag": "demo-pi-04",
+   "id": "demo-pi-04",
+   "contentDetails": {
+    "videoId": "demo-vid-04",
+    "videoPublishedAt": "2026-03-14T15:00:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "etag": "demo-pi-05",
+   "id": "demo-pi-05",
+   "contentDetails": {
+    "videoId": "demo-vid-05",
+    "videoPublishedAt": "2026-03-06T22:00:00Z"
+   }
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+# X (formerly Twitter) API v2 platform rules (official API, app-only bearer token).
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+# Re-verify against the cited pages when last_reviewed is > 90 days old.
+platform: x
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://docs.x.com/x-api/fundamentals/rate-limits
+  - https://docs.x.com/x-api/getting-started/pricing
+  - https://docs.x.com/x-api/posts/search/introduction
+  - https://docs.x.com/x-api/posts/search-recent-posts
+  - https://docs.x.com/x-api/posts/get-posts-by-ids
+  - https://docs.x.com/x-api/users/get-posts
+  - https://docs.x.com/x-api/fundamentals/fields
+  - https://docs.x.com/developer-terms/agreement
+  - https://docs.x.com/developer-terms/policy
+
+limits:
+  # X API v2 has no daily request quota; usage is billed per resource read (pay-per-usage)
+  # with a monthly cap of 3,000,000 Post reads per billing cycle. The rules schema has no
+  # monthly field, so the cap is documented in `notes` and not enforced by a ledger.
+  daily_quota_units: null
+  method_costs: {}
+  separate_buckets: {}
+  # Max results per request, per endpoint reference pages.
+  page_sizes:
+    tweets.search.recent: 100
+    tweets.search.all: 500
+    users.tweets: 100
+    tweets.lookup: 100
+  # Per-app limits per 15 minutes (rate-limits page): search/recent 450, search/all 300 (and
+  # 1/sec), users/by/username 300, users/:id/tweets 10,000, GET /2/tweets 3,500. One pacing
+  # rate applies to all calls, so it is set below the strictest (300/900s = 0.33/s).
+  # HTTP 429 + retry-after is always honored on top of this.
+  requests_per_second: 0.3
+
+retention:
+  max_days: null
+  # No periodic refresh interval is specified; deletion is event-driven (see below).
+  must_refresh_or_delete_days: null
+  # Agreement IV.B / Policy: delete or modify X Content that is deleted, made protected,
+  # suspended, withheld or modified on X, as soon as reasonably possible.
+  honor_deletions_required: true
+  # ...and in any case within 24 hours after a request from X or the account owner.
+  deletion_request_days: 1
+
+data_on_people: true
+# Developer Agreement III.A(k): may not use the X API or X Content to fine-tune or train a
+# foundation or frontier model.
+prohibited_uses: [ml_training]
+
+record_types:
+  post:
+    key_fields: [post_id]
+    allowed_fields:
+      - post_id
+      - author_id
+      - username
+      - text
+      - created_at
+      - conversation_id
+      - lang
+      - in_reply_to_user_id
+      - referenced_post_ids
+      - referenced_post_types
+      - hashtags
+      - repost_count
+      - reply_count
+      - like_count
+      - quote_count
+      - bookmark_count
+      - impression_count
+    identifier_fields: [author_id, username, in_reply_to_user_id]
+    free_text_fields: [text, hashtags]
+default_record_type: post
+
+target_kinds: [queries, accounts]
+
+prohibited:
+  - "Using the X API or X Content to fine-tune or train a foundation or frontier model (Developer Agreement III.A(k))."
+  - "Keeping X Content that has been deleted, made protected/private, suspended, withheld or modified on X; delete within 24 hours of a request from X or the account owner (Agreement IV.B, Developer Policy)."
+  - "Redistributing X Content to third parties other than Post IDs / User IDs; at most 1,500,000 Post IDs per entity per 30 days without written permission (academic non-commercial research ID sharing only as X approves); at most 50,000 hydrated Post/User objects per person per day via non-automated means (Developer Policy)."
+  - "Associating X accounts with off-X identities without express opt-in consent; standalone use of location data or tracking where individuals have been over time (Developer Policy)."
+  - "Exceeding or circumventing access, call or use limits (Developer Agreement III.D)."
+  - "Using guest/undocumented endpoints or scraping x.com; this collector uses only documented v2 endpoints with an app bearer token."
+
+programs:
+  full_archive:
+    # GET /2/tweets/search/all. Docs: requires a pay-per-use or Enterprise plan (not every
+    # account has it). Fails closed until a human confirms the project's account plan.
+    status: needs_review
+    notes: >
+      Full-archive search (/2/tweets/search/all, back to 2006, 500 results/request, 1 req/sec
+      and 300 req/15 min per app) requires a pay-per-use or Enterprise plan. Confirm the
+      project's X developer account is on such a plan (and its spend limit), then set this
+      program to active. Without it the collector uses recent search (last 7 days only) and
+      records the uncovered part of the window as a gap.
+
+citations:
+  limits.page_sizes: https://docs.x.com/x-api/fundamentals/rate-limits
+  limits.requests_per_second: https://docs.x.com/x-api/fundamentals/rate-limits
+  retention.honor_deletions_required: https://docs.x.com/developer-terms/agreement
+  retention.deletion_request_days: https://docs.x.com/developer-terms/agreement
+  prohibited_uses: https://docs.x.com/developer-terms/agreement
+  programs.full_archive: https://docs.x.com/x-api/posts/search/introduction
+
+notes: >
+  NEEDS REVIEW. A human must verify: (1) the project's X developer account plan. Current docs
+  (https://docs.x.com/x-api/getting-started/pricing) describe pay-per-usage billing (e.g. $0.005
+  per Post read, 24h UTC de-duplication) capped at 3,000,000 Post reads per monthly billing
+  cycle, with Enterprise above that; legacy Free/Basic/Pro tiers, if still attached to an
+  account, have different limits that could not be pinned down. The monthly cap cannot be
+  expressed in this rules schema (no monthly quota field), so it is NOT enforced by a ledger;
+  set a spend limit in the X Developer Console. (2) That the project is designated
+  non-commercial in the X developer account (Agreement III.B). (3) Data-sharing plans: only
+  Post/User IDs may be shared (Developer Policy). Deleted/protected posts are detected via
+  GET /2/tweets?ids= (up to 100 IDs per call); run deletion sweeps frequently enough to meet the
+  24-hour obligation. Recent search covers only the last 7 days; full archive requires the
+  `full_archive` program. Text of long posts may be truncated by the API. Per-endpoint rate
+  limits are per app per 15-minute window (see limits comments).
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Developer Policy, "Content redistribution": "If you provide X Content to third parties,
+  # including downloadable datasets ... you may only distribute Post IDs, Direct Message IDs,
+  # and/or User IDs". Academic researchers may distribute Post IDs and/or User IDs for
+  # non-commercial research approved by X in writing, or peer review or validation of it.
+  # cct publishes Post IDs only (user IDs are pseudonymized at collection).
+  public: ids_only
+  # Only IDs may go to third parties; pseudonymized X Content is still X Content.
+  controlled_access: false
+  notes: "Without X's written approval, at most 1,500,000 Post IDs per entity per 30 days."
+  sources:
+    - https://docs.x.com/developer-terms/policy
+  citations:
+    public: https://docs.x.com/developer-terms/policy
+    controlled_access: https://docs.x.com/developer-terms/policy
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: ed9369b2fa8d8199a1a5322e314eb1f1499e7cf47da1fbc3b0cf971f7aa23a10

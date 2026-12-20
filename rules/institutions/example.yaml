@@ -1,0 +1,17 @@
+# Example institutional policy. Copy this file, set `institution` to match the spec's
+# project.institution exactly, and replace values with your institution's actual policy.
+institution: Example University
+last_reviewed: 2026-12-19
+sources:
+  - https://example.edu/research-data-policy
+max_retention_days: 1825
+require_irb_for_human_subjects: true
+require_pseudonymization: true
+# Allow a deletion-lookup vault: original record keys (which can embed account ids) kept in a
+# separate 0600 file beside the pseudonymization key, used only to honor platform deletions.
+allow_deletion_lookup_vault: true
+allowed_sinks: [local_parquet, s3_parquet, azure_parquet]
+# Regions whose residents' data triggers extra review (e.g. GDPR DPIA).
+heightened_review_regions: [EU, EEA, UK]
+citations:
+  max_retention_days: https://example.edu/research-data-policy

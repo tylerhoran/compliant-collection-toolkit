@@ -1,0 +1,140 @@
+{
+ "data": [
+  {
+   "id": "1995135070010572800",
+   "edit_history_tweet_ids": [
+    "1995135070010572800"
+   ],
+   "text": "Clinic wait times are under 15 minutes this week. Check the live map before you go.",
+   "author_id": "9000000001",
+   "created_at": "2026-12-08T17:20:00.000Z",
+   "conversation_id": "1995135070010572800",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 11,
+    "reply_count": 2,
+    "like_count": 29,
+    "quote_count": 0,
+    "bookmark_count": 2,
+    "impression_count": 1193
+   }
+  },
+  {
+   "id": "1995133943839948800",
+   "edit_history_tweet_ids": [
+    "1995133943839948800"
+   ],
+   "text": "Myth: the flu shot can give you the flu. Fact: the injected vaccine contains no live virus. #MythBusting",
+   "author_id": "9000000001",
+   "created_at": "2026-12-05T14:45:00.000Z",
+   "conversation_id": "1995133943839948800",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 77,
+    "reply_count": 31,
+    "like_count": 133,
+    "quote_count": 12,
+    "bookmark_count": 13,
+    "impression_count": 5041
+   },
+   "entities": {
+    "hashtags": [
+     {
+      "start": 92,
+      "end": 104,
+      "tag": "MythBusting"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1995133240455168000",
+   "edit_history_tweet_ids": [
+    "1995133240455168000"
+   ],
+   "text": "Weekend pop-up clinic Saturday 10-2 at the Eastside library. Spanish and Vietnamese interpreters on site.",
+   "author_id": "9000000001",
+   "created_at": "2026-12-03T16:10:00.000Z",
+   "conversation_id": "1995133240455168000",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 25,
+    "reply_count": 6,
+    "like_count": 47,
+    "quote_count": 0,
+    "bookmark_count": 4,
+    "impression_count": 1859
+   }
+  },
+  {
+   "id": "1995132913299456000",
+   "edit_history_tweet_ids": [
+    "1995132913299456000"
+   ],
+   "text": "Who should get a flu shot? Everyone 6 months and older, especially older adults, pregnant people and people with chronic conditions. #FluShot",
+   "author_id": "9000000001",
+   "created_at": "2026-12-02T18:30:00.000Z",
+   "conversation_id": "1995132913299456000",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 30,
+    "reply_count": 4,
+    "like_count": 52,
+    "quote_count": 1,
+    "bookmark_count": 5,
+    "impression_count": 2044
+   },
+   "entities": {
+    "hashtags": [
+     {
+      "start": 133,
+      "end": 141,
+      "tag": "FluShot"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1995132498063360000",
+   "edit_history_tweet_ids": [
+    "1995132498063360000"
+   ],
+   "text": "Flu season is here. Free flu shots at all county clinics starting today, no appointment needed. #FluShot",
+   "author_id": "9000000001",
+   "created_at": "2026-12-01T15:00:00.000Z",
+   "conversation_id": "1995132498063360000",
+   "lang": "en",
+   "public_metrics": {
+    "retweet_count": 41,
+    "reply_count": 9,
+    "like_count": 84,
+    "quote_count": 3,
+    "bookmark_count": 8,
+    "impression_count": 3228
+   },
+   "entities": {
+    "hashtags": [
+     {
+      "start": 96,
+      "end": 104,
+      "tag": "FluShot"
+     }
+    ]
+   }
+  }
+ ],
+ "includes": {
+  "users": [
+   {
+    "id": "9000000001",
+    "name": "Demo County Health",
+    "username": "DemoCountyHealth"
+   }
+  ]
+ },
+ "meta": {
+  "newest_id": "1995135070010572800",
+  "oldest_id": "1995132498063360000",
+  "result_count": 5
+ }
+}

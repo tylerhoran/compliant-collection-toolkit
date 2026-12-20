@@ -1,0 +1,26 @@
+# Pilot: public Telegram channel history. Passes `cct check` with warnings.
+spec_version: 1
+project:
+  title: Telegram channels pilot
+  research_question: How does message forwarding spread content across public news channels?
+  pi: Dr. Example PI
+  institution: Example University
+  irb: { status: pending, protocol_id: IRB-2026-0002 }
+  intended_uses: [network_analysis, descriptive_analysis]
+sources:
+  - platform: telegram
+    targets: { channels: ["@example"] }
+    fields: [message_id, channel_id, date, text, views, forwards, author_id, fwd_from_id]
+    window: { start: 2026-01-01, end: 2026-03-31 }
+population:
+  includes_minors: unknown
+  regions: [global]
+privacy:
+  pseudonymize: [author_id, fwd_from_id]
+  retain_raw_identifiers: false
+retention:
+  delete_after_days: 730
+  honor_platform_deletions: true
+outputs:
+  sink: local_parquet
+  path: ./data

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Platform catalog{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>Platform catalog</h1>
+    <p class="lede">One {{ ui.term("rules_file", "rules file") }} per platform: rate limits, allowed fields, retention and deletion obligations, each with a source link and the date a person last reviewed it. The compliance check reads these files; nothing is hard-coded.</p>
+  </div>
+</div>
+
+<ul class="stats" aria-label="Catalog summary">
+  <li><b>{{ stats.platforms }}</b><span>platform rules files</span></li>
+  <li><b>{{ stats.collectors }}</b><span>catalog collectors</span></li>
+  <li><b class="ok">{{ stats.active }}</b><span>active (usable)</span></li>
+  <li><b class="warn">{{ stats.review }}</b><span>blocked pending review</span></li>
+  <li><b>{{ stats.demos }}</b><span>offline demos</span></li>
+</ul>
+
+<div class="panel sunk">
+  <div class="legend-box">
+    <span><span class="chip ok"><span class="dot" aria-hidden="true"></span>active</span> {{ glossary.active }}</span>
+    <span><span class="chip warn"><span class="dot" aria-hidden="true"></span>needs review</span> {{ glossary.needs_review }}</span>
+  </div>
+  <p class="small muted" style="margin:var(--s2) 0 0">Rules files must be re-reviewed every 90 days; after 180 days the check fails closed.</p>
+</div>
+
+{% set groups = [("api", "Official APIs", "Collectors that call each platform's documented, official API."),
+                 ("import", "Browser-capture imports", "Import Zeeschuimer exports (as used by 4CAT). No network calls; blocked until a person reviews each platform's terms."),
+                 ("rules-only", "Rules only, no collector", "Platforms with no compliant route. The rules file exists so that specs naming them fail closed.")] %}
+{% for kind, heading, blurb in groups %}
+{% set items = cards | selectattr("kind", "equalto", kind) | list %}
+{% if items %}
+<section aria-labelledby="g-{{ kind }}">
+  <h2 id="g-{{ kind }}">{{ heading }} <span class="count">{{ items | length }}</span></h2>
+  <p class="muted">{{ blurb }}</p>
+  <ul class="grid">
+    {% for c in items %}
+    <li class="card">
+      <div class="card-head">
+        <a class="name" href="/platforms/{{ c.name }}">{{ c.display }}</a>
+        <span class="chip {{ 'ok' if c.status == 'active' else 'warn' }}"><span class="dot" aria-hidden="true"></span>{{ 'active' if c.status == 'active' else 'needs review' }}</span>
+      </div>
+      <div class="small muted">{% if c.record_types %}Collects: {{ c.record_types | join(", ") }}{% else %}No record types{% endif %}</div>
+      <div class="card-foot">
+        <span class="{{ '' if c.review_state == 'ok' else c.review_state }}">Rules reviewed {{ c.age_days | ago }}{% if c.review_state == 'due' %} · review due{% elif c.review_state == 'stale' %} · out of date{% endif %}</span>
+        {% if c.has_demo %}<span class="demo-tag">▶ Demo</span>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

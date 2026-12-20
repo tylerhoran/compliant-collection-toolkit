@@ -1,0 +1,81 @@
+# TikTok comments (Zeeschuimer import): import of user-captured Zeeschuimer NDJSON files.
+# No network access; no numeric limits apply. Blocked (needs_review) until a human review.
+platform: tiktok_comments_import
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://www.tiktok.com/legal/page/us/terms-of-service/en
+  - https://github.com/digitalmethodsinitiative/zeeschuimer
+  - https://github.com/digitalmethodsinitiative/4cat
+  - https://www.tiktok.com/legal/page/eea/terms-of-service/en
+  - https://developers.tiktok.com/doc/research-api-specs-query-video-comments/
+
+limits: {}
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  comment:
+    key_fields: [comment_id]
+    allowed_fields:
+      - comment_id
+      - video_id
+      - parent_comment_id
+      - created_at
+      - text
+      - author_id
+      - author_username
+      - author_nickname
+      - like_count
+      - reply_count
+      - is_liked_by_video_author
+      - is_sticky
+      - is_reply
+      - language
+      - captured_at
+    identifier_fields: [author_id, author_username, author_nickname]
+    free_text_fields: [text]
+default_record_type: comment
+
+target_kinds: [files]
+
+prohibited:
+  - "Running Zeeschuimer or any other browser capture as an unattended/automated scraper."
+  - "Downloading media (images, video, audio) referenced by captured items."
+  - "Importing captures whose collection violated the platform terms without institutional approval."
+
+citations: {}
+
+notes: >
+  Same terms as TikTok posts (US section 3.4 prohibits scraping without written approval). Comments are written by ordinary users, often minors; review population and consent questions with the IRB. Official route: TikTok Research API video comment endpoint (https://developers.tiktok.com/doc/research-api-specs-query-video-comments/) for eligible researchers. Prefer it over browser capture. Status is needs_review because this imports data a researcher captured from their own logged-in browsing with the Zeeschuimer extension; a human must review (1) the platform terms for automated collection/scraping, (2) the institution's policy and IRB protocol for browser-captured data, and (3) that the capturing account's own feed personalization is acceptable as a sampling frame. The import makes no network calls, so no rate or quota limits apply. Platform deletions cannot be detected (exists() reports every key as present), so honor_platform_deletions is not enforced by this collector. Media URLs, profile pictures, bios, emails and precise coordinates are never kept.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Browser-capture import: no API licence grants any redistribution right, and the platform's
+  # terms govern the captured content. Fail closed until a reviewer finds a clause permitting it.
+  public: none
+  controlled_access: false
+  sources:
+    - https://www.tiktok.com/legal/page/us/terms-of-service/en
+  citations:
+    public: https://www.tiktok.com/legal/page/us/terms-of-service/en
+    controlled_access: https://www.tiktok.com/legal/page/us/terms-of-service/en
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: 'Reviewed 2026-12-20: researcher-initiated Zeeschuimer captures of content the researcher views while logged in; no automated collection by cct; IRB must accept browser-capture collection.'
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: be6b020ccacd3cdee6270d6feba5e0ba48ef77076eea8fdd366483ed88870395

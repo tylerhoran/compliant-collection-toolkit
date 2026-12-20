@@ -1,0 +1,22 @@
+{
+  "kind": "youtube#commentThreadListResponse",
+  "etag": "ct2",
+  "pageInfo": {"totalResults": 1, "resultsPerPage": 2},
+  "items": [
+    {
+      "kind": "youtube#commentThread", "id": "thr3",
+      "snippet": {
+        "videoId": "vid_inwin_02", "totalReplyCount": 1,
+        "topLevelComment": {
+          "kind": "youtube#comment", "id": "cmt_C",
+          "snippet": {
+            "videoId": "vid_inwin_02", "textDisplay": "Same viewer again",
+            "textOriginal": "Same viewer again", "authorDisplayName": "@viewer_one",
+            "authorChannelId": {"value": "UCviewer1xxxxxxxxxxxxxxx"}, "likeCount": 1,
+            "publishedAt": "2026-03-16T09:00:00Z", "updatedAt": "2026-03-17T10:00:00Z"
+          }
+        }
+      }
+    }
+  ]
+}

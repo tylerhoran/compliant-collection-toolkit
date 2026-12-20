@@ -1,0 +1,187 @@
+# Intake question bank. Questions are asked in order. Scopes:
+#   project      - asked once
+#   source       - asked once per selected platform ({platform})
+#   target_kind  - once per platform target kind ({platform}, {kind})
+#   record_type  - once per platform record type ({platform}, {rtype}, {identifier_fields})
+# Paths: project.*, population.*, privacy.*, retention.*, outputs.* write to the spec;
+#   source.* writes to the current source; record.fields writes the current record type's fields.
+# `when` refers to another question id (resolved in the narrowest scope first).
+# `on_true` effects run when a bool question is answered yes.
+version: 1
+questions:
+  # ---------------------------------------------------------------- project
+  - id: title
+    scope: project
+    type: text
+    path: project.title
+    required: true
+    prompt: "Project title?"
+  - id: research_question
+    scope: project
+    type: text
+    path: project.research_question
+    required: true
+    prompt: "In one or two sentences, what is the research question?"
+  - id: pi
+    scope: project
+    type: text
+    path: project.pi
+    required: true
+    prompt: "Principal investigator (name)?"
+  - id: institution
+    scope: project
+    type: text
+    path: project.institution
+    required: true
+    prompt: "Institution (must match an institution policy file, e.g. 'Example University')?"
+  - id: irb_status
+    scope: project
+    type: choice
+    choices: [none, pending, approved, exempt]
+    default: pending
+    path: project.irb.status
+    prompt: "IRB status for this project?"
+    help: "Collecting data about people requires at least a pending IRB submission."
+  - id: irb_protocol_id
+    scope: project
+    type: text
+    path: project.irb.protocol_id
+    prompt: "IRB protocol number?"
+    when: {question: irb_status, in: [pending, approved, exempt]}
+  - id: intended_uses
+    scope: project
+    type: multi
+    choices: [descriptive_analysis, content_analysis, network_analysis, ml_training, qualitative_coding]
+    path: project.intended_uses
+    prompt: "How will the data be used? (comma-separated)"
+    help: "Some platforms prohibit certain uses; e.g. Telegram's API terms forbid ML training."
+
+  # ------------------------------------------------------------- population
+  - id: includes_minors
+    scope: project
+    type: choice
+    choices: ["yes", "no", "unknown"]
+    default: "unknown"
+    path: population.includes_minors
+    prompt: "Could the accounts or content you collect belong to people under 18?"
+  - id: regions
+    scope: project
+    type: list
+    path: population.regions
+    prompt: "Where are the people in the data likely located? (comma-separated, e.g. US, EU, global)"
+
+  # ---------------------------------------------------------------- sources
+  - id: platforms
+    scope: project
+    type: multi
+    choices_from: active_platforms
+    path: null
+    prompt: "Which platforms will you collect from? (comma-separated)"
+  - id: targets
+    scope: target_kind
+    type: list
+    path: "source.targets.{kind}"
+    prompt: "Which {platform} {kind} should be collected? (comma-separated; leave blank for none)"
+  - id: window_start
+    scope: source
+    type: date
+    path: source.window.start
+    required: true
+    prompt: "{platform}: collect content published from (YYYY-MM-DD)?"
+  - id: window_end
+    scope: source
+    type: date
+    path: source.window.end
+    required: true
+    not_before: window_start
+    prompt: "{platform}: collect content published until (YYYY-MM-DD)?"
+  - id: access_program
+    scope: source
+    type: choice
+    choices_from: programs
+    path: source.access_program
+    prompt: "{platform}: are you collecting under a special access program?"
+    skip_if_no_choices: true
+  - id: collect_type
+    scope: record_type
+    type: bool
+    default_from: is_default_record_type
+    path: null
+    prompt: "{platform}: collect {rtype} records?"
+  - id: fields
+    scope: record_type
+    type: multi
+    choices_from: non_identifier_fields
+    default_from: non_identifier_fields
+    path: record.fields
+    prompt: "{platform} {rtype}: which fields? (comma-separated; Enter for all listed)"
+    when: {question: collect_type, truthy: true}
+  - id: need_identifiers
+    scope: record_type
+    type: bool
+    default: false
+    path: null
+    prompt: >-
+      {platform} {rtype}: do you need account identifiers ({identifier_fields}), e.g. for network
+      analysis or to link content by the same author? They will be pseudonymized.
+    when: {question: collect_type, truthy: true}
+    skip_if_empty: identifier_fields
+    on_true:
+      - {append_identifiers_to: record.fields}
+      - {append_identifiers_to: privacy.pseudonymize}
+  - id: expected_items
+    scope: source
+    type: int
+    path: source.expected_volume.items_per_target
+    prompt: "{platform}: roughly how many items (e.g. videos) per target in the window?"
+    only_if: has_quota
+  - id: expected_children
+    scope: source
+    type: int
+    path: source.expected_volume.children_per_item
+    prompt: "{platform}: roughly how many comments per item?"
+    only_if: has_quota
+
+  # ---------------------------------------------------------------- privacy
+  - id: retain_raw
+    scope: project
+    type: bool
+    default: false
+    path: privacy.retain_raw_identifiers
+    prompt: "Do you need raw (un-pseudonymized) identifiers? Most studies do not."
+    only_if: identifiers_selected
+  - id: raw_justification
+    scope: project
+    type: text
+    path: privacy.raw_identifier_justification
+    prompt: "Why are raw identifiers necessary? (this text goes into the IRB draft)"
+    when: {question: retain_raw, truthy: true}
+
+  # -------------------------------------------------------------- retention
+  - id: delete_after_days
+    scope: project
+    type: int
+    default_from: max_retention_days
+    path: retention.delete_after_days
+    prompt: "Delete collected data after how many days?"
+  - id: honor_deletions
+    scope: project
+    type: bool
+    default: true
+    path: retention.honor_platform_deletions
+    prompt: "Remove content from your dataset when it is deleted on the platform?"
+
+  # ---------------------------------------------------------------- outputs
+  - id: sink
+    scope: project
+    type: choice
+    choices: [local_parquet, s3_parquet, azure_parquet]
+    default: local_parquet
+    path: outputs.sink
+    prompt: "Where should data be written?"
+  - id: output_path
+    scope: project
+    type: text
+    default: ./data
+    path: outputs.path
+    prompt: "Output path (directory, or bucket/prefix for cloud sinks)?"

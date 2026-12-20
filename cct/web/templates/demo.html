@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Demo: {{ collector.display_name }}{% endblock %}
+{% block body %}
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/demos">Collector demos</a></li><li><a href="/platforms/{{ res.platform }}">{{ collector.display_name }}</a></li><li aria-current="page">Demo</li></ol></nav>
+<div class="page-head">
+  <div>
+    <h1>{{ res.title }}</h1>
+    <p class="lede">{{ res.summary }}</p>
+  </div>
+  <form method="post" action="/demo/{{ res.platform }}" data-busy="Running replay…">
+    <button class="btn" type="submit">↻ Run again</button>
+  </form>
+</div>
+
+<div class="banner replay">
+  <p><b>Offline replay of synthetic data.</b> The real <code>{{ collector.name }}</code> collector and pipeline ran against
+  synthetic recorded API responses. No network, no credentials, no real people.</p>
+</div>
+
+{% set real = res.real_report %}
+{{ ui.verdict(real, mode="demo") }}
+{% if not real.ok and res.status_overridden %}
+<p class="small muted" style="margin-top:calc(-1 * var(--s2))">This platform is marked <b>needs review</b>. For this replay only it is treated as active, so you can see the collector work. A real build stays blocked until a person completes the review described in the <a href="/platforms/{{ res.platform }}">rules notes</a>.</p>
+{% endif %}
+
+{% if res.error %}<div class="banner bad" role="alert"><p><b>Demo error:</b> {{ res.error }}</p></div>{% endif %}
+
+<div class="cols wide-left">
+  {% if res.highlights %}
+  <section class="panel" aria-labelledby="hl-h">
+    <h2 id="hl-h">What this demo shows</h2>
+    <ul class="ticks">{% for h in res.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if res.manifest %}
+  {% set m = res.manifest %}
+  <section class="panel" aria-labelledby="run-h">
+    <h2 id="run-h">This run</h2>
+    <ul class="stats" style="margin-top:0">
+      <li><b>{{ res.record_counts.values() | sum }}</b><span>records written</span></li>
+      {% for t, n in res.record_counts.items() %}<li><b>{{ n }}</b><span>{{ t }} records</span></li>{% endfor %}
+      <li><b>{{ res.calls | length }}</b><span>API calls replayed</span></li>
+      <li><b class="{{ 'warn' if m.gaps else 'ok' }}">{{ m.gaps | length }}</b><span>known {{ ui.term("gap", "gaps") }}</span></li>
+    </ul>
+    <p class="small">Run status: <b class="{{ 'ok' if m.status == 'completed' else 'warn' }}">{{ m.status.replace('_', ' ') }}</b></p>
+    <h3 class="small">Assembled pipeline</h3>
+    {{ ui.pipeline(collector.name, res.stages, "Assembled pipeline") }}
+    <p class="hint">Built by the {{ ui.term("assembler", "assembler") }} from catalog components only. Cursors and dedupe keys are saved only after the write succeeds.</p>
+  </section>
+  {% endif %}
+</div>
+
+<section class="panel" data-tabs aria-label="Demo details">
+  <div class="tabs" role="tablist" aria-label="Demo details">
+    {% set tabs = [("records", "Records"), ("calls", "API calls"), ("gaps", "Gaps"), ("compliance", "Compliance report"), ("docs", "IRB / DMP / methods drafts"), ("spec", "Spec"), ("manifest", "Run manifest")] %}
+    {% for key, label in tabs %}<button type="button" role="tab" id="tab-{{ key }}" aria-controls="pane-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" {% if not loop.first %}tabindex="-1"{% endif %} data-tab="{{ key }}">{{ label }}{% if key == 'gaps' and res.manifest %}<span class="count">{{ res.manifest.gaps | length }}</span>{% elif key == 'compliance' %}<span class="count {{ 'bad' if real.errors else '' }}">{{ real.errors | length }}</span>{% endif %}</button>{% endfor %}
+  </div>
+
+  <div role="tabpanel" id="pane-records" aria-labelledby="tab-records" data-pane="records">
+    <p class="legend small" style="margin-top:0"><span><span class="field id">purple columns</span> hold keyed {{ ui.term("pseudonymize", "pseudonyms") }}; the raw identifiers never reached disk. Fields not in the spec were dropped in memory.</span></p>
+    {% for rtype, rows in res.records.items() %}
+    <h3 class="small">{{ rtype }} records <span class="muted">(first {{ rows | length }} of {{ res.record_counts[rtype] }})</span></h3>
+    <div class="table-wrap" style="margin-bottom:var(--s4)">
+      <table class="data">
+        <thead><tr>{% for c in columns[rtype] %}<th scope="col" class="{% if c in pseudo %}priv{% endif %}">{{ c }}{% if c in pseudo %}<span class="visually-hidden"> (pseudonymized)</span>{% endif %}</th>{% endfor %}<th scope="col">_provenance</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>{% for c in columns[rtype] %}<td class="{% if c in pseudo %}priv{% endif %}" title="{{ row[c] | cell }}"><span class="cell-clip">{{ row[c] | cell | truncate(120) }}</span></td>{% endfor %}
+            <td class="prov" title="{{ row['_provenance'] | cell }}">{{ row['_provenance']['collector'] }} · {{ (row['_provenance']['collected_at'] or '')[:19] }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="muted">No records.</p>{% endfor %}
+  </div>
+
+  <div role="tabpanel" id="pane-calls" aria-labelledby="tab-calls" data-pane="calls" hidden>
+    <p class="hint">Every request the collector made, replayed from synthetic fixtures. Secrets are redacted.</p>
+    <div class="table-wrap">
+    <table class="data calls">
+      <thead><tr><th scope="col" class="num">#</th><th scope="col">Method</th><th scope="col">Request</th><th scope="col">Status</th></tr></thead>
+      <tbody>{% for c in res.calls %}<tr><td class="num">{{ loop.index }}</td><td>{{ c.method }}</td><td class="mono">{{ c.url }}{% if c.body %}<br><span class="muted">body: {{ c.body }}</span>{% endif %}</td><td class="{{ 'ok' if c.status < 400 else 'warn' }}">{{ c.status }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No HTTP calls (this collector reads local files or an in-memory client).</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="pane-gaps" aria-labelledby="tab-gaps" data-pane="gaps" hidden>
+    <p class="hint">{{ glossary.gap }}</p>
+    {% if res.manifest and res.manifest.gaps %}
+    <div class="table-wrap">
+    <table class="data"><thead><tr><th scope="col">Target</th><th scope="col">Reason</th><th scope="col">Detail</th></tr></thead>
+      <tbody>{% for g in res.manifest.gaps %}<tr><td>{{ g.target }}</td><td><code>{{ g.reason }}</code></td><td>{{ g.detail }}</td></tr>{% endfor %}</tbody></table>
+    </div>
+    {% else %}<p class="muted">No gaps recorded.</p>{% endif %}
+  </div>
+
+  <div role="tabpanel" id="pane-compliance" aria-labelledby="tab-compliance" data-pane="compliance" hidden>
+    <p class="hint">The real verdict with the shipped rules and the example institution policy.</p>
+    {{ ui.findings(real) }}
+  </div>
+
+  <div role="tabpanel" id="pane-docs" aria-labelledby="tab-docs" data-pane="docs" hidden>
+    <p class="hint">Drafts for IRB review, generated from this demo's spec. They describe synthetic demo data.</p>
+    <div data-tabs class="subtabs">{{ ui.doc_tabs(res.docs, "demodoc") }}</div>
+  </div>
+
+  <div role="tabpanel" id="pane-spec" aria-labelledby="tab-spec" data-pane="spec" hidden>
+    <p class="hint">The {{ ui.term("spec", "project spec") }} this demo ran.</p>
+    <pre class="code" tabindex="0">{{ spec_yaml }}</pre>
+  </div>
+  <div role="tabpanel" id="pane-manifest" aria-labelledby="tab-manifest" data-pane="manifest" hidden>
+    <p class="hint">{{ glossary.manifest }}</p>
+    <pre class="code" tabindex="0">{{ manifest_json }}</pre>
+  </div>
+</section>
+{% endblock %}

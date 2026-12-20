@@ -1,0 +1,127 @@
+# Bluesky (AT Protocol, app.bsky.* XRPC via the Bluesky AppView) platform rules.
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+# Re-verify against the cited pages when last_reviewed is > 90 days old.
+# Note: docs.bsky.app now 308-redirects to https://bsky.network/docs/... (Bluesky Protocol
+# Services, operated by Bluesky PBC); the HTTP API reference lives at https://endpoints.bsky.app/.
+platform: bluesky
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://bsky.network/docs/rate-limits
+  - https://bsky.network/docs/api-directory
+  - https://bsky.network/docs/developer-guidelines
+  - https://endpoints.bsky.app/
+  - https://bsky.social/about/support/tos
+  - https://bsky.social/about/support/privacy-policy
+
+limits:
+  # No daily request quota is published for reads; only the per-IP PDS limit below.
+  daily_quota_units: null
+  method_costs: {}
+  # createSession: "Measured per account: 30 per 5 minutes, 300 per day". The collector creates
+  # one session per run (and only re-creates it if refresh fails), charged to this bucket.
+  separate_buckets:
+    com.atproto.server.createSession: 300
+  # Documented maxima of the `limit` parameter (searchPosts 1-100, getAuthorFeed 1-100) and of
+  # `uris` (getPosts maxItems 25).
+  page_sizes:
+    app.bsky.feed.searchPosts: 100
+    app.bsky.feed.getAuthorFeed: 100
+    app.bsky.feed.getPosts: 25
+  # Hosted PDS: "Overall API Requests (all endpoints) Rate limited by IP: 3000 per 5 minutes"
+  # = 10 requests/second. All authenticated reads go through the account's PDS.
+  requests_per_second: 10.0
+  honor_flood_wait: false
+
+retention:
+  # No maximum retention or refresh interval is stated in the Developer Guidelines or ToS.
+  max_days: null
+  must_refresh_or_delete_days: null
+  # Developer Guidelines: "All services must have a method for deleting content a user has
+  # requested to be deleted." No deadline is given, so deletion_request_days stays null.
+  honor_deletions_required: true
+  deletion_request_days: null
+
+data_on_people: true
+# No official Bluesky term prohibits ML training on public data (see notes); none encoded.
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [uri]
+    allowed_fields:
+      - uri
+      - cid
+      - author_did
+      - author_handle
+      - text
+      - created_at
+      - indexed_at
+      - reply_count
+      - repost_count
+      - like_count
+      - quote_count
+      - langs
+      - reply_parent_uri
+      - reply_root_uri
+      - quote_uri
+      - embed_type
+      - hashtags
+    # AT-URIs embed the author's DID (at://did:plc:.../app.bsky.feed.post/<rkey>), so uri and the
+    # reply/quote URIs are identifiers too.
+    identifier_fields:
+      - uri
+      - author_did
+      - author_handle
+      - reply_parent_uri
+      - reply_root_uri
+      - quote_uri
+    free_text_fields: [text, hashtags]
+default_record_type: post
+
+target_kinds: [queries, actors]
+
+prohibited:
+  - "Generating automated or bulk interactions (likes, follows, replies, messages) (Developer Guidelines: Don't spam)."
+  - "Using the account's main password; use an app password (createSession guidance)."
+  - "Downloading images, video, or other blobs; this collector records only the embed type."
+  - "Ignoring user deletion requests: services must have a method for deleting content a user requested to be deleted (Developer Guidelines)."
+
+citations:
+  limits.separate_buckets: https://bsky.network/docs/rate-limits
+  limits.requests_per_second: https://bsky.network/docs/rate-limits
+  limits.page_sizes: https://endpoints.bsky.app/
+  retention.honor_deletions_required: https://bsky.network/docs/developer-guidelines
+
+notes: >
+  Authentication: the reference says searchPosts "may require authentication (eg, not public) for
+  some service providers"; on 2026-12-19 an unauthenticated request to public.api.bsky.app
+  searchPosts returned HTTP 403, so the collector always authenticates with an app password
+  (CCT_BLUESKY_HANDLE, CCT_BLUESKY_APP_PASSWORD; optional CCT_BLUESKY_SERVICE, default
+  https://bsky.social) via com.atproto.server.createSession, and sends all app.bsky.* reads through
+  the account's PDS with atproto-proxy did:web:api.bsky.app#bsky_appview (API Hosts and Auth page).
+  Rate limits: 3000 requests / 5 min per IP at the PDS; createSession 30 / 5 min and 300 / day per
+  account (only the daily figure is enforced by the ledger; one session per run stays far below
+  30 / 5 min). The direct AppView hosts "have generous rate-limits" with no published number.
+  Search pagination "may not necessarily allow scrolling through entire result set"; hitsTotal
+  "may be rounded/truncated". Gaps are recorded when fewer posts than hitsTotal were returned.
+  Terms: the Bluesky ToS (updated 2025-08-14) governs use of the Bluesky app; it and the Developer
+  Guidelines do not prohibit read-only research collection of public posts and contain no
+  AI/ML-training prohibition. Bluesky's proposed "User Intents for Data Reuse" (atproto proposal
+  0008) is not an adopted binding term as of this review; re-check it at the next review and add
+  ml_training to prohibited_uses if Bluesky makes it binding. Bluesky notes account deletion is
+  propagated to Developer Applications; projects must run deletion sweeps (exists() via getPosts).
+  Developer Guidelines also require public contact information and security measures for app
+  operators; the IRB/DMP must cover these.
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: ce4fdd0bd5c7c5c8dac00583031c269db212471df728d18a08e4824d6c42c65a

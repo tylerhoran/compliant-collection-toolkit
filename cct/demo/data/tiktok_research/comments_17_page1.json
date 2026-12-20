@@ -1,0 +1,31 @@
+{
+ "data": {
+  "comments": [
+   {
+    "id": 7610000000000000131,
+    "video_id": 7600000000000000017,
+    "text": "My rebate was bigger than my gas cost increase, did not expect that",
+    "like_count": 760,
+    "reply_count": 8,
+    "parent_comment_id": 7600000000000000017,
+    "create_time": 1793208600
+   },
+   {
+    "id": 7610000000000000132,
+    "video_id": 7600000000000000017,
+    "text": "Is this the same in every province?",
+    "like_count": 190,
+    "reply_count": 2,
+    "parent_comment_id": 7600000000000000017,
+    "create_time": 1793275200
+   }
+  ],
+  "cursor": 2,
+  "has_more": false
+ },
+ "error": {
+  "code": "ok",
+  "message": "",
+  "log_id": "20261219000000000000000000000025"
+ }
+}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ card.display }}{% endblock %}
+{% macro value(v) -%}
+{%- if v is mapping -%}
+<span class="mono">{% for k, x in v.items() %}{{ k }}: {{ value(x) }}{% if not loop.last %}<br>{% endif %}{% endfor %}</span>
+{%- elif v is sameas true -%}yes{%- elif v is sameas false -%}no
+{%- elif v is iterable and v is not string -%}<span class="mono">{{ v | join(", ") }}</span>
+{%- else -%}<span class="mono">{{ v | cell }}</span>{%- endif -%}
+{%- endmacro %}
+{% macro rows(d, prefix) -%}
+<table class="mini">{% for k, v in d.items() %}<tr><th scope="row">{{ k.replace('_', ' ') }}</th><td>{{ value(v) }}{% if (prefix ~ k) in r.citations %} <a class="cite" href="{{ r.citations[prefix ~ k] }}" target="_blank" rel="noopener">source<span class="visually-hidden"> for {{ k.replace('_', ' ') }} (opens in a new tab)</span></a>{% endif %}</td></tr>{% endfor %}</table>
+{%- endmacro %}
+{% block body %}
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/catalog">Platform catalog</a></li><li aria-current="page">{{ card.display }}</li></ol></nav>
+<div class="page-head">
+  <div>
+    <h1>{{ card.display }}</h1>
+    <p class="muted">
+      {% if collector %}{{ collector.api_name }} · collector <code>{{ collector.name }}@{{ collector.version }}</code>{% else %}No collector in the catalog.{% endif %}
+    </p>
+  </div>
+  <div class="head-actions">
+    {% if scenario %}
+    <form method="post" action="/demo/{{ card.name }}" data-busy="Running replay…">
+      <button class="btn primary" type="submit">▶ Run offline demo</button>
+    </form>
+    {% if demo %}<a class="btn" href="/demo/{{ card.name }}">View last demo run</a>{% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if r.status == 'active' and not r.signoff %}
+<div class="banner bad" role="alert"><p><b>Marked active but not signed off: builds blocked.</b> No person has recorded a review of these rules. A reviewer must run <code>cct rules approve {{ r.platform }} --reviewer "Name" --note "..."</code>.</p></div>
+{% elif r.status == 'active' %}
+<div class="banner ok"><p><b>Active.</b> Signed off by <b>{{ r.signoff.reviewer }}</b> on {{ r.signoff.date }}: “{{ r.signoff.note }}” {{ glossary.active }}{% if card.review_state != 'ok' %} <b>The review is {{ 'due' if card.review_state == 'due' else 'out of date' }}</b> ({{ card.age_days }} days old).{% endif %}</p></div>
+{% else %}
+<div class="banner warn"><p><b>Needs review: builds blocked.</b> {{ glossary.needs_review }} The reviewer notes below say what is still open.</p></div>
+{% endif %}
+
+<div class="cols">
+  <section class="panel" aria-labelledby="rules-h">
+    <h2 id="rules-h">Rules file</h2>
+    <dl class="kv">
+      <dt>Last reviewed</dt><dd class="{{ card.review_state if card.review_state != 'ok' else '' }}">{{ r.last_reviewed }} ({{ card.age_days | ago }})</dd>
+      <dt>Data about people</dt><dd>{{ 'Yes: the check requires at least a pending IRB submission' if r.data_on_people else 'No (aggregate data only)' }}</dd>
+      <dt>Can target {{ ui.help("target_kind", "target kinds") }}</dt><dd>{% for t in r.target_kinds %}<code>{{ t }}</code>{{ " " if not loop.last }}{% else %}<span class="muted">none</span>{% endfor %}</dd>
+      {% if r.prohibited_uses %}<dt>Prohibited uses</dt><dd>{% for u in r.prohibited_uses %}<span class="chip bad">{{ u.replace('_', ' ') }}</span> {% endfor %}</dd>{% endif %}
+      {% if r.prohibited %}<dt>cct never does</dt><dd><ul class="plain-list">{% for p in r.prohibited %}<li>{{ p }}</li>{% endfor %}</ul></dd>{% endif %}
+    </dl>
+    <h3 style="margin-top:var(--s5)">Rate limits and quotas</h3>
+    {% if limits %}{{ rows(limits, 'limits.') }}{% else %}<p class="hint">None (no network calls, or none documented).</p>{% endif %}
+    <h3 style="margin-top:var(--s5)">Retention and deletion</h3>
+    {% if retention %}{{ rows(retention, 'retention.') }}{% else %}<p class="hint">No platform retention obligations recorded.</p>{% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="fields-h">
+    <h2 id="fields-h">What can be collected</h2>
+    <p class="hint">Each {{ ui.term("record_type", "record type") }} lists the only fields a spec may request. Anything else is dropped in memory.</p>
+    {% for name, rt in r.record_types.items() %}
+    <h3 class="small" style="margin-top:var(--s4)">{{ name }}</h3>
+    <ul class="fields" aria-label="{{ name }} fields">
+      {% for f in rt.allowed_fields %}
+      <li class="field {% if f in rt.identifier_fields %}id{% elif f in rt.free_text_fields %}ft{% endif %}{% if f in rt.key_fields %} key{% endif %}">{{ f }}{% if f in rt.identifier_fields %}<span class="visually-hidden"> (identifier)</span>{% elif f in rt.free_text_fields %}<span class="visually-hidden"> (free text)</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hint">No record types: specs naming this platform fail closed.</p>{% endfor %}
+    {% if r.record_types %}
+    <div class="legend small">
+      <span><span class="field id">identifier</span> {{ ui.help("identifier", "identifier") }} must be pseudonymized or justified</span>
+      <span><span class="field ft">free text</span> {{ ui.help("free_text", "free text") }} may contain personal information</span>
+      <span><span class="field key">key</span> {{ ui.help("key", "key") }} record key</span>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+{% if r.notes %}
+<section class="panel" aria-labelledby="notes-h">
+  <h2 id="notes-h">Reviewer notes</h2>
+  <p class="notes">{{ r.notes }}</p>
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="src-h">
+  <h2 id="src-h">Sources</h2>
+  <p class="hint">Every number above cites one of these. Links open the platform's own documentation.</p>
+  <ul class="sources">{% for s in r.sources %}<li><a href="{{ s }}" target="_blank" rel="noopener">{{ s }}</a></li>{% endfor %}</ul>
+</section>
+{% endblock %}

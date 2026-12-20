@@ -1,0 +1,67 @@
+{
+ "response": {
+  "count": 3,
+  "current_level_count": 3,
+  "can_post": true,
+  "show_reply_button": true,
+  "groups_can_post": true,
+  "items": [
+   {
+    "id": 501,
+    "from_id": 12345,
+    "date": 1774011600,
+    "text": "first!",
+    "post_id": 104,
+    "owner_id": -1,
+    "parents_stack": [],
+    "likes": {
+     "count": 1,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 2,
+     "items": [],
+     "can_post": true
+    }
+   },
+   {
+    "id": 502,
+    "from_id": 23456,
+    "date": 1774080000,
+    "text": "reply",
+    "post_id": 104,
+    "owner_id": -1,
+    "parents_stack": [],
+    "reply_to_user": 12345,
+    "reply_to_comment": 501,
+    "likes": {
+     "count": 0,
+     "user_likes": 0,
+     "can_like": 1
+    },
+    "thread": {
+     "count": 0,
+     "items": [],
+     "can_post": true
+    }
+   },
+   {
+    "id": 503,
+    "from_id": 34567,
+    "date": 1776240000,
+    "text": "late",
+    "post_id": 104,
+    "owner_id": -1,
+    "parents_stack": [],
+    "likes": {
+     "count": 0
+    },
+    "thread": {
+     "count": 0,
+     "items": []
+    }
+   }
+  ]
+ }
+}

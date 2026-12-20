@@ -1,0 +1,87 @@
+# Imgur (Zeeschuimer import): import of user-captured Zeeschuimer NDJSON files.
+# No network access; no numeric limits apply. Blocked (needs_review) until a human review.
+platform: imgur_import
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://imgur.com/tos
+  - https://github.com/digitalmethodsinitiative/zeeschuimer
+  - https://github.com/digitalmethodsinitiative/4cat
+  - https://apidocs.imgur.com/
+
+limits: {}
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [post_id]
+    allowed_fields:
+      - post_id
+      - url
+      - title
+      - description
+      - created_at
+      - author_id
+      - author_username
+      - media_type
+      - tags
+      - image_count
+      - is_ad
+      - is_album
+      - is_mature
+      - is_viral
+      - view_count
+      - upvotes
+      - downvotes
+      - score
+      - comment_count
+      - favourite_count
+      - virality
+      - captured_at
+    identifier_fields: [author_id, author_username]
+    free_text_fields: [title, description, tags]
+default_record_type: post
+
+target_kinds: [files]
+
+prohibited:
+  - "Running Zeeschuimer or any other browser capture as an unattended/automated scraper."
+  - "Downloading media (images, video, audio) referenced by captured items."
+  - "Importing captures whose collection violated the platform terms without institutional approval."
+
+citations: {}
+
+notes: >
+  The Terms (effective 2026-10-02) prohibit data mining, robots, and scraping. Items captured from search-result HTML carry no timestamp and are recorded as gaps. Official route: Imgur API v3 (https://apidocs.imgur.com/); new app registration appeared to redirect to the homepage on 2026-12-19, so availability must be confirmed. Status is needs_review because this imports data a researcher captured from their own logged-in browsing with the Zeeschuimer extension; a human must review (1) the platform terms for automated collection/scraping, (2) the institution's policy and IRB protocol for browser-captured data, and (3) that the capturing account's own feed personalization is acceptable as a sampling frame. The import makes no network calls, so no rate or quota limits apply. Platform deletions cannot be detected (exists() reports every key as present), so honor_platform_deletions is not enforced by this collector. Media URLs, profile pictures, bios, emails and precise coordinates are never kept.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Browser-capture import: no API licence grants any redistribution right, and the platform's
+  # terms govern the captured content. Fail closed until a reviewer finds a clause permitting it.
+  public: none
+  controlled_access: false
+  sources:
+    - https://imgur.com/tos
+  citations:
+    public: https://imgur.com/tos
+    controlled_access: https://imgur.com/tos
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: 'Reviewed 2026-12-20: researcher-initiated Zeeschuimer captures of content the researcher views while logged in; no automated collection by cct; IRB must accept browser-capture collection.'
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: f6d179bd88a77936f9cce46b674089a818be1ca0c1e995b180b6504cdc47612e

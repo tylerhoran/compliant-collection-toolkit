@@ -1,0 +1,156 @@
+# VK (VKontakte) API platform rules.
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+platform: vk
+status: active
+last_reviewed: 2026-12-20
+# 2026-12-20: added attachment_types (kinds only) from the cited comment/post object docs;
+# not a human terms review.
+sources:
+  - https://dev.vk.ru/en/api/overview
+  - https://dev.vk.ru/en/api/api-requests
+  - https://dev.vk.ru/en/reference/errors
+  - https://dev.vk.ru/en/reference/versions
+  - https://dev.vk.ru/en/method/wall.get
+  - https://dev.vk.ru/en/method/wall.getComments
+  - https://dev.vk.ru/en/method/wall.getById
+  - https://dev.vk.ru/en/method/newsfeed.search
+  - https://dev.vk.ru/en/reference/objects/post
+  - https://dev.vk.ru/en/reference/objects/comment
+  - https://dev.vk.ru/en/rules
+
+limits:
+  # Monthly call cap from 2026-09-07, per VK ID business account: 10,000 calls/month without
+  # business-profile verification (100,000,000 after verification). The unverified figure is
+  # enforced client-side; raise it only after verification. VK error 29 also ends the run.
+  period_quotas:
+    month: 10000
+  daily_quota_units: null
+  method_costs: {}
+  separate_buckets: {}
+  page_sizes:
+    wall.get: 100
+    wall.getComments: 100
+  # User access key: 3 requests/second (community key 20/s; service key 5-60/s depending on app
+  # audience). The lowest documented per-token rate is applied because the token type is not
+  # known to the collector.
+  requests_per_second: 3.0
+
+retention:
+  # The Platform Rules (rev. 10.12.2024) contain no retention period or deletion deadline.
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [owner_id, post_id]
+    allowed_fields:
+      - post_id
+      - owner_id
+      - from_id
+      - signer_id
+      - date
+      - text
+      - post_type
+      - comments_count
+      - likes_count
+      - reposts_count
+      - views_count
+      - is_pinned
+      - marked_as_ads
+      - repost_of
+      - attachment_types  # kinds only (photo, sticker...); no URLs or media ids
+    identifier_fields: [owner_id, from_id, signer_id, repost_of]
+    free_text_fields: [text]
+  comment:
+    key_fields: [owner_id, comment_id]
+    allowed_fields:
+      - comment_id
+      - post_id
+      - owner_id
+      - from_id
+      - date
+      - text
+      - reply_to_user
+      - reply_to_comment
+      - likes_count
+      - thread_count
+      - attachment_types  # kinds only (photo, sticker...); no URLs or media ids
+    identifier_fields: [owner_id, from_id, reply_to_user]
+    free_text_fields: [text]
+default_record_type: post
+
+# groups: community ids/short names (wall.get with owner_id=-id or domain); walls: signed owner
+# ids or short names of any wall; queries: newsfeed.search keyword queries.
+target_kinds: [groups, walls, queries]
+
+prohibited:
+  - "Collecting and storing user data, including user IDs, for purposes not related to the operation of the application (Platform Rules 2.1)."
+  - "Transferring user data automatically obtained through the API, including user IDs, to third-party services, directly or via intermediaries (Platform Rules 2.2)."
+  - "Using API data for transfer or resale, creation of analytical reports, scoring, etc. without the express consent of the Site Administration (Platform Rules 2.4)."
+  - "Downloading content to provide offline access or to create autonomous storages of such content (Platform Rules 1.6)."
+  - "Calling methods that are not in the public documentation (API overview)."
+  - "Downloading media (photos, video, audio) or storing geolocation or profile photo URLs."
+
+citations:
+  limits.period_quotas: https://dev.vk.ru/en/api/overview
+  limits.page_sizes: https://dev.vk.ru/en/method/wall.get
+  limits.requests_per_second: https://dev.vk.ru/en/api/api-requests
+
+notes: >
+  NEEDS REVIEW - collection is blocked until a human completes these checks.
+  (1) Terms: VK Platform Rules (rev. 10.12.2024, https://dev.vk.ru/en/rules) prohibit storing
+  user data (including user IDs) for purposes unrelated to the application's operation (2.1),
+  transferring it to third parties (2.2), using API data to create analytical reports or scoring
+  without the express consent of VK's Site Administration (2.4), and building autonomous stores
+  of content (1.6). Research collection therefore appears to require written consent from VK
+  (devsupport@corp.vk.com); the terms do not clearly permit it.
+  (2) Sanctions / legal review: VK is a Russian company. Many institutions require export-control,
+  sanctions (e.g. OFAC/EU/UK regimes) and legal review before entering agreements with,
+  registering applications on, or exchanging data with Russian platforms; data may also be
+  subject to Russian personal-data law (152-FZ, data localisation). Obtain your institution's
+  sanctions/legal sign-off before use.
+  (3) Quotas: from 2026-09-07 VK caps API calls per VK ID business account per month (10,000
+  without business-profile verification; 100,000,000 after verification; more on request). The
+  unverified cap is encoded as limits.period_quotas.month and enforced by the quota ledger; the
+  server's error 29 also stops the run with a gap.
+  Error 9 / unspecified per-method quantitative limits are not published; no per-day method
+  limits are documented in the current reference.
+  (4) Tokens: the access token is sent in the Authorization header (Bearer), as the docs require.
+  wall.get and newsfeed.search accept user or service tokens; wall.getComments needs a service
+  token or a user token with the `wall` right, which VK issues only in exceptional cases. The
+  requests_per_second value is the user-token rate (3/s); community (20/s) and service (5-60/s)
+  tokens allow more.
+  (5) page_sizes: wall.get count max 100 (cited); wall.getComments count max 100 is stated on
+  https://dev.vk.ru/en/method/wall.getComments. newsfeed.search's current reference gives no maximum for `count`; the collector uses 100.
+  API host is api.vk.ru (current docs; api.vk.com is the legacy host). API version 5.199.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Platform Rules 2.2: applications may not "Transfer any user data automatically obtained
+  # through API (including User ID) to third-party services"; 2.4: wall/newsfeed data may not be
+  # used for transfer, resale or "creation of analytical reports" without express consent.
+  public: none
+  controlled_access: false
+  notes: "Even aggregate reports need VK's express written consent (2.4)."
+  sources:
+    - https://dev.vk.ru/en/rules
+  citations:
+    public: https://dev.vk.ru/en/rules
+    controlled_access: https://dev.vk.ru/en/rules
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: 19ac6fd48cea6b03b96317aa921d1ab34892bf1334a113b3e70dbaeb8f03d1c3

@@ -1,0 +1,54 @@
+{{ draft_header }}
+
+# Data Management Plan: {{ spec.project.title or "(untitled project)" }}
+
+*Prepared {{ today }} · spec `{{ spec_hash[:12] }}` · cct catalog {{ catalog_version }}*
+
+## 1. Data description
+
+{% for s in sources %}
+- **{{ s.platform | platform_name }}** ({{ s.window_start }} to {{ s.window_end }}): {% for rtype, fields in s.record_types.items() %}{{ rtype }} records with {{ fields | length }} fields{% if not loop.last %}; {% endif %}{% endfor %}. Collected with {{ s.collector }}.
+{% endfor %}
+
+## 2. Formats and metadata
+
+- Apache Parquet, one file per batch and record type, partitioned by platform, record type and run.
+- Every record carries a `_provenance` structure with these fields: spec hash, catalog version, collector version, collection timestamp (UTC), source API version, and run ID.
+- Each run writes a JSON manifest that records record counts, known gaps (for example, quota exhaustion, unavailable content, or missing message IDs), errors, and the versions of the rules files that were applied.
+
+## 3. Storage and security
+
+- **Storage location:** `{{ spec.outputs.sink }}` at `{{ spec.outputs.path }}`{% if policy %} (permitted by {{ policy.institution }} policy){% endif %}.
+- **Credentials:** API credentials are read from environment variables. They are never written to code, configuration, logs, or outputs.
+{% if spec.privacy.pseudonymize %}
+- **Pseudonymization:** identifier fields are replaced before storage. The pseudonymization key is kept outside the data directory, and anyone who can access the key should be documented here.
+{% endif %}
+{% if vault_used %}
+- **Deletion-lookup vault:** some platforms' record keys embed account identifiers (for example, a Bluesky post address contains the author's DID). In the dataset these keys are pseudonymized. To honor platform deletion obligations, the original keys are kept in a separate file beside the pseudonymization key (outside the data directory, readable only by its owner), used only to ask the platform whether stored posts still exist. Entries are removed when their records are deleted or expire. The vault is destroyed together with the key at the end of the project; list who can access it here.
+{% endif %}
+
+## 4. Retention and deletion
+
+- **Retention period:** {% if spec.retention.delete_after_days %}{{ spec.retention.delete_after_days }} days{% else %}not set{% endif %}. Expired files are deleted automatically by `cct retention`.
+- **Platform deletions:** {% if spec.retention.honor_platform_deletions %}content removed from the platform is also removed from the dataset{% else %}not honored (see the IRB justification){% endif %}.
+{% for s in sources %}
+{% if s.rules.retention.must_refresh_or_delete_days %}
+- **{{ s.platform | platform_name }}:** stored data must be refreshed or deleted every {{ s.rules.retention.must_refresh_or_delete_days }} days under the platform terms.
+{% endif %}
+{% if s.rules.retention.deletion_request_days %}
+- **{{ s.platform | platform_name }}:** user deletion requests must be honored within {{ s.rules.retention.deletion_request_days }} days.
+{% endif %}
+{% endfor %}
+
+## 5. Sharing and reuse
+
+Platform terms restrict redistribution. Before sharing data outside the research team, check the following:
+{% for s in sources %}
+- **{{ s.platform | platform_name }}:** {% if s.rules.prohibited_uses %}prohibited uses: {{ s.rules.prohibited_uses | join(", ") }}. {% endif %}See {{ s.rules.sources | join(", ") }}.
+{% endfor %}
+- Where terms allow, consider sharing identifiers only (for example, video or message IDs) so that others can re-collect ("hydrate") the data themselves.
+
+## 6. Responsibilities
+
+- **PI:** {{ spec.project.pi or "(not specified)" }}
+- **Institution:** {{ spec.project.institution or "(not specified)" }}

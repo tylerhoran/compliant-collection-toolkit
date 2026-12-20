@@ -1,0 +1,205 @@
+{
+ "cursor": "DEMO_F2",
+ "feed": [
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo2222225",
+    "cid": "bafyreidemo3ldemo2222225",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "April rebate numbers are in. Thread tomorrow.",
+     "createdAt": "2026-04-02T15:00:00.000Z",
+     "langs": [
+      "en"
+     ]
+    },
+    "replyCount": 2,
+    "repostCount": 4,
+    "likeCount": 31,
+    "quoteCount": 0,
+    "indexedAt": "2026-04-02T15:00:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo2222223",
+    "cid": "bafyreidemo3ldemo2222223",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Explainer: who qualifies for the state #heatpump rebate, how much it covers, and how long the waitlist is.",
+     "createdAt": "2026-03-26T13:30:00.000Z",
+     "langs": [
+      "en"
+     ],
+     "facets": [
+      {
+       "index": {
+        "byteStart": 39,
+        "byteEnd": 48
+       },
+       "features": [
+        {
+         "$type": "app.bsky.richtext.facet#tag",
+         "tag": "heatpump"
+        }
+       ]
+      }
+     ],
+     "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+       "uri": "https://news.example/heat-pump-rebate-explainer",
+       "title": "Heat pump rebates, explained",
+       "description": ""
+      }
+     }
+    },
+    "replyCount": 14,
+    "repostCount": 88,
+    "likeCount": 402,
+    "quoteCount": 9,
+    "indexedAt": "2026-03-26T13:30:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:demogridwatch22222222222/app.bsky.feed.post/3ldemo2222226",
+    "cid": "bafyreidemo3ldemo2222226",
+    "author": {
+     "did": "did:plc:demogridwatch22222222222",
+     "handle": "gridwatch.example",
+     "displayName": "Demo Grid Watch",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Peak demand last night was the highest of the winter. Chart below.",
+     "createdAt": "2026-03-20T08:00:00.000Z",
+     "langs": [
+      "en"
+     ],
+     "embed": {
+      "$type": "app.bsky.embed.images",
+      "images": [
+       {
+        "alt": "Line chart of hourly grid demand",
+        "image": {
+         "$type": "blob",
+         "ref": {
+          "$link": "bafkreidemoimage"
+         },
+         "mimeType": "image/png",
+         "size": 48211
+        }
+       }
+      ]
+     }
+    },
+    "replyCount": 3,
+    "repostCount": 12,
+    "likeCount": 77,
+    "quoteCount": 1,
+    "indexedAt": "2026-03-20T08:00:00.512Z",
+    "labels": []
+   },
+   "reason": {
+    "$type": "app.bsky.feed.defs#reasonRepost",
+    "by": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example"
+    },
+    "indexedAt": "2026-03-20T09:12:00.000Z"
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo2222227",
+    "cid": "bafyreidemo3ldemo2222227",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "City council delays the vote on the building electrification ordinance to April. #climatepolicy",
+     "createdAt": "2026-03-18T22:05:00.000Z",
+     "langs": [
+      "en"
+     ],
+     "facets": [
+      {
+       "index": {
+        "byteStart": 81,
+        "byteEnd": 95
+       },
+       "features": [
+        {
+         "$type": "app.bsky.richtext.facet#tag",
+         "tag": "climatepolicy"
+        }
+       ]
+      }
+     ]
+    },
+    "replyCount": 21,
+    "repostCount": 45,
+    "likeCount": 188,
+    "quoteCount": 6,
+    "indexedAt": "2026-03-18T22:05:00.512Z",
+    "labels": []
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:democlimatedesk222222222/app.bsky.feed.post/3ldemo2222224",
+    "cid": "bafyreidemo3ldemo2222224",
+    "author": {
+     "did": "did:plc:democlimatedesk222222222",
+     "handle": "climatedesk.example",
+     "displayName": "Demo Climate Desk",
+     "avatar": "https://cdn.bsky.app/img/avatar/plain/demo/avatar@jpeg",
+     "labels": [],
+     "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    "record": {
+     "$type": "app.bsky.feed.post",
+     "text": "Reminder: rebate applications for this quarter close March 15.",
+     "createdAt": "2026-03-09T12:00:00.000Z",
+     "langs": [
+      "en"
+     ]
+    },
+    "replyCount": 5,
+    "repostCount": 60,
+    "likeCount": 143,
+    "quoteCount": 2,
+    "indexedAt": "2026-03-09T12:00:00.512Z",
+    "labels": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+# YouTube Data API v3 platform rules.
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+# Re-verify against the cited pages when last_reviewed is > 90 days old.
+platform: youtube
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://developers.google.com/youtube/v3/determine_quota_cost
+  - https://developers.google.com/youtube/terms/developer-policies
+  - https://research.youtube/how-it-works
+
+limits:
+  daily_quota_units: 10000
+  quota_reset_timezone: America/Los_Angeles
+  method_costs:
+    videos.list: 1
+    playlistItems.list: 1
+    commentThreads.list: 1
+    comments.list: 1
+    channels.list: 1
+  # Methods with their own daily call bucket, separate from daily_quota_units.
+  separate_buckets:
+    search.list: 100
+  page_sizes:
+    videos.list: 50
+    playlistItems.list: 50
+    commentThreads.list: 100
+  cost_model:
+    per_target: [channels.list]
+    per_items: [playlistItems.list, videos.list]
+    per_children:
+      comment: commentThreads.list
+
+retention:
+  # III.E.4.d: Non-Authorized Data may be stored "not longer than 30 calendar days".
+  max_days: 30
+  # III.E.4.b/c: stored data must be refreshed or deleted every 30 days, and API clients
+  # must verify every 30 days that a video has not been deleted.
+  must_refresh_or_delete_days: 30
+  honor_deletions_required: true
+  # III.E.4.g: user deletion requests must be honored within 7 calendar days.
+  deletion_request_days: 7
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  video:
+    key_fields: [video_id]
+    allowed_fields:
+      - video_id
+      - channel_id
+      - channel_title
+      - published_at
+      - title
+      - description
+      - tags
+      - category_id
+      - duration
+      - default_language
+      - view_count
+      - like_count
+      - comment_count
+    identifier_fields: []
+    free_text_fields: [title, description, tags]
+  comment:
+    key_fields: [comment_id]
+    allowed_fields:
+      - comment_id
+      - video_id
+      - parent_id
+      - published_at
+      - updated_at
+      - text
+      - like_count
+      - reply_count
+      - author_channel_id
+      - author_display_name
+    identifier_fields: [author_channel_id, author_display_name]
+    free_text_fields: [text]
+default_record_type: video
+
+target_kinds: [channels, videos]
+
+prohibited:
+  - "Downloading, caching, or storing copies of YouTube audiovisual content (III.E.1)."
+  - "Storing Non-Authorized Data longer than 30 calendar days (III.E.4.d)."
+  - "Using search.list for bulk enumeration (100 calls/day bucket); use channel uploads playlists."
+
+programs:
+  researcher_program:
+    # The Researcher Program grants expanded quota under its own agreement. Its data-retention
+    # terms are not yet encoded here, so specs that rely on it fail closed until reviewed.
+    status: needs_review
+    notes: "Encode the Researcher Program agreement's retention terms before enabling."
+
+citations:
+  limits.daily_quota_units: https://developers.google.com/youtube/v3/determine_quota_cost
+  limits.quota_reset_timezone: https://developers.google.com/youtube/v3/determine_quota_cost
+  limits.method_costs: https://developers.google.com/youtube/v3/determine_quota_cost
+  limits.separate_buckets: https://developers.google.com/youtube/v3/determine_quota_cost
+  limits.page_sizes: https://developers.google.com/youtube/v3/docs
+  retention.max_days: https://developers.google.com/youtube/terms/developer-policies
+  retention.must_refresh_or_delete_days: https://developers.google.com/youtube/terms/developer-policies
+  retention.honor_deletions_required: https://developers.google.com/youtube/terms/developer-policies
+  retention.deletion_request_days: https://developers.google.com/youtube/terms/developer-policies
+
+notes: >
+  Researcher Program (https://research.youtube/) offers expanded quota to accredited academic
+  researchers via a separate application. Default quotas are subject to change by Google.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Developer Policies III.G.1.a: must not "sell, purchase, lease, lend, convey, redistribute, or
+  # sublicense all or any portion of YouTube API Services"; III.E.4.d caps storage of
+  # Non-Authorized Data at 30 days. Record-level data (IDs included) is not shared; aggregate
+  # statistics computed by the researcher are.
+  public: aggregates_only
+  # No clause permits transfer to an archive; the Researcher Program terms (7.a.i) forbid
+  # transferring "any Program Data" to any third party.
+  controlled_access: false
+  notes: "Others replicate by re-collecting with the spec and their own API key."
+  sources:
+    - https://developers.google.com/youtube/terms/developer-policies
+    - https://research.youtube/policies/terms/
+  citations:
+    public: https://developers.google.com/youtube/terms/developer-policies
+    controlled_access: https://research.youtube/policies/terms/
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: 6f090e2286020f4d3e61bd5d6a9ec20032ec1f70babd764abef1cd947cc67f60

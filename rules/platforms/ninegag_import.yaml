@@ -1,0 +1,86 @@
+# 9GAG (Zeeschuimer import): import of user-captured Zeeschuimer NDJSON files.
+# No network access; no numeric limits apply. Blocked (needs_review) until a human review.
+platform: ninegag_import
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://about.9gag.com/tos
+  - https://github.com/digitalmethodsinitiative/zeeschuimer
+  - https://github.com/digitalmethodsinitiative/4cat
+
+limits: {}
+
+retention:
+  max_days: null
+  must_refresh_or_delete_days: null
+  honor_deletions_required: false
+  deletion_request_days: null
+
+data_on_people: true
+prohibited_uses: []
+
+record_types:
+  post:
+    key_fields: [post_id]
+    allowed_fields:
+      - post_id
+      - url
+      - title
+      - description
+      - created_at
+      - author_username
+      - author_fullname
+      - author_verified
+      - post_type
+      - is_nsfw
+      - is_promoted
+      - is_vote_masked
+      - is_anonymous
+      - source_domain
+      - source_url
+      - upvotes
+      - downvotes
+      - score
+      - comment_count
+      - tags
+      - annotation_tags
+      - captured_at
+    identifier_fields: [author_username, author_fullname]
+    free_text_fields: [title, description, tags, annotation_tags]
+default_record_type: post
+
+target_kinds: [files]
+
+prohibited:
+  - "Running Zeeschuimer or any other browser capture as an unattended/automated scraper."
+  - "Downloading media (images, video, audio) referenced by captured items."
+  - "Importing captures whose collection violated the platform terms without institutional approval."
+
+citations: {}
+
+notes: >
+  The EULA/Terms (updated 2026-09-15) grant personal, non-commercial use only; research use must be reviewed. No official API was found (2026-12-19). Status is needs_review because this imports data a researcher captured from their own logged-in browsing with the Zeeschuimer extension; a human must review (1) the platform terms for automated collection/scraping, (2) the institution's policy and IRB protocol for browser-captured data, and (3) that the capturing account's own feed personalization is acceptable as a sampling frame. The import makes no network calls, so no rate or quota limits apply. Platform deletions cannot be detected (exists() reports every key as present), so honor_platform_deletions is not enforced by this collector. Media URLs, profile pictures, bios, emails and precise coordinates are never kept.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Browser-capture import: no API licence grants any redistribution right, and the platform's
+  # terms govern the captured content. Fail closed until a reviewer finds a clause permitting it.
+  public: none
+  controlled_access: false
+  sources:
+    - https://about.9gag.com/tos
+  citations:
+    public: https://about.9gag.com/tos
+    controlled_access: https://about.9gag.com/tos
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: 'Reviewed 2026-12-20: researcher-initiated Zeeschuimer captures of content the researcher views while logged in; no automated collection by cct; IRB must accept browser-capture collection.'
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: 4ed2810dabb0f7653a60b388e4e5716365591261182310018f1c42b2c3bf38e9

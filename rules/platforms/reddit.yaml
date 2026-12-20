@@ -1,0 +1,168 @@
+# Reddit Data API (official OAuth API, oauth.reddit.com) platform rules.
+# Every numeric limit and obligation is cited in `citations` (key path -> URL).
+# Status is needs_review: Reddit states that research via the Data API outside the
+# Reddit for Researchers program violates its policies (see notes). Builds are blocked.
+platform: reddit
+status: active
+last_reviewed: 2026-12-20
+sources:
+  - https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki
+  - https://support.reddithelp.com/hc/en-us/articles/14945211791892-Developer-Platform-Accessing-Reddit-Data
+  - https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy
+  - https://support.reddithelp.com/hc/en-us/articles/49381918834964-Reddit-for-Researchers-Program
+  - https://redditinc.com/policies/data-api-terms
+  - https://redditinc.com/policies/developer-terms
+  - https://github.com/reddit-archive/reddit/wiki/OAuth2
+
+limits:
+  daily_quota_units: null
+  method_costs: {}
+  separate_buckets: {}
+  # Listing `limit` (documented max 100 at https://www.reddit.com/dev/api/) is not encoded:
+  # that page refused automated fetches during review, so the collector's built-in default of
+  # 100 applies. Add `listing: 100` with a citation once a human has confirmed it.
+  page_sizes: {}
+  # Data API Wiki: "100 queries per minute (QPM) per OAuth client id", averaged over a
+  # 10-minute window. 100/60 = 1.67 req/s; paced slightly below at 1.6. The collector also
+  # honors X-Ratelimit-Remaining / X-Ratelimit-Reset and 429 responses.
+  requests_per_second: 1.6
+
+retention:
+  max_days: null
+  # Data API Wiki: content deleted from Reddit must be removed; Reddit "strongly recommend[s]
+  # routinely deleting any stored user data and content within 48 hours" to comply. Encoded
+  # conservatively as a 2-day refresh-or-delete cycle (a recommendation, not a hard cap).
+  must_refresh_or_delete_days: 2
+  # Data API Wiki ("You must remove any user content in your possession that has been deleted
+  # from Reddit") and Developer Terms 3.5 (delete "as soon as possible").
+  honor_deletions_required: true
+  deletion_request_days: null
+
+data_on_people: true
+# Data API Terms 2.4/3.2, Developer Terms, Responsible Builder Policy: no ML/AI model training
+# without Reddit's / rightsholders' express permission.
+prohibited_uses: [ml_training]
+
+record_types:
+  post:
+    key_fields: [post_id]
+    allowed_fields:
+      - post_id
+      - subreddit
+      - subreddit_id
+      - author
+      - author_fullname
+      - created_at
+      - edited_at
+      - title
+      - selftext
+      - url
+      - domain
+      - permalink
+      - is_self
+      - score
+      - upvote_ratio
+      - num_comments
+      - over_18
+      - spoiler
+      - stickied
+      - locked
+      - link_flair_text
+      - crosspost_parent
+    identifier_fields: [author, author_fullname]
+    free_text_fields: [title, selftext, link_flair_text, url, permalink]
+  comment:
+    key_fields: [comment_id]
+    allowed_fields:
+      - comment_id
+      - post_id
+      - parent_id
+      - subreddit
+      - author
+      - author_fullname
+      - created_at
+      - edited_at
+      - body
+      - score
+      - depth
+      - is_submitter
+      - stickied
+      - distinguished
+      - permalink
+    identifier_fields: [author, author_fullname]
+    free_text_fields: [body]
+default_record_type: post
+
+target_kinds: [subreddits, queries]
+
+prohibited:
+  - "Academic research with Data API data outside the Reddit for Researchers program (Developer Platform & Accessing Reddit Data: 'Using developer tools, APIs, or unauthorized third-party tools for academic research is a violation of our policies'; Responsible Builder Policy)."
+  - "Training ML/AI models on Reddit content without Reddit's and rightsholders' express permission (Data API Terms 2.4, 3.2; Developer Terms 4)."
+  - "Commercial use, or research in excess of rate limits, without a separate agreement with Reddit (Data API Terms 3.1)."
+  - "Retaining content or account data deleted from Reddit, even if de-identified or anonymized (Data API Wiki)."
+  - "Deriving or inferring sensitive characteristics (health, political affiliation, sexual orientation) or re-identifying users (Responsible Builder Policy)."
+  - "Masking or misrepresenting the User-Agent or OAuth identity; unauthenticated access (Data API Terms 2.8; Data API Wiki)."
+  - "Scraping www/old.reddit.com HTML or exceeding/circumventing rate limits (Data API Terms 3.2)."
+
+programs:
+  reddit_for_researchers:
+    # RFR provides data through BigQuery Analytics Hub, not the Data API, so this collector
+    # cannot serve it. Researcher Terms are not public; encode them before enabling.
+    status: needs_review
+    notes: >
+      Reddit for Researchers (RFR) is Reddit's only authorized research route. Access is via
+      BigQuery Analytics Hub under signed Researcher Terms (not public), for accredited-university
+      PIs with IRB approval, granted for at most 1 year. Program rules: hold offline copies only
+      if strictly required, delete all data and derivatives at project end, re-run queries so
+      findings exclude deleted data, no re-identification. A separate BigQuery-based collector and
+      rules would be needed; this Data API collector does not implement RFR access.
+
+citations:
+  limits.requests_per_second: https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki
+  retention.must_refresh_or_delete_days: https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki
+  retention.honor_deletions_required: https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki
+  prohibited_uses: https://redditinc.com/policies/data-api-terms
+
+notes: >
+  NEEDS REVIEW (builds blocked). Reddit's help article "Developer Platform & Accessing Reddit
+  Data" (updated 2026-12-18) says: "The only official and authorized avenue for performing research
+  using Reddit data is through the Reddit For Researchers (RFR) program. Using developer tools, APIs,
+  or unauthorized third-party tools for academic research is a violation of our policies." The
+  Responsible Builder Policy adds that any research using Reddit data collected outside RFR violates
+  the policy, and that programmatic access outside Devvit requires explicit approval of the use
+  case. A human must verify, before setting status active, that the research team holds written
+  authorization from Reddit to use the Data API for this project (or switch to RFR). Other items to
+  verify: Data API Terms last revised 2026-07-20 and Developer Terms last revised 2026-03-24 (read
+  2026-12-19); application-only OAuth (client_credentials) remains permitted for the approved app;
+  listing page size max 100 and /api/info max 100 ids (reddit.com/dev/api refused automated fetches,
+  so neither is encoded). Collector notes: CCT_REDDIT_USER_AGENT is required with no default because
+  Reddit requires the format "<platform>:<app ID>:<version> (by /u/<reddit username>)"; a generic
+  value would not identify the operator. Comment trees are taken from /comments/{id} only; "more"
+  stubs are recorded as gaps instead of calling /api/morechildren. Items whose author or content is
+  [deleted]/[removed] are not collected and count as gone in deletion checks.
+
+# Redistribution terms for replication packages (`cct export`). Read 2026-12-20.
+sharing:
+  # Developer Terms 7.2: "You will not share Reddit Services and Data with any third party,
+  # except ... to the extent required under applicable law or regulation." No research exception.
+  public: aggregates_only
+  controlled_access: false
+  notes: "Data API Terms 2.4: the User Content licence is non-transferable and non-sublicensable."
+  sources:
+    - https://redditinc.com/policies/developer-terms
+    - https://redditinc.com/policies/data-api-terms
+  citations:
+    public: https://redditinc.com/policies/developer-terms
+    controlled_access: https://redditinc.com/policies/developer-terms
+
+# Sign-off history (append-only; written by `cct rules approve|revoke`).
+reviews:
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Read current ToS and developer policies on 2026-12-20; academic, non-commercial collection within documented limits is permitted.
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: <what you re-read and concluded>
+    content_sha256: fb0ef7f9866ffa239216fc4c651b1fe5a6b67bf55fdcb396777f07a0692d7565
