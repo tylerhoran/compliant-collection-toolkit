@@ -33,7 +33,7 @@ async def test_needs_review_platforms_are_skipped_by_default(
 
     real = rules_mod.load_all_platform_rules()
     blocked = {**real, "vk": real["vk"].model_copy(update={"status": "needs_review"})}
-    monkeypatch.setattr(runner, "load_all_platform_rules", lambda: blocked)
+    monkeypatch.setattr(runner, "load_all_platform_rules", lambda rules_dir=None: blocked)
     monkeypatch.setenv("CCT_VK_ACCESS_TOKEN", "t")
     res = await run_live("vk", today=TODAY)
     assert res.status == "skipped"
@@ -74,3 +74,12 @@ async def test_failure_is_reported_not_raised(monkeypatch: pytest.MonkeyPatch) -
         res = await run_live("wikimedia_pageviews", today=TODAY)
     assert res.status in ("failed", "no_records")
     assert res.errors or res.gaps
+
+
+def test_all_fields_requests_every_allowed_field_pseudonymized(tmp_path, rules) -> None:
+    from cct.live.runner import _spec
+
+    spec = _spec("telegram", tmp_path, TODAY, rules["telegram"], all_fields=True)
+    rt = rules["telegram"].record_types["message"]
+    assert spec.sources[0].fields == {"message": rt.allowed_fields}
+    assert set(rt.identifier_fields) <= set(spec.privacy.pseudonymize)

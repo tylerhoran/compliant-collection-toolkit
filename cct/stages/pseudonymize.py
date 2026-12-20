@@ -4,6 +4,11 @@ Pseudonym = "p_" + HMAC-SHA256(key, "<platform>:<value>")[:32 hex]. The namespac
 platform (not the field), so the same account links across fields (e.g. author_id and
 fwd_from_id) for network analysis. The key lives outside the output directory; without it
 pseudonyms cannot be reversed or recomputed.
+
+Named institutional accounts (spec `privacy.named_accounts`, if the platform rules permit it):
+in the fields the rules mark as `named_account_fields`, a value that exactly matches a listed
+account (after normalization, see cct.core.named) is kept readable. Every other value,
+including every individual's, is pseudonymized as before.
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+from cct.core.named import normalize_value
 from cct.core.pipeline import KEY_KEY, TYPE_KEY, BaseStage, Record, RunContext
 from cct.stages.vault import LookupVault
 
@@ -93,6 +99,8 @@ class PseudonymizeStage(BaseStage):
         fields: list[str],
         key_types: list[str] | None = None,
         vault: LookupVault | None = None,
+        named: list[str] | None = None,
+        named_fields: list[str] | None = None,
     ) -> None:
         if len(key) < MIN_KEY_BYTES:
             raise PseudonymKeyError("pseudonymization key too short")
@@ -107,19 +115,25 @@ class PseudonymizeStage(BaseStage):
         # after the sink write succeeded.
         self.vault = vault
         self._pending: list[tuple[str, str]] = []
+        # Normalized named accounts, and the fields in which they may stay readable.
+        self.named = frozenset(named or [])
+        self.named_fields = set(named_fields or []) if self.named else set()
 
-    def _apply(self, value: Any) -> Any:
+    def _apply(self, value: Any, keep: frozenset[str] | set[str] = frozenset()) -> Any:
         if value is None or value == "":
             return None
         if isinstance(value, list):
-            return [self._apply(v) for v in value]
+            return [self._apply(v, keep) for v in value]
+        if keep and normalize_value(self.platform, value) in keep:
+            return value
         return pseudonym(self._key, self.platform, value)
 
     async def process(self, batch: list[Record], ctx: RunContext) -> list[Record]:
+        keep = self.named | ctx.named_aliases if self.named else frozenset()
         for rec in batch:
             for f in self.fields:
                 if f in rec:
-                    rec[f] = self._apply(rec[f])
+                    rec[f] = self._apply(rec[f], keep if f in self.named_fields else frozenset())
             rtype = rec.get(TYPE_KEY)
             if rtype in self.key_types:
                 raw = rec[KEY_KEY]

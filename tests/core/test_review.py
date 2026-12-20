@@ -62,3 +62,23 @@ def test_placeholders_are_rejected(yt: Path) -> None:
         record_review(yt, "approved", "Your Full Name", "Reviewed the terms carefully.", TODAY)
     with pytest.raises(ReviewError):
         record_review(yt, "approved", "Ada Reviewer", "Reviewed terms on 2026-12-20; ...", TODAY)
+
+
+def test_template_slot_notes_are_rejected_and_do_not_count(tmp_path: Path) -> None:
+    import shutil
+
+    from cct.core.rules import is_placeholder_review, load_platform_rules
+
+    assert is_placeholder_review("Jane Doe", "<what you re-read and concluded>")
+    assert is_placeholder_review("<your full name>", "Read the developer terms carefully.")
+    assert not is_placeholder_review("Jane Doe", "Read the developer terms; collection is fine.")
+    src = Path(__file__).resolve().parents[2] / "rules" / "platforms" / "wikimedia_pageviews.yaml"
+    dst = tmp_path / "wikimedia_pageviews.yaml"
+    shutil.copy(src, dst)
+    with pytest.raises(ReviewError):
+        record_review(dst, "approved", "Jane Doe", "<what you concluded>", TODAY)
+    dst.write_text(
+        dst.read_text() + "  - decision: approved\n    reviewer: Jane Doe\n    date: 2026-12-20\n"
+        "    note: <what you re-read and concluded>\n"
+    )
+    assert load_platform_rules(dst).signoff_state == "placeholder"

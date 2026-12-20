@@ -105,7 +105,7 @@ citations:
   programs.full_archive: https://docs.x.com/x-api/posts/search/introduction
 
 notes: >
-  NEEDS REVIEW. A human must verify: (1) the project's X developer account plan. Current docs
+  Reviewer checklist (see the sign-off history below); verify: (1) the project's X developer account plan. Current docs
   (https://docs.x.com/x-api/getting-started/pricing) describe pay-per-usage billing (e.g. $0.005
   per Post read, 24h UTC de-duplication) capped at 3,000,000 Post reads per monthly billing
   cycle, with Enterprise above that; legacy Free/Basic/Pro tiers, if still attached to an
@@ -147,3 +147,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: ed9369b2fa8d8199a1a5322e314eb1f1499e7cf47da1fbc3b0cf971f7aa23a10
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the sharing section, its cited clauses and the reviewer checklist; collection and sharing limits are acceptable.
+    content_sha256: 2ddc2d6899ed520c057dedbd7260a1941515b945c91ccd7e2fda31f2f09fe8e6

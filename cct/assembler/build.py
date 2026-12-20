@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from cct import CATALOG_VERSION
 from cct.catalog import COLLECTORS, SINKS, STAGE_ORDER
 from cct.core.compliance import Report, check
+from cct.core.named import named_set
 from cct.core.provenance import utcnow_iso
 from cct.core.rules import InstitutionPolicy, PlatformRules
 from cct.core.spec import ProjectSpec
@@ -106,6 +107,16 @@ def build(
             for t in fields
             if r.record_types[t].identifier_key_fields and not spec.privacy.retain_raw_identifiers
         )
+        # Named institutional accounts: only where the rules permit it, only in the rules'
+        # named_account_fields, and only for fields that are being pseudonymized.
+        named: list[str] = []
+        named_fields: list[str] = []
+        listed = spec.privacy.named_accounts.accounts.get(src.platform, [])
+        if listed and r.named_accounts.permitted:
+            named = sorted(named_set(src.platform, listed))
+            named_fields = sorted(
+                {f for t in fields for f in r.record_types[t].named_account_fields} & set(pseudo)
+            )
         stage_params: dict[str, dict[str, Any]] = {
             "validate": {"key_fields": {t: r.record_types[t].key_fields for t in fields}},
             "dedupe": {},
@@ -114,6 +125,8 @@ def build(
                 "fields": pseudo,
                 "key_types": key_types,
                 "vault": bool(key_types) and spec.privacy.deletion_lookup_vault,
+                "named": named if named_fields else [],
+                "named_fields": named_fields if named else [],
             },
             "provenance": {
                 "collector": f"{collector.name}@{collector.version}",

@@ -6,6 +6,9 @@
   uploads playlist.
 - The API key is sent in the X-Goog-Api-Key header, so it never appears in URLs or logs.
 - Never downloads video files.
+- `urls`: explicit http(s) links in the video description, normalized and de-duplicated. Channel
+  boilerplate (subscribe and social links repeated under every video) is kept here; analysis
+  separates it from per-video links.
 """
 
 from __future__ import annotations
@@ -21,7 +24,15 @@ from typing import Any, ClassVar
 
 import httpx
 
-from cct.collectors.base import CollectorEnv, CollectorUnavailable, parse_ts, utcnow, window_bounds
+from cct.collectors.base import (
+    CollectorEnv,
+    CollectorUnavailable,
+    parse_ts,
+    unique_urls,
+    urls_in_text,
+    utcnow,
+    window_bounds,
+)
 from cct.core.pipeline import COLLECTED_AT_KEY, KEY_KEY, TYPE_KEY, CursorUpdate, Record, RunContext
 from cct.core.provenance import Gap
 from cct.stages.checkpoint import Checkpoints
@@ -73,6 +84,7 @@ class YouTubeCollector:
             "view_count": "int",
             "like_count": "int",
             "comment_count": "int",
+            "urls": "string_list",
         },
         "comment": {
             "comment_id": "string",
@@ -358,6 +370,7 @@ class YouTubeCollector:
             "view_count": _int(st.get("viewCount")),
             "like_count": _int(st.get("likeCount")),
             "comment_count": _int(st.get("commentCount")),
+            "urls": unique_urls(urls_in_text(sn.get("description"))),
         }
 
     @staticmethod

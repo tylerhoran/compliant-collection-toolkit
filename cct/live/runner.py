@@ -33,7 +33,7 @@ from cct.assembler.runtime import default_collector_factory, run
 from cct.catalog import COLLECTORS
 from cct.core.compliance import check
 from cct.core.pipeline import RESERVED, CursorUpdate, Record, RunContext
-from cct.core.rules import load_all_platform_rules
+from cct.core.rules import PlatformRules, load_all_platform_rules
 from cct.core.spec import ProjectSpec
 from cct.demo.runner import _replay_rules, demo_policy
 from cct.demo.scenarios import load_scenarios
@@ -74,10 +74,27 @@ def requirements(platform: str) -> tuple[list[str], str]:
     return ([] if os.environ.get(var) else [var]), note
 
 
-def _spec(platform: str, workdir: Path, today: date) -> ProjectSpec:
+def _spec(
+    platform: str,
+    workdir: Path,
+    today: date,
+    rules: PlatformRules | None = None,
+    all_fields: bool = False,
+) -> ProjectSpec:
     scenario = load_scenarios()[platform]
     raw: dict[str, Any] = dict(scenario.spec)
     src = dict(raw["sources"][0])
+    if all_fields and rules is not None:
+        # Request every allowed field of each requested record type, so the coverage report
+        # shows whether each one is filled; identifiers are pseudonymized as always.
+        requested = (
+            ProjectSpec.model_validate(raw).sources[0].fields_by_type(rules.default_record_type)
+        )
+        src["fields"] = {t: list(rules.record_types[t].allowed_fields) for t in requested}
+        ids = {f for t in requested for f in rules.record_types[t].identifier_fields}
+        privacy = dict(raw.get("privacy") or {})
+        privacy["pseudonymize"] = sorted(set(privacy.get("pseudonymize") or []) | ids)
+        raw["privacy"] = privacy
     end = today - timedelta(days=1)
     if platform in API_TARGETS:
         t = API_TARGETS[platform]
@@ -123,12 +140,14 @@ async def run_live(
     max_records: int = 50,
     keep: bool = False,
     today: date | None = None,
+    rules_dir: Path | None = None,
+    all_fields: bool = False,
 ) -> LiveResult:
     today = today or date.today()
     missing, note = requirements(platform)
     if missing:
         return LiveResult(platform, "missing_credentials", f"set {', '.join(missing)}. {note}")
-    rules = load_all_platform_rules()
+    rules = load_all_platform_rules(rules_dir)
     if rules[platform].status != "active" and not include_needs_review:
         return LiveResult(
             platform,
@@ -140,7 +159,7 @@ async def run_live(
     started = time.monotonic()
     try:
         policy = demo_policy()
-        spec = _spec(platform, workdir, today)
+        spec = _spec(platform, workdir, today, rules[platform], all_fields)
         run_rules, _ = _replay_rules(rules, platform)
         report = check(spec, run_rules, policy, today)
         if not report.ok:

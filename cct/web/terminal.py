@@ -64,12 +64,18 @@ def _cct_argv() -> tuple[str, ...]:
     return (str(exe),) if exe.exists() else (sys.executable, "-m", "cct.cli")
 
 
-def default_context(studies_dir: Path) -> SceneContext:
+def default_rules_override() -> Path | None:
+    """$CCT_RULES_DIR, if set (the web app's and the CLI's rules-dir override)."""
+    env = os.environ.get("CCT_RULES_DIR")
+    return Path(env) if env else None
+
+
+def default_context(studies_dir: Path, rules_dir: Path | None = None) -> SceneContext:
     return SceneContext(
         repo=REPO,
         scratch=default_scratch(),
         studies_dir=studies_dir,
-        rules_dir=REPO / "rules",
+        rules_dir=rules_dir or REPO / "rules",
         cct=_cct_argv(),
     )
 
@@ -89,9 +95,13 @@ def build_scene(name: str, ctx: SceneContext) -> list[Step] | None:
     if name not in SCENE_NAMES:
         return None
     study = latest_study(ctx.studies_dir)
+    # The repo's rules/ is the default; another rules dir (CCT_RULES_DIR) is passed explicitly.
+    rd: tuple[str, ...] = (
+        () if ctx.rules_dir == REPO / "rules" else ("--rules-dir", str(ctx.rules_dir))
+    )
     pkg = ctx.scratch / "export" / "pkg-public"
     export = Step(
-        (*ctx.cct, "export", str(study), "--tier", "public", "-o", str(pkg)),
+        (*ctx.cct, "export", str(study), "--tier", "public", "-o", str(pkg), *rd),
         note="Build a public replication package from the latest live study.",
         expect_text=("Wrote public package",),
         marker="EXPORT_OK",
@@ -103,7 +113,7 @@ def build_scene(name: str, ctx: SceneContext) -> list[Step] | None:
                 _tools(
                     ctx,
                     "sharing",
-                    "rules",
+                    str(ctx.rules_dir),
                     str(study) + "/spec.yaml",
                     "x",
                     "youtube",
@@ -113,7 +123,7 @@ def build_scene(name: str, ctx: SceneContext) -> list[Step] | None:
                 note="Why: each platform's rules file says what a public package may hold.",
             ),
             Step(
-                (*ctx.cct, "export", "verify", str(pkg)),
+                (*ctx.cct, "export", "verify", str(pkg), *rd),
                 note="Anyone who receives the package can re-check it.",
                 expect_text=("VERIFIED",),
                 marker="VERIFIED",
@@ -131,7 +141,7 @@ def build_scene(name: str, ctx: SceneContext) -> list[Step] | None:
                 note="Change a single byte in one data file.",
             ),
             Step(
-                (*ctx.cct, "export", "verify", str(tampered)),
+                (*ctx.cct, "export", "verify", str(tampered), *rd),
                 note="Verify again. This must fail, and name the file.",
                 expect_exit="nonzero",
                 expect_text=("checksum mismatch", "FAILED"),
@@ -163,7 +173,7 @@ def build_scene(name: str, ctx: SceneContext) -> list[Step] | None:
             "Any edit, even one digit, voids it until a person re-reads and re-approves.",
         ),
         Step(
-            (*ctx.cct, "check", YOUTUBE_SPEC),
+            (*ctx.cct, "check", YOUTUBE_SPEC, *rd),
             note="The same spec against the real, signed rules still passes.",
             expect_text=("Compliance check: PASS",),
             marker="REAL_RULES_PASS",

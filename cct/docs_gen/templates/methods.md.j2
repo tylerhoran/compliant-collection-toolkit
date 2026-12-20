@@ -10,6 +10,9 @@ Collection was configured by a versioned project specification (SHA-256 `{{ spec
 {% if spec.privacy.pseudonymize %}
 Account identifiers ({{ spec.privacy.pseudonymize | join(", ") }}) were replaced at the point of collection with keyed HMAC-SHA256 pseudonyms. {% if vault_used %}Raw identifiers were never stored in the dataset; original post keys were held separately, with the pseudonymization key, solely to remove content deleted on the platform.{% else %}Raw identifiers were never stored.{% endif +%}
 {% endif %}
+{% if named %}
+The official accounts of {% for platform, accts in named %}{{ accts | join(", ") }} ({{ platform | platform_name }}){% if not loop.last %}; {% endif %}{% endfor %} were kept identifiable rather than pseudonymized. Justification: {{ (spec.privacy.named_accounts.justification or "[state the reason]") | trim }} These accounts were matched exactly by handle or account ID; all other accounts, including all individuals, were pseudonymized.
+{% endif %}
 Every record carries provenance metadata, including the collection timestamp and the API and collector versions. Known gaps, such as unavailable content, quota interruptions and missing message identifiers, were logged in per-run manifests; we report them in [Supplementary Table X].
 {% if spec.retention.delete_after_days %}
 In line with platform terms{% if policy %} and {{ policy.institution }} policy{% endif %}, data were retained for at most {{ spec.retention.delete_after_days }} days{% if spec.retention.honor_platform_deletions %}, and content that was deleted on the platform was removed from the dataset{% endif %}.

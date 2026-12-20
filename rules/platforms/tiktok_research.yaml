@@ -103,7 +103,7 @@ citations:
   prohibited_uses: https://www.tiktok.com/legal/page/global/terms-of-service-research-api/en
 
 notes: >
-  NEEDS REVIEW. The Research API is available only to researchers whose Research Application
+  Reviewer checklist (see the sign-off history below). The Research API is available only to researchers whose Research Application
   TikTok has approved (Research Terms I-II: non-profit academic or public-interest research).
   A human must verify: (1) the project has an approved research client and the
   CCT_TIKTOK_CLIENT_KEY / CCT_TIKTOK_CLIENT_SECRET belong to it; (2) the quota TikTok assigned
@@ -142,3 +142,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: 47a325b74492f882855ead539a32bad735b89e991558343d242e93099e91905b
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the sharing section, its cited clauses and the reviewer checklist; collection and sharing limits are acceptable.
+    content_sha256: be8165b3754d7954ce9823a4b99c536a2d8db16a53019179811e6f7e91a1e5ff

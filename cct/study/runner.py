@@ -11,8 +11,9 @@ The study uses the normal path end to end:
   every result is labelled a pilot run under a pending IRB submission.
 
 The only addition is a per-target record cap around each collector (like `cct live`'s cap), so a
-study stays small: a few hundred records per platform, well inside every quota. The cap only
-stops a collector early; it never changes what or how it collects.
+study stays small and well inside every quota: either a preset's per-day budget times the window
+length for each target, or a platform total split evenly across targets. The cap only stops a
+collector early; it never changes what or how it collects.
 
 Analysis reads the pseudonymized Parquet output only. Text is never logged.
 """
@@ -207,11 +208,20 @@ class PerTargetCap:
     from the spec, so it collects exactly what the spec asks for, only less of it.
     """
 
-    def __init__(self, inner: Any, platform: str, cap: int, stats: list[TargetStat]) -> None:
+    def __init__(
+        self,
+        inner: Any,
+        platform: str,
+        cap: int,
+        stats: list[TargetStat],
+        per_target: int | None = None,
+    ) -> None:
         self._inner = inner
         self._platform = platform
         self._cap = cap
         self._stats = stats
+        # A fixed cap per target (a preset's per-day budget x window days) instead of cap split.
+        self._per_target = per_target
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
@@ -219,7 +229,7 @@ class PerTargetCap:
     async def collect(self, ctx: RunContext) -> AsyncIterator[Record | CursorUpdate]:
         source = ctx.source
         groups = split_targets(self._platform, source.targets)
-        per_target = max(1, self._cap // len(groups))
+        per_target = self._per_target or max(1, self._cap // len(groups))
         try:
             for label, targets in groups:
                 stat = TargetStat(self._platform, label, cap=per_target)
@@ -357,7 +367,9 @@ async def run_study(
         async def factory(sc: Any, prules: Any, spec: ProjectSpec, state: Any) -> Any:
             inner = await inner_factory(sc, prules, spec, state)
             limit = cap or preset.cap_for(sc.platform)
-            return PerTargetCap(inner, sc.platform, limit, result.targets)
+            # An explicit `cap` (CLI --cap, tests) overrides the preset's per-day budget.
+            per_target = None if cap else preset.per_target_cap(sc.platform)
+            return PerTargetCap(inner, sc.platform, limit, result.targets, per_target)
 
         manifest = await run(
             plan.spec,

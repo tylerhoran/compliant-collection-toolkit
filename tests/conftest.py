@@ -22,7 +22,10 @@ from cct.core.rules import (
 from cct.core.spec import ProjectSpec, load_spec
 
 ROOT = Path(__file__).resolve().parent.parent
-RULES_DIR = ROOT / "rules"
+# CCT_TEST_RULES_DIR points the suite at a copy of rules/ (e.g. one signed "Dev Test Only" while
+# edited rules await a human re-approval). Unset in CI: the shipped files are tested as they are.
+_RULES_OVERRIDE = os.environ.get("CCT_TEST_RULES_DIR")
+RULES_DIR = Path(_RULES_OVERRIDE) if _RULES_OVERRIDE else ROOT / "rules"
 EXAMPLES = ROOT / "examples" / "specs"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 TODAY = date(2026, 12, 20)
@@ -37,6 +40,8 @@ def _isolate_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     for var in [v for v in os.environ if v.startswith("CCT_")] + ["ANTHROPIC_API_KEY"]:
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("CCT_NO_DOTENV", "1")  # never read the developer's real .env
+    if _RULES_OVERRIDE:
+        monkeypatch.setenv("CCT_RULES_DIR", _RULES_OVERRIDE)
 
 
 @pytest.fixture

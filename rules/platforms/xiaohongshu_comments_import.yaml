@@ -72,3 +72,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: e93d5a52a7bc43cff16d172ed45c3e7733fac00de897fb9506a1a1684f16f73b
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: 'Re-read on 2026-12-20: researcher-initiated browser captures only, nothing shared publicly; the IRB must accept capture-based collection.'
+    content_sha256: e93d5a52a7bc43cff16d172ed45c3e7733fac00de897fb9506a1a1684f16f73b

@@ -133,3 +133,105 @@ def test_analyze_end_to_end_on_synthetic_records() -> None:
 def test_analyze_empty_input() -> None:
     a = analyze({}, KW)
     assert a.platforms == [] and a.domains == [] and a.total_records == 0
+
+
+# ------------------------------------------------- links, forwards, quotes, reposts
+CODE = "p_" + "a" * 32
+CODE2 = "p_" + "b" * 32
+
+
+def test_domains_come_from_urls_field_when_present() -> None:
+    rec = {"text": "mentions other.org/x in text", "urls": ["https://www.news.org/a?id=1"]}
+    assert record_domains(rec) == {"news.org"}
+    assert record_domains({"text": "see other.org/x"}) == {"other.org"}  # no urls field
+    assert record_domains({"text": "x", "urls": None}) == set()
+
+
+def test_url_spread_first_seen_and_boilerplate() -> None:
+    from cct.study.analysis import url_spread
+
+    story = "https://www.news.org/story/"
+    tg = [_tg(1, "2026-12-17T10:00:00Z", "a", urls=[story])]
+    # A link the YouTube channel puts under every video is boilerplate, not spread.
+    yt = [
+        {
+            "channel_title": "BBC",
+            "published_at": f"2026-12-17T1{i}:00:00Z",
+            "urls": ["https://bbc.com/subscribe"] + (["http://news.org/story"] if i == 2 else []),
+        }
+        for i in range(4)
+    ]
+    bs = [_bs("2026-12-17T09:00:00Z", "b", urls=["https://bbc.com/subscribe"])]
+    spread, boiler = url_spread({"telegram": tg, "youtube": yt, "bluesky": bs})
+    assert [s.term for s in spread] == ["news.org/story"]
+    s = spread[0]
+    assert set(s.per_platform) == {"telegram", "youtube"} and s.first_platform == "telegram"
+    assert s.lag_hours("youtube") == 2.0
+    assert boiler == 1
+
+
+def test_forward_network_named_coded_and_study_targets() -> None:
+    from cct.study.analysis import forward_network
+
+    msgs = [
+        _tg(1, "2026-12-17T10:00:00Z", "x", channel_id=1, is_forward=True, fwd_from_kind="channel",
+            fwd_from_source="@News_B"),
+        _tg(2, "2026-12-17T11:00:00Z", "x", channel_id=1, is_forward=True, fwd_from_kind="channel",
+            fwd_from_source="@outside_named"),
+        _tg(3, "2026-12-17T12:00:00Z", "x", channel_id=1, is_forward=True, fwd_from_kind="user",
+            fwd_from_source=CODE),
+        _tg(4, "2026-12-17T13:00:00Z", "x", channel_id=1, is_forward=False),
+        {"message_id": 5, "channel_username": "news_b", "channel_id": 2, "is_forward": True,
+         "fwd_from_kind": "hidden", "fwd_from_source": CODE2, "date": "2026-12-17T10:00:00Z"},
+    ]  # fmt: skip
+    net = forward_network(msgs)
+    assert net is not None and net.total_forwards == 4 and net.edges == 4
+    assert net.by_kind == {"channel": 2, "hidden": 1, "user": 1}
+    a = next(c for c in net.channels if c.channel == "news_a")
+    assert (a.messages, a.forwards, a.distinct_sources) == (4, 3, 3)
+    assert (a.from_study_targets, a.from_outside_named, a.from_outside_coded) == (1, 1, 1)
+    # Busiest forwarders first.
+    assert [c.channel for c in net.channels] == ["news_a", "news_b"]
+    assert (net.from_study_targets, net.from_outside_named, net.from_outside_coded) == (1, 1, 2)
+    src = {s.source: s for s in a.sources}
+    assert src["@News_B"].study_target and src["@News_B"].named
+    assert not src[CODE].named and not src[CODE].study_target
+    assert forward_network([_tg(1, "2026-12-17T10:00:00Z", "x")]) is None  # old schema
+
+
+def test_bluesky_quotes_and_reposts_counts() -> None:
+    from cct.study.analysis import bluesky_sharing
+
+    posts = [
+        _bs("2026-12-17T10:00:00Z", "a", author_handle="apnews.com", author_did="did:plc:ap",
+            quote_uri="at://x", quote_author_did="did:plc:ap", quote_author_handle="apnews.com",
+            is_repost=False),
+        _bs("2026-12-17T11:00:00Z", "b", author_handle="apnews.com", author_did="did:plc:ap",
+            quote_uri="at://y", quote_author_did=CODE, quote_author_handle=CODE2, is_repost=False),
+        _bs("2026-12-17T12:00:00Z", "c", author_handle=CODE2, author_did=CODE, is_repost=True,
+            reposted_by_handle="apnews.com", reposted_by_did="did:plc:ap"),
+    ]  # fmt: skip
+    sh = bluesky_sharing(posts)
+    assert sh is not None
+    assert (sh.posts, sh.quotes, sh.self_quotes, sh.reposts, sh.self_reposts) == (2, 2, 1, 1, 0)
+    assert sh.quoted_authors[0] == {"account": "apnews.com", "count": 1, "named": True} or (
+        {"account": CODE2, "count": 1, "named": False} in sh.quoted_authors
+    )
+    assert sh.reposted_authors == [{"account": CODE2, "count": 1, "named": False}]
+    assert sh.by_account[0] == {
+        "account": "apnews.com", "posts": 2, "quotes": 2, "reposts": 1, "named": True
+    }  # fmt: skip
+
+
+def test_reposts_are_not_counted_as_own_posts() -> None:
+    data = {
+        "bluesky": {
+            "post": [
+                _bs("2026-12-17T10:00:00Z", "own", is_repost=False),
+                _bs("2026-12-17T11:00:00Z", "someone else's", is_repost=True),
+            ]
+        }
+    }
+    res = analyze(data, KW, (date(2026, 12, 17), date(2026, 12, 19)))
+    assert res.platforms[0].records == 1
+    assert res.bluesky_sharing is not None and res.bluesky_sharing.reposts == 1

@@ -11,12 +11,12 @@
   <div class="head-actions">
     <form method="post" action="/intake/assist">
       {% if state.assist %}
-        <input type="hidden" name="on" value="0"><button class="btn" type="submit" aria-pressed="true" title="Record replies exactly as typed">AI assistant: on</button>
+        <input type="hidden" name="on" value="0"><button class="btn" type="submit" aria-pressed="true" data-demo="assist-off" title="Record replies exactly as typed">AI assistant: on</button>
       {% else %}
-        <input type="hidden" name="on" value="1"><button class="btn" type="submit" aria-pressed="false" {% if not assist_available %}disabled aria-describedby="assist-why"{% endif %}>AI assistant: off</button>
+        <input type="hidden" name="on" value="1"><button class="btn" type="submit" aria-pressed="false" data-demo="assist-on" {% if not assist_available %}disabled aria-describedby="assist-why"{% endif %}>AI assistant: off</button>
       {% endif %}
     </form>
-    <form method="post" action="/intake/reset"><button class="btn quiet" type="submit">Start over</button></form>
+    <form method="post" action="/intake/reset"><button class="btn quiet" type="submit" data-demo="reset">Start over</button></form>
   </div>
 </div>
 {% if not assist_available %}<p class="small muted" id="assist-why" style="margin-top:calc(-1 * var(--s3))">The optional Claude assistant is off: {{ assist_why }} Without it, intake works fully offline.</p>{% endif %}
@@ -53,13 +53,13 @@
     </div>
 
     {% if state.pending %}
-      <form method="post" action="/intake/confirm" class="composer" aria-label="Confirm the assistant's suggestion">
+      <form method="post" action="/intake/confirm" class="composer" aria-label="Confirm the assistant's suggestion" data-demo="confirm" data-demo-q="{{ state.pending.key }}">
         <button class="btn primary" name="accept" value="yes" type="submit">Yes, record it</button>
         <button class="btn" name="accept" value="no" type="submit">No, I'll type it</button>
       </form>
     {% elif prompt %}
       {% set has_default = prompt.default not in (none, '', []) %}
-      <div class="composer-wrap">
+      <div class="composer-wrap" data-demo="composer" data-demo-q="{{ prompt.key }}" data-demo-type="{{ prompt.type }}">
         {% if type_hints.get(prompt.type) %}<p class="hint" id="q-hint" style="margin:0">{{ type_hints[prompt.type] }}{% if has_default and prompt.type not in ('bool', 'multi') %} Suggested: <b>{{ prompt.default | display | truncate(60) }}</b>.{% endif %}</p>{% endif %}
         {% if prompt.type == 'bool' %}
           <form method="post" action="/intake/reply" class="quick" aria-label="Quick replies">

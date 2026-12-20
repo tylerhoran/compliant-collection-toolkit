@@ -19,6 +19,7 @@
         <li><a href="/demos" {% if path.startswith('/demo') %}aria-current="page"{% endif %}>Demos</a></li>
         <li><a href="/catalog" {% if path.startswith('/catalog') or path.startswith('/platforms') %}aria-current="page"{% endif %}>Platform catalog</a></li>
         <li><a href="/how" {% if path.startswith('/how') %}aria-current="page"{% endif %}>How it works</a></li>
+        {% if demo_enabled() %}<li><a href="/terminal" data-demo="nav-terminal" {% if path.startswith('/terminal') %}aria-current="page"{% endif %}>Terminal</a></li>{% endif %}
       </ol>
     </nav>
     <span class="ver" title="cct version · catalog version">v{{ version }} · catalog {{ catalog_version }}</span>

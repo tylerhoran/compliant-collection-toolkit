@@ -163,3 +163,36 @@ def test_parse_answer(qtype, raw, default, choices, expected) -> None:
 def test_parse_answer_rejects_bad_choice() -> None:
     with pytest.raises(ValueError):
         parse_answer("multi", "z", None, ["x"])
+
+
+BS_ANSWERS: dict[str, Any] = {
+    **{k: v for k, v in YT_ANSWERS.items() if not k.startswith("youtube.")},
+    "platforms": "bluesky",
+    "bluesky.queries.targets": "",
+    "bluesky.actors.targets": "apnews.com",
+    "bluesky.window_start": "2026-01-01",
+    "bluesky.window_end": "2026-03-31",
+    "bluesky.post.collect_type": "yes",
+    "bluesky.post.fields": "text, created_at",
+    "bluesky.post.need_identifiers": "yes",
+    "bluesky.named_accounts": "apnews.com",
+    "named_accounts_justification": "The AP's official account; the unit is the outlet.",
+    "delete_after_days": "30",
+}
+
+
+def test_intake_asks_for_named_accounts_where_permitted(rules, policy) -> None:
+    spec = session(BS_ANSWERS, rules).run()
+    assert spec.privacy.named_accounts.accounts == {"bluesky": ["apnews.com"]}
+    assert spec.privacy.named_accounts.justification
+    report = check(spec, rules, policy, TODAY)
+    assert "named_accounts_irb_review" in report.codes(Severity.WARNING)
+    # Blank answer: nothing named, and the justification question is not asked.
+    blank = {**BS_ANSWERS, "bluesky.named_accounts": ""}
+    blank.pop("named_accounts_justification")
+    assert not session(blank, rules).run().privacy.named_accounts.used
+
+
+def test_intake_never_asks_named_accounts_for_youtube(rules) -> None:
+    # YouTube rules do not permit naming: the strict asker fails on any unexpected question.
+    assert not session(YT_ANSWERS, rules).run().privacy.named_accounts.used

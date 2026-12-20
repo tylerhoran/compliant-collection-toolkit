@@ -124,7 +124,7 @@ citations:
   prohibited_uses: https://redditinc.com/policies/data-api-terms
 
 notes: >
-  NEEDS REVIEW (builds blocked). Reddit's help article "Developer Platform & Accessing Reddit
+  Reviewer checklist (see the sign-off history below). Reddit's help article "Developer Platform & Accessing Reddit
   Data" (updated 2026-12-18) says: "The only official and authorized avenue for performing research
   using Reddit data is through the Reddit For Researchers (RFR) program. Using developer tools, APIs,
   or unauthorized third-party tools for academic research is a violation of our policies." The
@@ -166,3 +166,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: fb0ef7f9866ffa239216fc4c651b1fe5a6b67bf55fdcb396777f07a0692d7565
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the sharing section, its cited clauses and the reviewer checklist; collection and sharing limits are acceptable.
+    content_sha256: a52fbb0dc1a38e5e88d1fbf54c86f9fca1f04779553e8fd88935fcf830399bf4

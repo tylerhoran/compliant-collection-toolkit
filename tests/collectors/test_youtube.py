@@ -54,6 +54,9 @@ async def test_collects_videos_and_comments_in_window(mock_api, yt_spec, rules) 
     assert [v["video_id"] for v in videos] == ["vid_inwin_02", "vid_inwin_03"]
     assert videos[0]["view_count"] == 15230 and videos[0]["tags"] == ["news", "bulletin"]
     assert videos[1]["like_count"] is None
+    # Description links: tracking parameter and trailing period dropped, then de-duplicated.
+    assert videos[0]["urls"] == ["https://www.example-news.org/story"]
+    assert videos[1]["urls"] is None
     # cmt_B is after the window and excluded; cmt_C is on page 2.
     assert [c["comment_id"] for c in comments] == ["cmt_A", "cmt_C"]
     assert comments[0]["author_channel_id"] == "UCviewer1xxxxxxxxxxxxxxx"

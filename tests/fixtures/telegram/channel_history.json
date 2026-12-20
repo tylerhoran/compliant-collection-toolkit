@@ -1,15 +1,75 @@
 {
-  "channel": {"id": 1001, "username": "example"},
+  "channel": {
+    "id": 1001,
+    "username": "example",
+    "broadcast": true
+  },
   "messages": [
-    {"id": 10, "date": "2025-12-31T23:00:00Z", "message": "before window", "views": 5},
-    {"id": 11, "date": "2026-01-02T08:00:00Z", "message": "Hello channel", "views": 120, "forwards": 4,
-     "post_author": "Editor A", "replies": 2},
-    {"id": 12, "date": "2026-01-02T09:00:00Z", "service": true},
-    {"id": 14, "date": "2026-01-05T10:00:00Z", "message": "Forwarded post", "views": 80,
-     "fwd_from_channel": 7777, "reply_to": 11, "media": "photo"},
-    {"id": 15, "date": "2026-02-10T10:00:00Z", "message": "Signed by a user", "from_user": 4242,
-     "edit_date": "2026-02-10T11:00:00Z", "grouped_id": 99},
-    {"id": 16, "date": "2026-03-31T23:59:00Z", "message": "Last in window"},
-    {"id": 17, "date": "2026-04-01T00:00:01Z", "message": "after window"}
+    {
+      "id": 10,
+      "date": "2025-12-31T23:00:00Z",
+      "message": "before window",
+      "views": 5
+    },
+    {
+      "id": 11,
+      "date": "2026-01-02T08:00:00Z",
+      "message": "Hello channel: see example.com/a and our site",
+      "views": 120,
+      "forwards": 4,
+      "post_author": "Editor A",
+      "replies": 2,
+      "entities": [
+        {
+          "type": "url",
+          "offset": 19,
+          "length": 13
+        },
+        {
+          "type": "text_url",
+          "offset": 35,
+          "length": 8,
+          "url": "https://Example.com/a?utm_medium=tg"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "date": "2026-01-02T09:00:00Z",
+      "service": true
+    },
+    {
+      "id": 14,
+      "date": "2026-01-05T10:00:00Z",
+      "message": "Forwarded post",
+      "views": 80,
+      "fwd_from_channel": 7777,
+      "reply_to": 11,
+      "media": "photo",
+      "fwd_channel_post": 555,
+      "fwd_date": "2026-01-04T09:00:00Z",
+      "fwd_chat_username": "otherchan",
+      "webpage": "https://news.example.org/story#x"
+    },
+    {
+      "id": 15,
+      "date": "2026-02-10T10:00:00Z",
+      "message": "Signed by a user",
+      "from_user": 4242,
+      "edit_date": "2026-02-10T11:00:00Z",
+      "grouped_id": 99,
+      "fwd_from_user": 5151
+    },
+    {
+      "id": 16,
+      "date": "2026-03-31T23:59:00Z",
+      "message": "Last in window",
+      "fwd_from_name": "Anon Person"
+    },
+    {
+      "id": 17,
+      "date": "2026-04-01T00:00:01Z",
+      "message": "after window"
+    }
   ]
 }

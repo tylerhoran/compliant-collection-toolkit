@@ -13,6 +13,11 @@ sources:
   - https://endpoints.bsky.app/
   - https://bsky.social/about/support/tos
   - https://bsky.social/about/support/privacy-policy
+  - https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/feed/defs.json
+  - https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/feed/getAuthorFeed.json
+  - https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/richtext/facet.json
+  - https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/embed/external.json
+  - https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/embed/record.json
 
 limits:
   # No daily request quota is published for reads; only the per-IP PDS limit below.
@@ -67,8 +72,28 @@ record_types:
       - quote_uri
       - embed_type
       - hashtags
+      # Links: app.bsky.richtext.facet#link (uri) and app.bsky.embed.external (external.uri):
+      # https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/richtext/facet.json
+      # https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/embed/external.json
+      - urls
+      # Quoted post's author, from app.bsky.embed.record#viewRecord.author (or the quote URI):
+      # https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/embed/record.json
+      - quote_author_did
+      - quote_author_handle
+      # Reply parent/root authors: the DID in record.reply.{parent,root}.uri (replyRef):
+      # https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/feed/post.json
+      - reply_parent_author_did
+      - reply_root_author_did
+      # Reposts in author feeds: feedViewPost.reason = app.bsky.feed.defs#reasonRepost
+      # (by, indexedAt), returned by getAuthorFeed with filter=posts_with_replies:
+      # https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/feed/defs.json
+      # https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/feed/getAuthorFeed.json
+      - is_repost
+      - reposted_by_did
+      - reposted_by_handle
+      - reposted_at
     # AT-URIs embed the author's DID (at://did:plc:.../app.bsky.feed.post/<rkey>), so uri and the
-    # reply/quote URIs are identifiers too.
+    # reply/quote URIs are identifiers too. Every author-like field is an identifier.
     identifier_fields:
       - uri
       - author_did
@@ -76,7 +101,29 @@ record_types:
       - reply_parent_uri
       - reply_root_uri
       - quote_uri
-    free_text_fields: [text, hashtags]
+      - quote_author_did
+      - quote_author_handle
+      - reply_parent_author_did
+      - reply_root_author_did
+      - reposted_by_did
+      - reposted_by_handle
+    # Links can point at people's profiles or sites, so they are treated like free text.
+    free_text_fields: [text, hashtags, urls]
+    # A value matches a named account only if its handle or DID (for AT-URIs, the URI's author)
+    # is listed or resolves from a listed one; all other accounts stay pseudonymized.
+    named_account_fields:
+      - uri
+      - author_did
+      - author_handle
+      - reply_parent_uri
+      - reply_root_uri
+      - quote_uri
+      - quote_author_did
+      - quote_author_handle
+      - reply_parent_author_did
+      - reply_root_author_did
+      - reposted_by_did
+      - reposted_by_handle
 default_record_type: post
 
 target_kinds: [queries, actors]
@@ -87,7 +134,19 @@ prohibited:
   - "Downloading images, video, or other blobs; this collector records only the embed type."
   - "Ignoring user deletion requests: services must have a method for deleting content a user requested to be deleted (Developer Guidelines)."
 
+# Named institutional accounts (spec privacy.named_accounts). Permitted. Basis (read 2026-12-20):
+# the Bluesky Privacy Policy, section 11 ("Your Posts and Public Profile"): "Bluesky is a
+# decentralized microblogging service where most user activity is public by design", covering
+# posts and profiles; section 8: "Your posts and comments are public". Organizations can prove
+# their identity by using a domain they control as handle (e.g. apnews.com), which compliance
+# checks for (named_account_unverified warns otherwise). Neither the ToS nor the Developer
+# Guidelines restrict naming organizations' public accounts in research data.
+named_accounts:
+  permitted: true
+  notes: "official organizational accounts, ideally with domain handles; individuals never"
+
 citations:
+  named_accounts.permitted: https://bsky.social/about/support/privacy-policy
   limits.separate_buckets: https://bsky.network/docs/rate-limits
   limits.requests_per_second: https://bsky.network/docs/rate-limits
   limits.page_sizes: https://endpoints.bsky.app/
@@ -125,3 +184,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: ce4fdd0bd5c7c5c8dac00583031c269db212471df728d18a08e4824d6c42c65a
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the new link, forward, quote and repost fields and the named-accounts rule (Telegram channels and Bluesky permitted, YouTube not); collection and sharing limits are acceptable.
+    content_sha256: df8b9bc05c337a92650142b328c3c7cb7e09a8da9756f324b8aee1f3bb4876bb

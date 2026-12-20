@@ -42,6 +42,8 @@ def test_study_page_shows_verdict_before_run(client: TestClient) -> None:
         'action="/study/run"' in text and "disabled" not in text.split("Run live study")[0][-200:]
     )
     assert client.get("/study?preset=ukraine_attention").status_code == 200
+    amp = client.get("/study?preset=state_amplification")
+    assert amp.status_code == 200 and "@MID_Russia" in amp.text and "per target" in amp.text
     assert client.get("/study?preset=nope").status_code == 404
 
 
@@ -67,6 +69,11 @@ def test_run_and_results(client: TestClient) -> None:
         "DRAFT FOR IRB REVIEW",
         "Cross-platform signals",
         "example-news.org",
+        "Links, forwards and quotes",
+        "Telegram forwards",
+        "study channel",
+        "come from study channels",
+        "Bluesky quotes and reposts",
         "Rules sign-offs used",
     ):
         assert label in t, label

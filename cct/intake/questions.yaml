@@ -141,6 +141,19 @@ questions:
     path: source.expected_volume.children_per_item
     prompt: "{platform}: roughly how many comments per item?"
     only_if: has_quota
+  - id: named_accounts
+    scope: source
+    type: list
+    path: "privacy.named_accounts.accounts.{platform}"
+    prompt: >-
+      {platform}: are any accounts in your data official accounts of organizations (e.g. news
+      outlets) that your analysis must identify by name? List their handles (comma-separated;
+      leave blank to pseudonymize every account).
+    help: >-
+      Listed accounts are stored readable instead of as a code, matched exactly by handle or id.
+      Never list individuals, including journalists' or officials' personal accounts. Your IRB
+      reviews the list.
+    only_if: named_accounts_permitted
 
   # ---------------------------------------------------------------- privacy
   - id: retain_raw
@@ -156,6 +169,13 @@ questions:
     path: privacy.raw_identifier_justification
     prompt: "Why are raw identifiers necessary? (this text goes into the IRB draft)"
     when: {question: retain_raw, truthy: true}
+  - id: named_accounts_justification
+    scope: project
+    type: text
+    path: privacy.named_accounts.justification
+    required: true
+    prompt: "Why must the listed institutional accounts be identifiable? (this text goes into the IRB draft)"
+    only_if: named_accounts_listed
 
   # -------------------------------------------------------------- retention
   - id: delete_after_days

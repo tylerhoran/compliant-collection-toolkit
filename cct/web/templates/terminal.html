@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Terminal{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Demo mode · real commands, real output</p>
+    <h1>Terminal</h1>
+    <p class="lede">Each button runs a fixed list of <code>cct</code> commands on this machine and streams their output. There is no free-text input: the page can only name a scene, and the server holds the commands.</p>
+  </div>
+</div>
+
+<div class="cols tty-cols">
+  <section class="panel" aria-labelledby="scenes-h">
+    <h2 id="scenes-h">Scenes</h2>
+    <ol class="scene-list">
+      {% for key, title, blurb in scenes %}
+      <li>
+        <button class="btn" type="button" data-scene="{{ key }}" data-demo="scene-{{ key }}">▶ {{ title }}</button>
+        <p class="small muted">{{ blurb }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="hint">Study used: {% if study_id %}<code>{{ study_id }}</code>{% else %}<span class="bad">none yet. Run one from Live study first.</span>{% endif %}<br>
+    Scratch files go under <code>~/.cct/demo/</code> and are replaced on the next run. The repository's <code>rules/</code> and the study folder are only read.</p>
+  </section>
+
+  <section class="tty-wrap" aria-label="Terminal output">
+    <div class="tty-bar"><span class="tty-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tty-title" id="term-title">cct: ready</span><span class="tty-status" id="term-status" data-demo="term-status"></span></div>
+    <pre class="tty" id="term" role="log" aria-live="polite" tabindex="0" data-demo="terminal" data-state="idle"></pre>
+  </section>
+</div>
+
+<script>
+(function () {
+  var term = document.getElementById('term');
+  var title = document.getElementById('term-title');
+  var status = document.getElementById('term-status');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-scene]'));
+  var TYPE_MS = 24, LINE_MS = 14, stepStart = null;
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function scroll() { term.scrollTop = term.scrollHeight; }
+  function line(cls) {
+    var el = document.createElement('span');
+    el.className = 'tl ' + (cls || '');
+    term.appendChild(el);
+    term.appendChild(document.createTextNode('\n'));
+    return el;
+  }
+  function tone(text) {
+    if (/\bFAILED\b|\bFAIL\b|problem:|DIFFERENT|platform_review_stale|Export refused/.test(text)) return 'bad';
+    if (/\bVERIFIED\b|\bPASS\b|match:|^Wrote /.test(text)) return 'good';
+    if (/excluded|^Warnings:|^Questions:/.test(text)) return 'warnl';
+    return '';
+  }
+  async function typeCmd(text) {
+    var el = line('cmd');
+    if (!stepStart) stepStart = el;
+    var p = document.createElement('span'); p.className = 'prompt'; p.textContent = '$ ';
+    el.appendChild(p);
+    var t = document.createTextNode(''); el.appendChild(t);
+    for (var i = 0; i < text.length; i++) {
+      t.data += text[i];
+      if (i % 2 === 0) { scroll(); await sleep(TYPE_MS); }
+    }
+    scroll();
+    await sleep(250);
+  }
+  async function handle(ev) {
+    if (ev.t === 'scene') { status.textContent = 'running'; status.className = 'tty-status run'; }
+    else if (ev.t === 'cmd') {
+      if (term.childNodes.length) line('');
+      stepStart = null;
+      if (ev.note) { stepStart = line('note'); stepStart.textContent = '# ' + ev.note; await sleep(350); }
+      await typeCmd(ev.display);
+    } else if (ev.t === 'out') {
+      line(tone(ev.text)).textContent = ev.text; scroll(); await sleep(LINE_MS);
+    } else if (ev.t === 'exit') {
+      // Mark where a step with a checked expectation starts, so a presenter can return to it.
+      if (ev.marker && stepStart) stepStart.setAttribute('data-marker', ev.marker);
+      var el = line(ev.ok ? 'exit-ok' : 'exit-bad');
+      var want = ev.expected === 'zero' ? 'success' : 'failure';
+      el.textContent = (ev.ok ? '✓ ' : '✗ ') + 'exit ' + ev.code + (ev.ok ? ' (expected ' + want + ')' : ' (expected ' + want + ': not met)');
+      scroll(); await sleep(300);
+    } else if (ev.t === 'error') {
+      line('bad').textContent = ev.text;
+    } else if (ev.t === 'end') {
+      status.textContent = ev.ok ? 'all expectations met' : 'expectation not met';
+      status.className = 'tty-status ' + (ev.ok ? 'good' : 'bad');
+      term.setAttribute('data-markers', (ev.markers || []).join(' '));
+      term.setAttribute('data-state', ev.ok ? 'done-ok' : 'done-bad');
+      scroll();
+    }
+  }
+  async function run(name, label) {
+    buttons.forEach(function (b) { b.disabled = true; });
+    term.textContent = ''; term.setAttribute('data-state', 'running'); term.removeAttribute('data-markers');
+    title.textContent = 'cct: ' + label; status.textContent = 'starting'; status.className = 'tty-status run';
+    try {
+      var resp = await fetch('/terminal/run', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'scene=' + encodeURIComponent(name) });
+      if (!resp.ok) { await handle({ t: 'error', text: 'Server refused: ' + resp.status }); await handle({ t: 'end', ok: false }); return; }
+      var reader = resp.body.getReader(), dec = new TextDecoder(), buf = '';
+      while (true) {
+        var chunk = await reader.read();
+        if (chunk.done) break;
+        buf += dec.decode(chunk.value, { stream: true });
+        var parts = buf.split('\n'); buf = parts.pop();
+        for (var i = 0; i < parts.length; i++) { if (parts[i]) await handle(JSON.parse(parts[i])); }
+      }
+      if (buf) await handle(JSON.parse(buf));
+    } catch (e) {
+      await handle({ t: 'error', text: 'Stream interrupted.' }); await handle({ t: 'end', ok: false });
+    } finally {
+      buttons.forEach(function (b) { b.disabled = false; });
+    }
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { run(b.getAttribute('data-scene'), b.textContent.replace('▶', '').trim()); });
+  });
+})();
+</script>
+{% endblock %}

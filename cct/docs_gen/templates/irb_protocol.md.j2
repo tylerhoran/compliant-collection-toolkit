@@ -54,6 +54,14 @@ automated browsing, and no private messages are accessed.
 {% if vault_used %}
 - Some record keys embed account identifiers (for example, the author's DID in a Bluesky post address). So that content deleted on the platform can be removed from the dataset, as the platform's terms require, the original keys are kept in a separate deletion-lookup file stored with the pseudonymization key, outside the dataset and readable only by its owner. It is used only for deletion checks; entries are removed when their records are deleted or expire, and the file is destroyed with the key.
 {% endif %}
+{% if named %}
+- **Named institutional accounts.** The following official accounts of organizations are stored by name instead of a pseudonym, wherever they appear in a field that can identify an account (for example as the source of a forward, a quoted author or the author of a post):
+{% for platform, accts in named %}
+  - {{ platform | platform_name }}: {{ accts | join(", ") }}
+{% endfor %}
+  Justification: {{ spec.privacy.named_accounts.justification or "(not given)" }}
+  Matching is exact (handles and account ids only). Every other account, including every individual, is pseudonymized as described above. The IRB is asked to review this list.
+{% endif %}
 {% if spec.privacy.retain_raw_identifiers %}
 - Raw identifiers **are** retained. Justification: {{ spec.privacy.raw_identifier_justification }}
 {% else %}

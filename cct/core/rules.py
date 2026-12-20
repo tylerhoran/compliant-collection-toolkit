@@ -58,6 +58,10 @@ class RecordTypeRules(_Strict):
     allowed_fields: list[str]
     identifier_fields: list[str] = Field(default_factory=list)
     free_text_fields: list[str] = Field(default_factory=list)
+    # Identifier fields whose value may be kept readable when it exactly matches an account the
+    # spec lists in privacy.named_accounts (and named_accounts.permitted is true). Fields that can
+    # hold individuals' ids in a form indistinguishable from institutions' are never listed.
+    named_account_fields: list[str] = Field(default_factory=list)
 
     @property
     def identifier_key_fields(self) -> list[str]:
@@ -72,6 +76,9 @@ class RecordTypeRules(_Strict):
             extra = set(getattr(self, name)) - allowed
             if extra:
                 raise ValueError(f"{name} not in allowed_fields: {sorted(extra)}")
+        not_ids = set(self.named_account_fields) - set(self.identifier_fields)
+        if not_ids:
+            raise ValueError(f"named_account_fields not in identifier_fields: {sorted(not_ids)}")
         return self
 
 
@@ -95,8 +102,34 @@ class Review(_Strict):
     content_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
+class NamedAccountsRule(_Strict):
+    """Whether a spec may keep listed institutional accounts' identifiers readable.
+
+    Absent means not permitted (fail closed). `permitted: true` must be cited
+    (citations["named_accounts.permitted"]) with the clause or documentation it rests on.
+    """
+
+    permitted: bool = False
+    notes: str = ""
+
+
 SharingMode = Literal["ids_only", "aggregates_only", "fields", "none"]
-SignoffState = Literal["none", "revoked", "stale", "legacy", "pinned"]
+SignoffState = Literal["none", "revoked", "placeholder", "stale", "legacy", "pinned"]
+
+PLACEHOLDER_NAMES = {"your full name", "full name", "name", "your name", "reviewer"}
+_TEMPLATE = re.compile(r"<[^<>\n]{1,80}>")
+
+
+def is_placeholder_review(reviewer: str, note: str) -> bool:
+    """True if a sign-off still carries example text: a template name, a `<...>` slot, or a
+    note that trails off. Such a sign-off shows no person actually reviewed anything."""
+    note = note.strip()
+    return (
+        reviewer.strip().lower() in PLACEHOLDER_NAMES
+        or bool(_TEMPLATE.search(note))
+        or bool(_TEMPLATE.search(reviewer))
+        or note.endswith(("...", "…"))
+    )
 
 
 class SharingRules(_Strict):
@@ -148,6 +181,8 @@ class PlatformRules(_Strict):
     # Redistribution terms for replication packages (`cct export`). Absent means fail closed:
     # the platform's data is left out of public and controlled-access packages.
     sharing: SharingRules | None = None
+    # May specs name listed institutional accounts instead of pseudonymizing them?
+    named_accounts: NamedAccountsRule = Field(default_factory=NamedAccountsRule)
     # Sign-off history, oldest first. `status: active` requires the latest to be "approved".
     reviews: list[Review] = Field(default_factory=list)
 
@@ -193,6 +228,8 @@ class PlatformRules(_Strict):
         last = self.reviews[-1]
         if last.decision != "approved":
             return "revoked"
+        if is_placeholder_review(last.reviewer, last.note):
+            return "placeholder"
         if last.content_sha256 is None:
             return "legacy"
         if self.content_sha256 is None or last.content_sha256 != self.content_sha256:
@@ -383,9 +420,20 @@ def validate_rules_file(rules: PlatformRules, today: date) -> list[str]:
             "(run `cct rules approve`)"
         )
     problems += _sharing_problems(rules)
+    if rules.named_accounts.permitted:
+        if not rules.citations.get("named_accounts.permitted"):
+            problems.append(f"{rules.platform}: named_accounts.permitted has no citation")
+        if not any(rt.named_account_fields for rt in rules.record_types.values()):
+            problems.append(
+                f"{rules.platform}: named_accounts.permitted but no record type lists "
+                "named_account_fields"
+            )
+    if rules.status == "active" and state == "placeholder":
+        problems.append(
+            f"{rules.platform}: the latest sign-off still has example text in its reviewer or "
+            "note, so it shows no review; re-approve with your real name and conclusions"
+        )
     for r in rules.reviews:
-        if r.reviewer.strip().lower() in {"your full name", "full name", "your name"}:
-            problems.append(f"{rules.platform}: review on {r.date} has a placeholder reviewer")
         if r.date > today:
             problems.append(f"{rules.platform}: review by {r.reviewer} is dated in the future")
     age = rules.age_days(today)

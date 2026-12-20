@@ -96,6 +96,37 @@ class Population(_Strict):
     regions: list[str] = Field(default_factory=list)
 
 
+class NamedAccounts(_Strict):
+    """Official institutional accounts kept readable instead of pseudonymized.
+
+    `accounts` maps a platform to handles or ids (e.g. {"bluesky": ["apnews.com"]}). Only
+    identifier fields the platform rules mark as `named_account_fields` are matched, exactly and
+    after normalization (cct.core.named); everything else stays pseudonymized. Requires a
+    justification and platform rules that permit naming institutional accounts.
+    """
+
+    justification: str | None = None
+    accounts: dict[str, list[str]] = Field(default_factory=dict)
+
+    @field_validator("accounts")
+    @classmethod
+    def _clean(cls, v: dict[str, list[str]]) -> dict[str, list[str]]:
+        out: dict[str, list[str]] = {}
+        for platform, entries in v.items():
+            vals = list(dict.fromkeys(e.strip() for e in entries if e and e.strip()))
+            if vals:
+                out[platform.strip().lower()] = vals
+        return out
+
+    @property
+    def used(self) -> bool:
+        return any(self.accounts.values())
+
+    @property
+    def is_default(self) -> bool:
+        return not self.accounts and not (self.justification or "").strip()
+
+
 class Privacy(_Strict):
     pseudonymize: list[str] = Field(default_factory=list)
     retain_raw_identifiers: bool = False
@@ -103,6 +134,7 @@ class Privacy(_Strict):
     # Keep original record keys (which may embed identifiers) in a separate 0600 file beside the
     # pseudonymization key, used only to check platform deletions. Requires institution approval.
     deletion_lookup_vault: bool = False
+    named_accounts: NamedAccounts = Field(default_factory=NamedAccounts)
 
 
 class Retention(_Strict):
@@ -126,8 +158,16 @@ class ProjectSpec(_Strict):
     retention: Retention = Field(default_factory=Retention)
     outputs: Outputs = Field(default_factory=Outputs)
 
+    def to_data(self) -> dict[str, Any]:
+        """JSON-mode dump. An unused `privacy.named_accounts` is omitted, so specs that do not
+        name accounts keep the hash (and YAML) they had before the option existed."""
+        data = self.model_dump(mode="json")
+        if self.privacy.named_accounts.is_default:
+            data["privacy"].pop("named_accounts", None)
+        return data
+
     def canonical_json(self) -> str:
-        return json.dumps(self.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+        return json.dumps(self.to_data(), sort_keys=True, separators=(",", ":"))
 
     def spec_hash(self) -> str:
         """Stable SHA-256 over the canonical JSON form; independent of YAML formatting."""
@@ -144,6 +184,6 @@ def load_spec(path: str | Path) -> ProjectSpec:
 
 def dump_spec(spec: ProjectSpec, path: str | Path) -> None:
     Path(path).write_text(
-        yaml.safe_dump(spec.model_dump(mode="json"), sort_keys=False, allow_unicode=True),
+        yaml.safe_dump(spec.to_data(), sort_keys=False, allow_unicode=True),
         encoding="utf-8",
     )

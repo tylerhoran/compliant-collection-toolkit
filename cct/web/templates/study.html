@@ -32,7 +32,7 @@
 
 <h2><span class="step-n" aria-hidden="true">1</span>What will be collected</h2>
 {% set start, end = p.window(plan.today) %}
-<p class="hint">Window: <b>{{ start }}</b> to <b>{{ end }}</b> (UTC, the last {{ p.window_days }} full days). At most the listed number of records per platform, split evenly across its targets, to keep quota use small. Targets were checked live on {{ p.checked }}.</p>
+<p class="hint">Window: <b>{{ start }}</b> to <b>{{ end }}</b> (UTC, the last {{ p.window_days }} full days). Each target may collect at most the listed number of records (a per-day budget set above its measured posting rate, or a platform total split evenly across targets), to keep quota use small. Targets were checked live on {{ p.checked }}.</p>
 <div class="table-wrap">
 <table class="data">
   <thead><tr><th scope="col">Platform</th><th scope="col">Targets</th><th scope="col">Fields</th><th scope="col" class="num">Record cap</th><th scope="col">Why these targets</th></tr></thead>
@@ -42,7 +42,7 @@
       <th scope="row">{{ s.platform | platform_label }}</th>
       <td>{% for kind, vals in s.targets.items() %}<div><span class="muted xs">{{ kind }}</span> {% for v in vals %}<code>{{ v }}</code>{% if s.labels.get(v) %} <span class="small">{{ s.labels[v] }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endfor %}</td>
       <td><ul class="fields">{% for rtype, fl in s.fields.items() %}{% for f in fl %}<li class="field{% if f in plan.spec.privacy.pseudonymize %} id{% endif %}">{{ f }}</li>{% endfor %}{% endfor %}</ul></td>
-      <td class="num">{{ p.cap_for(s.platform) }}</td>
+      {% set ptc = p.per_target_cap(s.platform) %}<td class="num">{% if ptc %}{{ ptc }}<br><span class="muted xs">per target ({{ s.per_day }} a day)</span>{% else %}{{ p.cap_for(s.platform) }}<br><span class="muted xs">split across targets</span>{% endif %}</td>
       <td class="small">{{ s.why }}</td>
     </tr>
   {% endfor %}

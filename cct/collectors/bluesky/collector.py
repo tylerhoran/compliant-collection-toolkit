@@ -1,8 +1,19 @@
 """Bluesky collector: AT Protocol XRPC (app.bsky.*) via the account's PDS.
 
 - Targets: `queries` (app.bsky.feed.searchPosts, since/until from the window, sort=latest) and
-  `actors` (handles or DIDs; app.bsky.feed.getAuthorFeed with filter=posts_and_replies_only, so
-  reposts and pins are excluded, filtered client-side to the window).
+  `actors` (handles or DIDs; app.bsky.feed.getAuthorFeed with filter=posts_with_replies,
+  filtered client-side to the window). Reposts in author feeds (reason
+  app.bsky.feed.defs#reasonRepost) become records flagged `is_repost`, keyed separately from the
+  original post, with the reposting account in `reposted_by_*` and the original author in
+  `author_*`; their window time is the repost time. Pinned posts (reasonPin) are skipped, since
+  the same post also appears at its own position.
+- Links: `urls` from link facets (app.bsky.richtext.facet#link) and external embeds
+  (app.bsky.embed.external, also inside recordWithMedia), normalized and de-duplicated.
+- Quotes: `quote_uri` plus the quoted author's DID and handle from the embed view.
+- Replies: the parent and root authors' DIDs, read from the AT-URIs (no extra calls).
+- Named accounts (spec privacy.named_accounts.bluesky): listed handles and DIDs are resolved to
+  each other once at collection start (app.bsky.actor.getProfiles), and handle/DID pairs seen in
+  responses are learned too, so fields carrying only a DID still match.
 - Authenticates with an app password (com.atproto.server.createSession). An unauthenticated
   searchPosts on public.api.bsky.app is refused (403), so every read goes through the PDS with
   the documented `atproto-proxy` header for the Bluesky AppView. Tokens travel only in the
@@ -31,9 +42,11 @@ from cct.collectors.base import (
     CollectorUnavailable,
     iso,
     parse_ts,
+    unique_urls,
     utcnow,
     window_bounds,
 )
+from cct.core.named import named_set, normalize_value
 from cct.core.pipeline import COLLECTED_AT_KEY, KEY_KEY, TYPE_KEY, CursorUpdate, Record, RunContext
 from cct.core.provenance import Gap
 from cct.stages.checkpoint import Checkpoints
@@ -52,6 +65,9 @@ REFRESH_SESSION = "com.atproto.server.refreshSession"
 SEARCH = "app.bsky.feed.searchPosts"
 AUTHOR_FEED = "app.bsky.feed.getAuthorFeed"
 GET_POSTS = "app.bsky.feed.getPosts"
+GET_PROFILES = "app.bsky.actor.getProfiles"
+REPOST_REASON = "app.bsky.feed.defs#reasonRepost"
+REPOST_MARK = "#repost:"
 
 # httpx logs request lines at INFO; keep them quiet so nothing request-related is echoed.
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -117,6 +133,15 @@ class BlueskyCollector:
             "quote_uri": "string",
             "embed_type": "string",
             "hashtags": "string_list",
+            "urls": "string_list",
+            "quote_author_did": "string",
+            "quote_author_handle": "string",
+            "reply_parent_author_did": "string",
+            "reply_root_author_did": "string",
+            "is_repost": "bool",
+            "reposted_by_did": "string",
+            "reposted_by_handle": "string",
+            "reposted_at": "timestamp",
         }
     }
 
@@ -156,6 +181,10 @@ class BlueskyCollector:
         self._clock = clock
         self._access: str | None = None
         self._refresh: str | None = None
+        # Named accounts for this run (normalized) and the ctx that receives learned aliases.
+        self._named: frozenset[str] = frozenset()
+        self._ctx: RunContext | None = None
+        self._named_resolved = False
 
     @classmethod
     def from_env(cls, ledger_factory: Any, **kw: Any) -> BlueskyCollector:
@@ -309,10 +338,16 @@ class BlueskyCollector:
             return
         start, end = window_bounds(source.window.start, source.window.end)
         ckpt = Checkpoints(ctx.state, self.platform)
+        self._ctx = ctx
+        listed = ctx.spec.privacy.named_accounts.accounts.get(self.platform, [])
+        self._named = named_set(self.platform, listed)
 
         pending: list[str] = [f"query:{q}" for q in source.targets.get("queries", [])]
         pending += [f"actor:{a}" for a in source.targets.get("actors", [])]
         try:
+            if self._named and not self._named_resolved:
+                self._named_resolved = True
+                await self._resolve_named(ctx, listed)
             while pending:
                 kind, ident = pending[0].split(":", 1)
                 try:
@@ -341,6 +376,39 @@ class BlueskyCollector:
             self._gap_all(ctx, pending, "rate_limited", f"{exc}; rerun to resume from checkpoints")
         except BlueskyAuthError as exc:
             self._gap_all(ctx, pending, "auth_failed", str(exc))
+
+    async def _resolve_named(self, ctx: RunContext, listed: list[str]) -> None:
+        """Map listed handles to DIDs and listed DIDs to handles (one getProfiles per 25)."""
+        actors = [a.strip().lstrip("@") for a in listed]
+        for i in range(0, len(actors), 25):
+            try:
+                data = await self._get(GET_PROFILES, {"actors": actors[i : i + 25]})
+            except BlueskyAPIError as exc:
+                ctx.add_gap(
+                    Gap(
+                        platform=self.platform,
+                        target=", ".join(actors[i : i + 25]),
+                        reason="named_account_unresolved",
+                        detail=str(exc),
+                    )
+                )
+                continue
+            for prof in data.get("profiles") or []:
+                self._learn(prof)
+
+    def _learn(self, actor: Any) -> None:
+        """If a handle/DID pair belongs to a named account, its other half is named too.
+
+        Pairs come from AppView views, whose handles are verified (an unverified handle is shown
+        as "handle.invalid" and never learned)."""
+        if not self._named or self._ctx is None or not isinstance(actor, dict):
+            return
+        did = normalize_value(self.platform, actor.get("did"))
+        handle = normalize_value(self.platform, actor.get("handle"))
+        if not did or not handle or handle == "handle.invalid":
+            return
+        if did in self._named or handle in self._named:
+            self._ctx.named_aliases.update({did, handle})
 
     def _gap_all(self, ctx: RunContext, pending: list[str], reason: str, detail: str) -> None:
         ctx.add_gap(
@@ -383,6 +451,7 @@ class BlueskyCollector:
             seen += len(posts)
             for post in posts:
                 rec = self._post_record(post)
+                self._learn_post(post)
                 if _in_window(rec, start, end):
                     yield rec
             cursor = page.get("cursor")
@@ -413,7 +482,7 @@ class BlueskyCollector:
         while True:
             params: dict[str, Any] = {
                 "actor": actor,
-                "filter": "posts_and_replies_only",
+                "filter": "posts_with_replies",
                 "limit": self._page(AUTHOR_FEED, 100),
             }
             if cursor:
@@ -435,10 +504,14 @@ class BlueskyCollector:
             feed = page.get("feed") or []
             all_older = bool(feed)
             for item in feed:
-                if item.get("reason"):  # repost or pin; not authored in this position
-                    continue
-                rec = self._post_record(item.get("post") or {})
-                ts = _ts(rec["created_at"]) or _ts(rec["indexed_at"])
+                reason = item.get("reason") or {}
+                if reason and reason.get("$type") != REPOST_REASON:
+                    continue  # pinned post: it also appears at its own position
+                post = item.get("post") or {}
+                rec = self._post_record(post, reason or None)
+                self._learn_post(post)
+                self._learn(reason.get("by"))
+                ts = _record_ts(rec)
                 if ts is not None and ts >= start:
                     all_older = False
                 if _in_window(rec, start, end):
@@ -450,9 +523,13 @@ class BlueskyCollector:
             yield ckpt.update("author_cursor", actor, cursor)
         yield ckpt.update("actor_done", actor, True)
 
+    def _learn_post(self, post: dict[str, Any]) -> None:
+        self._learn(post.get("author"))
+        self._learn(_quoted_view(post.get("embed") or {}).get("author"))
+
     # --------------------------------------------------------------- records
     @staticmethod
-    def _post_record(post: dict[str, Any]) -> Record:
+    def _post_record(post: dict[str, Any], repost: dict[str, Any] | None = None) -> Record:
         record = post.get("record") or {}
         author = post.get("author") or {}
         reply = record.get("reply") or {}
@@ -460,9 +537,20 @@ class BlueskyCollector:
         created = _ts(record.get("createdAt"))
         indexed = _ts(post.get("indexedAt"))
         langs = record.get("langs")
+        quote_uri = _quote_uri(embed)
+        quoted = _quoted_view(post.get("embed") or {})
+        quoted_author = quoted.get("author") or {} if quoted.get("uri") == quote_uri else {}
+        parent_uri = (reply.get("parent") or {}).get("uri")
+        root_uri = (reply.get("root") or {}).get("uri")
+        by = (repost or {}).get("by") or {}
+        key = f"bluesky:post:{post.get('uri')}"
+        if repost is not None:
+            # Separate from the original post's key (both may be collected); the deletion check
+            # looks up the original post.
+            key += f"{REPOST_MARK}{by.get('did')}"
         return {
             TYPE_KEY: "post",
-            KEY_KEY: f"bluesky:post:{post.get('uri')}",
+            KEY_KEY: key,
             COLLECTED_AT_KEY: utcnow(),
             "uri": post.get("uri"),
             "cid": post.get("cid"),
@@ -478,9 +566,18 @@ class BlueskyCollector:
             "langs": list(langs) if isinstance(langs, list) else None,
             "reply_parent_uri": (reply.get("parent") or {}).get("uri"),
             "reply_root_uri": (reply.get("root") or {}).get("uri"),
-            "quote_uri": _quote_uri(embed),
+            "quote_uri": quote_uri,
             "embed_type": embed.get("$type"),
             "hashtags": _hashtags(record),
+            "urls": _urls(record),
+            "quote_author_did": quoted_author.get("did") or _uri_did(quote_uri),
+            "quote_author_handle": quoted_author.get("handle"),
+            "reply_parent_author_did": _uri_did(parent_uri),
+            "reply_root_author_did": _uri_did(root_uri),
+            "is_repost": repost is not None,
+            "reposted_by_did": by.get("did"),
+            "reposted_by_handle": by.get("handle"),
+            "reposted_at": iso(_ts((repost or {}).get("indexedAt"))),
         }
 
     # ---------------------------------------------------------------- exists
@@ -490,13 +587,21 @@ class BlueskyCollector:
         A post is reported missing if it was deleted, its account was deleted, deactivated or
         taken down, or it is otherwise no longer served by the AppView to this account.
         """
-        uris = [k.split(":", 2)[2] for k in keys if k.startswith("bluesky:post:")]
+        by_uri: dict[str, list[str]] = {}
+        for k in keys:
+            if k.startswith("bluesky:post:"):
+                uri = k.split(":", 2)[2].split(REPOST_MARK, 1)[0]
+                by_uri.setdefault(uri, []).append(k)
+        uris = list(by_uri)
         size = min(self._page(GET_POSTS, 25), 25)
         alive: set[str] = set()
         for i in range(0, len(uris), size):
             chunk = uris[i : i + size]
             data = await self._get(GET_POSTS, {"uris": chunk})
-            alive.update(f"bluesky:post:{p['uri']}" for p in data.get("posts") or [])
+            for p in data.get("posts") or []:
+                # A repost record lives as long as the original post is served (whether the
+                # repost itself was undone is not checked).
+                alive.update(by_uri.get(p["uri"], []))
         return alive
 
 
@@ -504,9 +609,50 @@ class BlueskyCollector:
 # helpers
 
 
+def _record_ts(rec: Record) -> datetime | None:
+    """When the record entered the feed: the repost time for reposts, else creation time."""
+    if rec.get("is_repost"):
+        return _ts(rec.get("reposted_at"))
+    return _ts(rec.get("created_at")) or _ts(rec.get("indexed_at"))
+
+
 def _in_window(rec: Record, start: datetime, end: datetime) -> bool:
-    ts = _ts(rec.get("created_at")) or _ts(rec.get("indexed_at"))
+    ts = _record_ts(rec)
     return ts is not None and start <= ts <= end
+
+
+def _uri_did(uri: Any) -> str | None:
+    """The author DID embedded in an AT-URI (at://did:.../collection/rkey)."""
+    if not isinstance(uri, str) or not uri.startswith("at://did:"):
+        return None
+    return uri.removeprefix("at://").split("/", 1)[0] or None
+
+
+def _quoted_view(embed_view: dict[str, Any]) -> dict[str, Any]:
+    """The quoted post's view (app.bsky.embed.record#viewRecord) from a post view's embed."""
+    etype = embed_view.get("$type")
+    if etype == "app.bsky.embed.record#view":
+        rec = embed_view.get("record") or {}
+    elif etype == "app.bsky.embed.recordWithMedia#view":
+        rec = (embed_view.get("record") or {}).get("record") or {}
+    else:
+        return {}
+    return rec if rec.get("$type") == "app.bsky.embed.record#viewRecord" else {}
+
+
+def _urls(record: dict[str, Any]) -> list[str] | None:
+    """Links from link facets and external embeds (also inside recordWithMedia)."""
+    raws: list[str | None] = []
+    for facet in record.get("facets") or []:
+        for feat in facet.get("features") or []:
+            if feat.get("$type") == "app.bsky.richtext.facet#link":
+                raws.append(feat.get("uri"))
+    embed = record.get("embed") or {}
+    if embed.get("$type") == "app.bsky.embed.recordWithMedia":
+        embed = embed.get("media") or {}
+    if embed.get("$type") == "app.bsky.embed.external":
+        raws.append((embed.get("external") or {}).get("uri"))
+    return unique_urls(raws)
 
 
 def _quote_uri(embed: dict[str, Any]) -> str | None:

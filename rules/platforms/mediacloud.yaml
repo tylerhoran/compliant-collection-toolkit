@@ -65,7 +65,7 @@ citations:
   limits.requests_per_second: https://www.mediacloud.org/documentation/faqs
 
 notes: >
-  NEEDS REVIEW. The current Media Cloud API is the v4 search API at
+  Reviewer checklist (see the sign-off history below). The current Media Cloud API is the v4 search API at
   https://search.mediacloud.org/api/ (the v2 api.mediacloud.org used by minet is retired);
   it is documented through the official `mediacloud` Python client (github.com/mediacloud/api-client,
   SearchApi.story_list -> GET search/story-list, auth header "Authorization: Token <key>",
@@ -110,3 +110,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: d6c37a00d28b7d364c4424d475b46329d23761e2187399a9cbee2b8aca2a64d3
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the sharing section, its cited clauses and the reviewer checklist; collection and sharing limits are acceptable.
+    content_sha256: e03b11b60dcc5d3b894cb67af1fa418a925d814a0440870d970912b6235664b0

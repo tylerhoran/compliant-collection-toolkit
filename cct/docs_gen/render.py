@@ -126,6 +126,8 @@ def render_documents(
         "spec": spec,
         "sources": _views(spec, rules),
         "vault_used": _vault_used(spec, rules),
+        # Accounts kept readable instead of pseudonymized: [(platform, [accounts])].
+        "named": [(p, accts) for p, accts in spec.privacy.named_accounts.accounts.items() if accts],
         "policy": policy,
         "report": report,
         "today": (today or date.today()).isoformat(),

@@ -25,7 +25,7 @@ from cct.core.rules import PlatformRules, load_platform_rules
 from cct.core.spec import ProjectSpec
 from cct.core.state import StateStore
 from cct.stages.ratelimit import QuotaLedger
-from tests.conftest import ROOT, TODAY, fixture_json
+from tests.conftest import RULES_DIR, TODAY, fixture_json
 from tests.helpers import make_ctx
 
 ENTRYWAY = "https://bsky.social"
@@ -46,7 +46,7 @@ def _no_bluesky_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def bs_rules() -> dict[str, PlatformRules]:
-    return {"bluesky": load_platform_rules(ROOT / "rules" / "platforms" / "bluesky.yaml")}
+    return {"bluesky": load_platform_rules(RULES_DIR / "platforms" / "bluesky.yaml")}
 
 
 def make_spec(targets: dict[str, list[str]], fields: list[str] | None = None) -> ProjectSpec:
@@ -198,15 +198,33 @@ async def test_author_feed_window_reposts_and_early_stop(mock_bsky, bs_rules) ->
     ctx = make_ctx(make_spec({"actors": ["@alice.bsky.social"]}), bs_rules)
     out = await collect(make_collector(ctx.state, bs_rules), ctx)
     recs = records(out)
-    # page1: after-window excluded, repost skipped; page2: Jan 1 in, Dec 20 out; page3 all older.
-    assert [r["text"] for r in recs] == ["in window with media", "early january"]
-    media = recs[0]
+    # page1: pin skipped, after-window excluded, repost kept and flagged; page2: Jan 1 in,
+    # Dec 20 out; page3 all older.
+    assert [r["text"] for r in recs] == [
+        "in window with media https://news.example.com/a",
+        "reposted by alice",
+        "early january",
+    ]
+    media, repost, reply = recs
     assert media["embed_type"] == "app.bsky.embed.recordWithMedia"
     assert media["quote_uri"].endswith("/3kq0000000009") and media["langs"] is None
+    assert media["quote_author_did"] == "did:plc:carol000000000000000000"
+    assert media["quote_author_handle"] == "carol.example.org"
+    # Link facets: tracking parameter and fragment dropped, host lower-cased, de-duplicated.
+    assert media["urls"] == ["https://news.example.com/a"]
+    assert media["is_repost"] is False and media["reposted_by_did"] is None
+    # Repost: original author kept, reposting account and time recorded, separate record key.
+    assert repost["is_repost"] is True and repost["author_handle"] == "bob.example.com"
+    assert repost["reposted_by_did"] == A and repost["reposted_by_handle"] == "alice.bsky.social"
+    assert repost["reposted_at"] == "2026-03-14T01:00:00Z"
+    assert repost[KEY_KEY] == f"bluesky:post:{repost['uri']}#repost:{A}"
+    assert reply["urls"] == ["https://example.org/report"]
+    bob = "did:plc:bob00000000000000000000"
+    assert reply["reply_parent_author_did"] == bob and reply["reply_root_author_did"] == bob
     feed_calls = [c for c in mock_bsky.calls if "getAuthorFeed" in str(c.request.url)]
     assert len(feed_calls) == 3
     assert feed_calls[0].request.url.params["actor"] == "alice.bsky.social"
-    assert feed_calls[0].request.url.params["filter"] == "posts_and_replies_only"
+    assert feed_calls[0].request.url.params["filter"] == "posts_with_replies"
     updates = [(o.scope, o.key, o.value) for o in out if isinstance(o, CursorUpdate)]
     assert ("bluesky:author_cursor", "alice.bsky.social", "FCURSOR2") in updates
     assert updates[-1] == ("bluesky:actor_done", "alice.bsky.social", True)
@@ -251,7 +269,7 @@ async def test_actor_not_found_gap_continues(mock_bsky, bs_rules) -> None:
     ctx = make_ctx(make_spec({"actors": ["nobody.test", "alice.bsky.social"]}), bs_rules)
     out = await collect(make_collector(ctx.state, bs_rules), ctx)
     assert [g.reason for g in ctx.gaps] == ["actor_not_found"]
-    assert len(records(out)) == 2  # alice still collected
+    assert len(records(out)) == 3  # alice still collected (two posts and a repost)
 
 
 async def test_rate_limit_waits_then_succeeds(bs_rules) -> None:
@@ -400,7 +418,7 @@ def test_rules_file_valid(bs_rules) -> None:
     from cct.core.rules import validate_rules_file
 
     assert validate_rules_file(bs_rules["bluesky"], TODAY) == []
-    assert Path(ROOT / "rules" / "platforms" / "bluesky.yaml").exists()
+    assert Path(RULES_DIR / "platforms" / "bluesky.yaml").exists()
 
 
 async def test_public_mode_reads_author_feeds_without_login(bs_rules, tmp_path: Path) -> None:
@@ -419,3 +437,37 @@ async def test_public_mode_reads_author_feeds_without_login(bs_rules, tmp_path: 
     assert [g.reason for g in ctx.gaps] == ["requires_login"]
     assert all(r[TYPE_KEY] == "post" for r in records(out))
     await c.aclose()
+
+
+async def test_named_accounts_resolve_to_dids_once(mock_bsky, bs_rules) -> None:
+    """Listed handles are resolved to DIDs at start (getProfiles); pairs seen later are learned."""
+    profiles = {
+        "profiles": [
+            {"did": "did:plc:bob00000000000000000000", "handle": "bob.example.com"},
+        ]
+    }
+    route = mock_bsky.get(f"{PDS}/xrpc/app.bsky.actor.getProfiles").respond(json=profiles)
+    spec = make_spec({"actors": ["alice.bsky.social"]})
+    spec = spec.model_copy(
+        update={
+            "privacy": spec.privacy.model_copy(
+                update={
+                    "named_accounts": spec.privacy.named_accounts.model_copy(
+                        update={
+                            "justification": "Outlet.",
+                            "accounts": {"bluesky": ["bob.example.com"]},
+                        }
+                    )
+                }
+            )
+        }
+    )
+    ctx = make_ctx(spec, bs_rules)
+    collector = make_collector(ctx.state, bs_rules)
+    await collect(collector, ctx)
+    await collect(collector, ctx)  # a second target: no second resolution
+    assert route.call_count == 1
+    assert route.calls[0].request.url.params.get_list("actors") == ["bob.example.com"]
+    assert ctx.named_aliases == {"did:plc:bob00000000000000000000", "bob.example.com"}
+    # Nobody else is learned (alice and carol appear in the feed but are not listed).
+    assert not any("alice" in a or "carol" in a for a in ctx.named_aliases)

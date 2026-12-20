@@ -2,7 +2,12 @@
 
 Everything here is counting: records per day, engagement totals and medians, the most-viewed
 items, and link domains, hashtags and keywords that appear on two or more platforms (with the
-first time each was seen on each platform). No models, no claims about causes.
+first time each was seen on each platform). Also: the same link seen on two or more platforms
+(`url_spread`), who Telegram channels forward from (`forwards`), and Bluesky quotes and reposts
+(`bluesky_sharing`). No models, no claims about causes.
+
+Account values are shown as stored: named institutional accounts (spec privacy.named_accounts)
+are readable, every other account is a pseudonym code ("p_...").
 
 Input is the records exactly as written by the pipeline (identifiers already pseudonymized).
 Functions are robust to missing fields: a platform without a field simply has no value for it.
@@ -171,7 +176,33 @@ def extract_keywords(text: str) -> set[str]:
     return {w for w in (m.group(0).lower() for m in _WORD.finditer(text)) if w not in STOPWORDS}
 
 
+def record_urls(rec: Record) -> list[str] | None:
+    """The collector's normalized `urls` field, or None if the record has no such field."""
+    if "urls" not in rec:
+        return None
+    v = rec.get("urls")
+    return [str(u) for u in v if u] if isinstance(v, (list, tuple)) else []
+
+
+def url_key(url: str) -> str:
+    """Comparison key for a link: no scheme, no 'www.', no trailing slash."""
+    u = re.sub(r"^https?://", "", url.strip(), flags=re.I)
+    host, _, rest = u.partition("/")
+    key = normalize_domain(host) + ("/" + rest if rest else "")
+    return key.rstrip("/")
+
+
 def record_domains(rec: Record) -> set[str]:
+    """Link domains: from the record's `urls` field when it has any (structured links from
+    entities, facets, embeds and link previews), else extracted from the text (records without
+    structured links, and outputs from before the field existed)."""
+    urls = record_urls(rec)
+    if urls:
+        return {
+            d
+            for d in (normalize_domain(url_key(u).split("/", 1)[0].split(":")[0]) for u in urls)
+            if "." in d
+        }
     out = extract_domains(record_text(rec, LINK_FIELDS))
     for f in ("media_url",):
         v = rec.get(f)
@@ -264,6 +295,62 @@ class Signal:
 
 
 @dataclass
+class ForwardSource:
+    source: str  # @username / marked id if named, else a pseudonym code
+    kind: str | None  # channel | user | chat | hidden | unknown
+    count: int
+    named: bool
+    study_target: bool
+
+
+@dataclass
+class ChannelForwards:
+    channel: str
+    messages: int
+    forwards: int
+    sources: list[ForwardSource]  # top sources by count
+    distinct_sources: int
+    from_study_targets: int  # forwarded messages whose source is another collected channel
+    from_outside_named: int  # ... from a named account that is not a study target
+    from_outside_coded: int  # ... from a pseudonymized (unlisted) source
+
+
+@dataclass
+class ForwardNetwork:
+    channels: list[ChannelForwards]
+    edges: int  # forwarded messages with a known source
+    by_kind: dict[str, int]  # forwarded messages per source kind
+
+    @property
+    def total_forwards(self) -> int:
+        return sum(c.forwards for c in self.channels)
+
+    @property
+    def from_study_targets(self) -> int:
+        return sum(c.from_study_targets for c in self.channels)
+
+    @property
+    def from_outside_named(self) -> int:
+        return sum(c.from_outside_named for c in self.channels)
+
+    @property
+    def from_outside_coded(self) -> int:
+        return sum(c.from_outside_coded for c in self.channels)
+
+
+@dataclass
+class BlueskySharing:
+    posts: int  # authored posts (not reposts)
+    quotes: int  # authored posts that quote another post
+    self_quotes: int
+    reposts: int
+    self_reposts: int
+    quoted_authors: list[dict[str, Any]]  # [{account, count, named}]
+    reposted_authors: list[dict[str, Any]]
+    by_account: list[dict[str, Any]]  # [{account, posts, quotes, reposts}]
+
+
+@dataclass
 class StudyAnalysis:
     platforms: list[PlatformSummary]
     domains: list[Signal]
@@ -273,6 +360,11 @@ class StudyAnalysis:
     window_end: date | None = None
     bin_hours: int = 24
     topic_keywords: list[str] = field(default_factory=list)
+    # The same link on two or more platforms (channel boilerplate links excluded).
+    url_spread: list[Signal] = field(default_factory=list)
+    url_boilerplate: int = 0  # distinct links left out as per-account boilerplate
+    forwards: ForwardNetwork | None = None
+    bluesky_sharing: BlueskySharing | None = None
 
     @property
     def total_records(self) -> int:
@@ -285,6 +377,23 @@ class StudyAnalysis:
             "on_topic": {p.platform: p.on_topic for p in self.platforms},
             "shared_domains": [(s.term, s.n_platforms, s.total) for s in self.domains[:5]],
             "shared_hashtags": [(s.term, s.n_platforms, s.total) for s in self.hashtags[:5]],
+            "shared_urls": len(self.url_spread),
+            "forwards": None
+            if self.forwards is None
+            else {
+                "forwarded_messages": self.forwards.total_forwards,
+                "by_kind": self.forwards.by_kind,
+                "from_study_targets": self.forwards.from_study_targets,
+                "from_outside_named": self.forwards.from_outside_named,
+                "from_outside_coded": self.forwards.from_outside_coded,
+            },
+            "bluesky": None
+            if self.bluesky_sharing is None
+            else {
+                "posts": self.bluesky_sharing.posts,
+                "quotes": self.bluesky_sharing.quotes,
+                "reposts": self.bluesky_sharing.reposts,
+            },
         }
 
 
@@ -482,6 +591,199 @@ def shared_signals(
     return out[:limit]
 
 
+def is_code(value: Any) -> bool:
+    """True for a pseudonym written by the pseudonymize stage."""
+    return isinstance(value, str) and bool(re.fullmatch(r"p_[0-9a-f]{32}", value))
+
+
+def _tg_key(value: Any) -> str:
+    return str(value).strip().lstrip("@").casefold() if value else ""
+
+
+def boilerplate_urls(
+    data: Mapping[str, Sequence[Record]], share: float = 0.5, min_items: int = 4
+) -> set[tuple[str, str]]:
+    """(platform, url key) pairs that one account attaches to at least `share` of its items
+    (signatures, subscribe and social links), for accounts with at least `min_items` items."""
+    out: set[tuple[str, str]] = set()
+    for platform, recs in data.items():
+        per_acct: dict[str, list[set[str]]] = defaultdict(list)
+        for r in recs:
+            urls = record_urls(r)
+            if urls is None:
+                continue
+            per_acct[account_of(r) or "?"].append({url_key(u) for u in urls})
+        for items in per_acct.values():
+            if len(items) < min_items:
+                continue
+            counts: dict[str, int] = defaultdict(int)
+            for keys in items:
+                for k in keys:
+                    counts[k] += 1
+            out |= {(platform, k) for k, n in counts.items() if n / len(items) >= share}
+    return out
+
+
+def url_spread(data: Mapping[str, Sequence[Record]], limit: int = 20) -> tuple[list[Signal], int]:
+    """Links (compared by url_key) seen on two or more platforms, first-seen per platform.
+
+    Uses only the collectors' `urls` fields. Per-account boilerplate is excluded and counted.
+    """
+    boiler = boilerplate_urls(data)
+
+    def extract(platform: str) -> Any:
+        def inner(r: Record) -> set[str]:
+            return {url_key(u) for u in record_urls(r) or []} - {
+                k for (p, k) in boiler if p == platform
+            }
+
+        return inner
+
+    per: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    sizes = {p: len(recs) for p, recs in data.items()}
+    for platform, recs in data.items():
+        ext = extract(platform)
+        for r in recs:
+            t = record_time(r)
+            for term in ext(r):
+                slot = per[term].setdefault(platform, {"count": 0, "first_seen": None})
+                slot["count"] += 1
+                if t is not None and (slot["first_seen"] is None or t < slot["first_seen"]):
+                    slot["first_seen"] = t
+    out: list[Signal] = []
+    for term, plats in per.items():
+        dated = {p: v for p, v in plats.items() if v["first_seen"] is not None}
+        if len(plats) < 2 or len(dated) != len(plats):
+            continue
+        for p, v in plats.items():
+            v["share"] = v["count"] / sizes[p] if sizes[p] else 0.0
+        first = min(dated, key=lambda p: dated[p]["first_seen"])
+        out.append(Signal("url", term, dict(sorted(plats.items())), first))
+    out.sort(key=lambda s: (-s.n_platforms, -s.total, s.term))
+    return out[:limit], len({k for _, k in boiler})
+
+
+def forward_network(messages: Sequence[Record], top_n: int = 8) -> ForwardNetwork | None:
+    """Who each Telegram channel forwards from. Sources are shown as stored: named accounts
+    readable, others as stable codes. A source is a study target if it is one of the channels
+    collected in this run."""
+    if not messages or not any("fwd_from_source" in r or "is_forward" in r for r in messages):
+        return None
+    targets = {_tg_key(r.get("channel_username")) for r in messages} - {""}
+    target_ids = {f"-100{r['channel_id']}" for r in messages if r.get("channel_id")}
+    by_channel: dict[str, list[Record]] = defaultdict(list)
+    for r in messages:
+        by_channel[str(r.get("channel_username") or r.get("channel_id") or "?")].append(r)
+    by_kind: dict[str, int] = defaultdict(int)
+    edges = 0
+    channels: list[ChannelForwards] = []
+    for channel, recs in sorted(by_channel.items()):
+        fwd = [r for r in recs if r.get("is_forward") or r.get("fwd_from_source")]
+        counts: dict[str, int] = defaultdict(int)
+        kinds: dict[str, str | None] = {}
+        in_study = outside_named = outside_coded = 0
+        for r in fwd:
+            kind = r.get("fwd_from_kind")
+            by_kind[str(kind or "unknown")] += 1
+            src = r.get("fwd_from_source")
+            if not src:
+                continue
+            edges += 1
+            counts[str(src)] += 1
+            kinds[str(src)] = kind
+            if is_code(src):
+                outside_coded += 1
+            elif _tg_key(src) in targets or str(src) in target_ids:
+                in_study += 1
+            else:
+                outside_named += 1
+        top = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:top_n]
+        channels.append(
+            ChannelForwards(
+                channel=channel,
+                messages=len(recs),
+                forwards=len(fwd),
+                sources=[
+                    ForwardSource(
+                        source=s,
+                        kind=kinds.get(s),
+                        count=n,
+                        named=not is_code(s),
+                        study_target=not is_code(s) and (_tg_key(s) in targets or s in target_ids),
+                    )
+                    for s, n in top
+                ],
+                distinct_sources=len(counts),
+                from_study_targets=in_study,
+                from_outside_named=outside_named,
+                from_outside_coded=outside_coded,
+            )
+        )
+    # Busiest forwarders first; channels that forward nothing last.
+    channels.sort(key=lambda c: (-c.forwards, c.channel.casefold()))
+    return ForwardNetwork(channels=channels, edges=edges, by_kind=dict(sorted(by_kind.items())))
+
+
+def _top_accounts(values: Sequence[Any], top_n: int) -> list[dict[str, Any]]:
+    counts: dict[str, int] = defaultdict(int)
+    for v in values:
+        if v:
+            counts[str(v)] += 1
+    return [
+        {"account": a, "count": n, "named": not is_code(a)}
+        for a, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:top_n]
+    ]
+
+
+def bluesky_sharing(posts: Sequence[Record], top_n: int = 8) -> BlueskySharing | None:
+    """Quote and repost counts for Bluesky author feeds (counts only)."""
+    if not posts or not any("is_repost" in r or "quote_uri" in r for r in posts):
+        return None
+    authored = [r for r in posts if not r.get("is_repost")]
+    reposts = [r for r in posts if r.get("is_repost")]
+    quotes = [r for r in authored if r.get("quote_uri")]
+
+    def author(r: Record) -> Any:
+        return r.get("author_handle") or r.get("author_did")
+
+    def quoted(r: Record) -> Any:
+        return r.get("quote_author_handle") or r.get("quote_author_did")
+
+    def reposter(r: Record) -> Any:
+        return r.get("reposted_by_handle") or r.get("reposted_by_did")
+
+    self_q = sum(
+        1
+        for r in quotes
+        if r.get("quote_author_did") and r.get("quote_author_did") == r.get("author_did")
+    )
+    self_r = sum(
+        1
+        for r in reposts
+        if r.get("reposted_by_did") and r.get("reposted_by_did") == r.get("author_did")
+    )
+    rows: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0])
+    for r in authored:
+        rows[str(author(r) or "?")][0] += 1
+    for r in quotes:
+        rows[str(author(r) or "?")][1] += 1
+    for r in reposts:
+        rows[str(reposter(r) or "?")][2] += 1
+    return BlueskySharing(
+        posts=len(authored),
+        quotes=len(quotes),
+        self_quotes=self_q,
+        reposts=len(reposts),
+        self_reposts=self_r,
+        quoted_authors=_top_accounts([quoted(r) for r in quotes], top_n),
+        reposted_authors=_top_accounts([author(r) for r in reposts], top_n),
+        by_account=[
+            {"account": a, "posts": p, "quotes": q, "reposts": rp, "named": not is_code(a)}
+            for a, (p, q, rp) in sorted(rows.items(), key=lambda kv: -kv[1][0])
+        ],
+    )
+
+
 def analyze(
     records: Mapping[str, Mapping[str, Sequence[Record]]],
     topic_keywords: Sequence[str] = (),
@@ -492,12 +794,20 @@ def analyze(
     if bin_hours is None:
         days = (window[1] - window[0]).days + 1 if window else 7
         bin_hours = 6 if days <= 4 else 24
+    every = {p: primary_records(p, by_type)[1] for p, by_type in records.items()}
+    # Reposts (Bluesky) are someone else's post shown in a target's feed: counted in the
+    # sharing section only, not as the target's own content in volumes, accounts or signals.
+    own = {
+        p: {t: [r for r in rows if not r.get("is_repost")] for t, rows in by_type.items()}
+        for p, by_type in records.items()
+    }
     summaries = [
         summarize_platform(p, by_type, topic_keywords, window, bin_hours)
-        for p, by_type in records.items()
+        for p, by_type in own.items()
     ]
-    primary = {p: primary_records(p, by_type)[1] for p, by_type in records.items()}
+    primary = {p: primary_records(p, by_type)[1] for p, by_type in own.items()}
     texty = {p: recs for p, recs in primary.items() if p not in VOLUME_SUM_FIELD}
+    spread, boiler = url_spread(texty)
     return StudyAnalysis(
         platforms=summaries,
         domains=shared_signals("domain", texty, record_domains),
@@ -512,4 +822,8 @@ def analyze(
         window_end=window[1] if window else None,
         bin_hours=bin_hours,
         topic_keywords=list(topic_keywords),
+        url_spread=spread,
+        url_boilerplate=boiler,
+        forwards=forward_network(primary.get("telegram", [])),
+        bluesky_sharing=bluesky_sharing(every.get("bluesky", [])),
     )

@@ -87,7 +87,7 @@ citations:
   retention.deletion_request_days: https://www.tumblr.com/docs/en/api_agreement
 
 notes: >
-  NEEDS REVIEW (builds blocked). The API is official and documented (Tumblr API v2; rate limits
+  Reviewer checklist (see the sign-off history below). The API is official and documented (Tumblr API v2; rate limits
   read 2026-12-19 from tumblr/docs api.md, the source of tumblr.com/docs/en/api/v2), and the
   Application Developer and API License Agreement (last modified 2018-09-12) binds anyone calling the
   API. A human must verify: (1) that the Agreement, written for "Licensee Applications", permits
@@ -130,3 +130,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: e597c3d15278a4ec10c119caa10b111011b9481e2f655f15f8cfc1a98ebb0f97
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the sharing section, its cited clauses and the reviewer checklist; collection and sharing limits are acceptable.
+    content_sha256: 5d81684b8de5dc7dc5aafe778d7df4afddb7f3c6335030754a8e942fb5bd6afc

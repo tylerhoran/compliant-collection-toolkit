@@ -75,6 +75,42 @@
   </section>
 </div>
 
+<div class="cols">
+  <section class="panel" aria-labelledby="signoff-h" data-demo="signoff">
+    <h2 id="signoff-h">Human sign-off</h2>
+    {% set last = r.reviews[-1] if r.reviews else none %}
+    {% if last %}
+    <p class="hint">A person's approval is pinned to a SHA-256 hash of the exact rules content they read (everything except the review history). Edit one character and the sign-off stops counting until someone re-approves.</p>
+    <dl class="kv">
+      <dt>State</dt><dd>{% if r.signoff_state == 'pinned' %}<span class="chip ok">pinned: covers this exact file</span>{% elif r.signoff_state == 'legacy' %}<span class="chip warn">legacy: not pinned to a hash</span>{% elif r.signoff_state == 'stale' %}<span class="chip bad">stale: file changed after sign-off</span>{% else %}<span class="chip bad">{{ r.signoff_state }}</span>{% endif %}</dd>
+      <dt>Decision</dt><dd>{{ last.decision }} by <b>{{ last.reviewer }}</b> on {{ last.date }}</dd>
+      <dt>Note</dt><dd class="small">“{{ last.note }}”</dd>
+      <dt>Signed hash</dt><dd><code class="pin-hash">{{ last.content_sha256 or 'none recorded' }}</code></dd>
+      <dt>File now</dt><dd><code class="pin-hash">{{ r.content_sha256 }}</code></dd>
+    </dl>
+    <p class="hint" style="margin-top:var(--s3)">{{ r.reviews | length }} review{{ 's' if r.reviews | length != 1 }} recorded (append-only, in the rules file).</p>
+    {% else %}
+    <p class="bad">No person has signed off this rules file. Builds that use it are blocked.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="sharing-h" data-demo="sharing">
+    <h2 id="sharing-h">Sharing in replication packages</h2>
+    {% if r.sharing %}
+    {% set modes = {'ids_only': 'IDs only', 'aggregates_only': 'Aggregate counts only', 'fields': 'Listed fields only', 'none': 'Nothing'} %}
+    <p class="hint">What <code>cct export</code> may put in a package, read from this file. Others replicate by re-collecting with the spec and their own access.</p>
+    <dl class="kv">
+      <dt>Public package</dt><dd><span class="chip info big">{{ modes.get(r.sharing.public, r.sharing.public) }}</span>{% if r.sharing.citations.public %} <a class="cite" href="{{ r.sharing.citations.public }}" target="_blank" rel="noopener">clause</a>{% endif %}</dd>
+      {% if r.sharing.public_fields %}<dt>Fields</dt><dd>{% for rt, fl in r.sharing.public_fields.items() %}<div><span class="muted xs">{{ rt }}</span> {{ fl | join(', ') }}</div>{% endfor %}</dd>{% endif %}
+      <dt>Controlled-access archive</dt><dd>{{ 'Allowed, under a data-use agreement' if r.sharing.controlled_access else 'Not allowed' }}{% if r.sharing.citations.controlled_access %} <a class="cite" href="{{ r.sharing.citations.controlled_access }}" target="_blank" rel="noopener">clause</a>{% endif %}</dd>
+      {% if r.sharing.notes %}<dt>Note</dt><dd class="small">{{ r.sharing.notes }}</dd>{% endif %}
+    </dl>
+    {% else %}
+    <p><span class="chip bad">Excluded</span> No sharing clause is recorded with a citation, so this platform's data is left out of public and controlled-access packages (fail closed).</p>
+    {% endif %}
+  </section>
+</div>
+
 {% if r.notes %}
 <section class="panel" aria-labelledby="notes-h">
   <h2 id="notes-h">Reviewer notes</h2>
@@ -82,7 +118,7 @@
 </section>
 {% endif %}
 
-<section class="panel" aria-labelledby="src-h">
+<section class="panel" aria-labelledby="src-h" data-demo="sources">
   <h2 id="src-h">Sources</h2>
   <p class="hint">Every number above cites one of these. Links open the platform's own documentation.</p>
   <ul class="sources">{% for s in r.sources %}<li><a href="{{ s }}" target="_blank" rel="noopener">{{ s }}</a></li>{% endfor %}</ul>

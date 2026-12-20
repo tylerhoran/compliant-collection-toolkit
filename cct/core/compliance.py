@@ -15,6 +15,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
+from cct.core.named import bluesky_domain_handle, normalize_listed
 from cct.core.rules import (
     REVIEW_FAIL_DAYS,
     REVIEW_WARN_DAYS,
@@ -86,6 +87,7 @@ def check(
         _check_source(spec, i, source, rules.get(source.platform), policy, report, today)
     _check_policy(spec, policy, report, today)
     _check_vault_used(spec, rules, report)
+    _check_named_accounts(spec, rules, report)
     return report
 
 
@@ -238,6 +240,16 @@ def _check_source(
             E,
             "platform_needs_review",
             f"Platform {rules.platform!r} rules have status {rules.status!r}; builds are blocked.",
+            f"{p}.platform",
+        )
+    elif rules.signoff_state == "placeholder":
+        last = rules.reviews[-1]
+        report.add(
+            E,
+            "platform_review_placeholder",
+            f"Platform {rules.platform!r}: the latest sign-off ({last.date}) still contains "
+            "example text instead of a real reviewer and conclusion, so it does not count. "
+            f"Run `cct rules approve {rules.platform} --reviewer ... --note ...` with real ones.",
             f"{p}.platform",
         )
     elif rules.signoff_state == "stale":
@@ -517,6 +529,104 @@ def _check_vault_used(
         "privacy.deletion_lookup_vault is set, but no source has record keys that embed "
         "identifiers; no vault will be created.",
         "privacy.deletion_lookup_vault",
+    )
+
+
+def _check_named_accounts(
+    spec: ProjectSpec, rules: Mapping[str, PlatformRules], report: Report
+) -> None:
+    """privacy.named_accounts: justified, permitted by the platform rules, well-formed, and
+    flagged for IRB review. Fails closed: a platform whose rules do not permit naming blocks."""
+    named = spec.privacy.named_accounts
+    if not named.used:
+        return
+    path = "privacy.named_accounts"
+    if not (named.justification or "").strip():
+        report.add(
+            E,
+            "named_accounts_unjustified",
+            "privacy.named_accounts lists accounts to keep readable but gives no justification. "
+            "Say why naming these accounts is necessary (it goes into the IRB draft).",
+            f"{path}.justification",
+        )
+    sources = {s.platform: s for s in spec.sources}
+    total = 0
+    for platform, entries in named.accounts.items():
+        p = f"{path}.accounts.{platform}"
+        total += len(entries)
+        r = rules.get(platform)
+        if r is None or not r.named_accounts.permitted:
+            report.add(
+                E,
+                "named_accounts_not_permitted",
+                f"The {platform} rules do not permit keeping named institutional accounts "
+                "readable"
+                + (f" ({r.named_accounts.notes.strip()})" if r and r.named_accounts.notes else "")
+                + f"; remove {platform} from {path}.accounts so its identifiers stay "
+                "pseudonymized.",
+                p,
+            )
+            continue
+        bad = [e for e in entries if normalize_listed(platform, e) is None]
+        if bad:
+            report.add(
+                E,
+                "named_account_invalid",
+                f"{platform} named accounts {bad} are not valid handles or ids; matching is exact, "
+                "so each entry must be a single account handle or id.",
+                p,
+            )
+        src = sources.get(platform)
+        if src is None:
+            report.add(
+                W,
+                "named_accounts_unused",
+                f"{path}.accounts lists {platform}, but the spec collects nothing from it.",
+                p,
+            )
+            continue
+        fields = src.fields_by_type(r.default_record_type)
+        nameable = {
+            f
+            for t, fl in fields.items()
+            if t in r.record_types
+            for f in fl
+            if f in r.record_types[t].named_account_fields
+        } & set(spec.privacy.pseudonymize)
+        if not nameable and not spec.privacy.retain_raw_identifiers:
+            report.add(
+                W,
+                "named_accounts_no_effect",
+                f"No pseudonymized {platform} field can hold a named account, so the list "
+                "changes nothing for this platform.",
+                p,
+            )
+        if platform == "bluesky":
+            weak = [e for e in entries if not e.strip().startswith("did:")]
+            weak = [e for e in weak if not bluesky_domain_handle(e)]
+            if weak:
+                report.add(
+                    W,
+                    "named_account_unverified",
+                    f"Bluesky accounts {weak} do not use their organization's own domain as "
+                    "handle, so the handle alone does not show they are institutional. Confirm "
+                    "each is the organization's official account.",
+                    p,
+                )
+    report.add(
+        W,
+        "named_accounts_irb_review",
+        f"{total} account(s) will be stored by name instead of a pseudonym. Your IRB must review "
+        "this list and the justification; individuals and unlisted accounts stay pseudonymized.",
+        path,
+    )
+    report.add(
+        Q,
+        "named_accounts_confirm",
+        "Is every account in privacy.named_accounts an organization's official account (not a "
+        "person's, and not a personal account of a journalist or official)? Remove any that are "
+        "not; they will then be pseudonymized like everyone else.",
+        path,
     )
 
 

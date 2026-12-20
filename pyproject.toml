@@ -19,6 +19,9 @@ dependencies = [
 llm = ["anthropic>=1.0"]
 # Local web UI (`cct web`): catalog browser, spec checker, offline collector demos.
 web = ["fastapi>=0.115", "uvicorn>=0.30", "markdown>=3.6", "python-multipart>=0.0.9"]
+# Scripted demo walkthrough (scripts/demo/walkthrough.py). Drives the installed Google Chrome;
+# do not run `playwright install`.
+demo = ["playwright>=1.45", "imageio-ffmpeg>=0.5"]
 
 [project.scripts]
 cct = "cct.cli:app"

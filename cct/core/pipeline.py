@@ -53,6 +53,10 @@ class RunContext:
     gaps: list[Gap] = field(default_factory=list)
     counts: Counter[str] = field(default_factory=Counter)
     outputs: list[str] = field(default_factory=list)
+    # Normalized ids of accounts listed in privacy.named_accounts for this source's platform,
+    # learned by the collector (e.g. the DID or channel id a listed handle resolves to), so
+    # values that carry only the id still match. Read by the pseudonymize stage.
+    named_aliases: set[str] = field(default_factory=set)
 
     def add_gap(self, gap: Gap) -> None:
         log.warning("gap recorded: %s %s: %s", gap.platform, gap.target, gap.reason)

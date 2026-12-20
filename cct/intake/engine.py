@@ -196,6 +196,21 @@ class IntakeSession:
             return bool(r and r.limits.daily_quota_units is not None)
         if name == "identifiers_selected":
             return bool(self.spec.get("privacy", {}).get("pseudonymize"))
+        if name == "named_accounts_permitted":
+            # The rules permit naming, and a nameable identifier field is being pseudonymized.
+            if not r or not r.named_accounts.permitted or not sc.platform:
+                return False
+            pseudo = set(self.spec.get("privacy", {}).get("pseudonymize") or [])
+            fields = self.sources.get(sc.platform, {}).get("fields", {})
+            return any(
+                f in pseudo and f in r.record_types[t].named_account_fields
+                for t, fl in fields.items()
+                if t in r.record_types
+                for f in fl
+            )
+        if name == "named_accounts_listed":
+            accounts = self.spec.get("privacy", {}).get("named_accounts", {}).get("accounts", {})
+            return any(accounts.values())
         raise IntakeError(f"unknown derived value {name!r}")
 
     def _fmt(self, text: str, sc: _Scope) -> str:
@@ -271,7 +286,7 @@ class IntakeSession:
             value = None
         if path == "population.includes_minors":
             value = {"yes": True, "no": False}.get(value, "unknown")
-        path = path.format(kind=sc.kind or "")
+        path = path.format(kind=sc.kind or "", platform=sc.platform or "")
         if path == "record.fields":
             assert sc.platform and sc.rtype
             self.sources[sc.platform]["fields"][sc.rtype] = list(value or [])

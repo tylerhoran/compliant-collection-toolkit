@@ -18,7 +18,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from cct.core.compliance import Report, check
+from cct.core.compliance import Finding, Report, check
 from cct.core.provenance import RunManifest
 from cct.core.rules import find_policy, load_all_platform_rules
 from cct.core.spec import load_spec
@@ -65,6 +65,37 @@ def _docs(workdir: Path) -> dict[str, str]:
     return {**ordered, **dict(sorted(found.items()))}
 
 
+def _report(
+    summary: dict[str, Any],
+    spec: Any,
+    rules: dict[str, Any],
+    policy: Any,
+    run_day: date,
+    manifest: RunManifest | None,
+) -> Report:
+    """The verdict the run was made under.
+
+    Newer study.json files store the full report. For older ones, the check is re-run only if
+    the rules files on disk are byte-identical to the ones the run used (per the manifest);
+    otherwise the recorded finding codes are shown, never a verdict from different rules."""
+    if summary.get("report"):
+        return Report.model_validate(summary["report"])
+    used = {r.name: r.file_sha256 for r in (manifest.rules if manifest else [])}
+    same = bool(used) and all(
+        name in rules and rules[name].file_sha256 == sha for name, sha in used.items()
+    )
+    if same:
+        return check(spec, rules, policy, run_day)
+    comp = summary.get("compliance") or {}
+    note = "Recorded at run time (this study predates saved finding messages)."
+    return Report(
+        spec_hash=str(summary.get("spec_hash") or spec.spec_hash()),
+        checked_on=run_day,
+        errors=[Finding(code=c, message=note) for c in comp.get("errors", [])],
+        warnings=[Finding(code=c, message=note) for c in comp.get("warnings", [])],
+    )
+
+
 def load_study(workdir: Path, rules_dir: Path | None = None) -> StudyResult | None:
     """Rebuild a StudyResult from a study directory, or None if it can't be read."""
     try:
@@ -91,10 +122,13 @@ def _load(workdir: Path, rules_dir: Path | None) -> StudyResult | None:
     run_day = datetime.fromisoformat(started_at).date() if started_at else date.today()
     rules = load_all_platform_rules(rules_dir)
     policy = find_policy(spec.project.institution, rules_dir)
-    if summary.get("report"):
-        report = Report.model_validate(summary["report"])
-    else:  # studies written before the full report was saved: re-check as of the run date
-        report = check(spec, rules, policy, run_day)
+    manifest_path = workdir / "manifest.json"
+    manifest = (
+        _relocate(RunManifest.from_json(manifest_path.read_text(encoding="utf-8")), workdir)
+        if manifest_path.is_file()
+        else None
+    )
+    report = _report(summary, spec, rules, policy, run_day, manifest)
     plan = StudyPlan(
         preset=preset,
         spec=spec,
@@ -119,11 +153,7 @@ def _load(workdir: Path, rules_dir: Path | None) -> StudyResult | None:
     result.paths["summary"] = str(summary_path)
     if (workdir / "docs").is_dir():
         result.paths["docs"] = str(workdir / "docs")
-    manifest_path = workdir / "manifest.json"
-    if manifest_path.is_file():
-        manifest = _relocate(
-            RunManifest.from_json(manifest_path.read_text(encoding="utf-8")), workdir
-        )
+    if manifest is not None:
         result.manifest = manifest
         result.paths["manifest"] = str(manifest_path)
         if result.error is None and manifest.errors:

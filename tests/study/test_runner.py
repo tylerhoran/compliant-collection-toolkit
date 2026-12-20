@@ -67,13 +67,16 @@ async def test_run_study_offline_end_to_end(
     assert {r["name"] for r in manifest["rules"]} == {"telegram", "youtube", "bluesky"}
     assert (work / "docs" / "methods.md").exists()
 
-    # Identifiers were pseudonymized before they reached disk.
+    # Identifiers were pseudonymized before they reached disk, except the preset's named
+    # institutional accounts, which stay readable (and are recorded in the manifest).
+    named = {a for accts in manifest["named_accounts"].values() for a in accts}
+    assert "apnews.com" in named and manifest["named_accounts_justification"]
     for out in manifest["outputs"]:
         rows = pq.read_table(out).to_pylist()
         for row in rows:
             for f in ("author_handle", "author_did", "uri", "fwd_from_id"):
                 v = row.get(f)
-                assert v is None or str(v).startswith("p_"), (f, v)
+                assert v is None or str(v).startswith("p_") or v in named, (f, v)
             assert row["_provenance"]["spec_hash"] == res.plan.spec.spec_hash()
     raw = b"".join(Path(o).read_bytes() for o in manifest["outputs"])
     assert b"did:plc:" not in raw and b"fwd-account-7" not in raw
@@ -88,6 +91,22 @@ async def test_run_study_offline_end_to_end(
     summary = (work / "study.json").read_text()
     assert "live blog" not in summary and "explained" not in summary
     assert json.loads(summary)["compliance"]["ok"] is True
+
+
+async def test_run_study_uses_the_per_day_budget_without_an_explicit_cap(
+    signed_rules_dir: Path, tmp_path: Path, fake_factory: Any
+) -> None:
+    preset = get_preset("ukraine_news")
+    res = await run_study(
+        preset,
+        rules_dir=signed_rules_dir,
+        today=TODAY,
+        studies_dir=tmp_path / "studies",
+        collector_factory=fake_factory,
+    )
+    assert res.error is None, res.error
+    for t in res.targets:
+        assert t.cap == preset.per_target_cap(t.platform) and not t.cap_hit
 
 
 async def test_blocked_study_collects_nothing(

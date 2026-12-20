@@ -525,6 +525,13 @@ def live(
     max_records: Annotated[int, typer.Option(help="Stop each collector after N records.")] = 50,
     keep: Annotated[bool, typer.Option(help="Keep the temporary outputs.")] = False,
     verbose: Annotated[bool, typer.Option("-v", help="Show field coverage and gaps.")] = False,
+    rules_dir: RulesOpt = None,
+    all_fields: Annotated[
+        bool,
+        typer.Option(
+            "--all-fields", help="Request every allowed field (identifiers pseudonymized)."
+        ),
+    ] = False,
 ) -> None:
     """Verify collectors against the LIVE platforms (real network calls, your credentials)."""
     import asyncio
@@ -547,7 +554,12 @@ def live(
     for name in names:
         res = asyncio.run(
             run_live(
-                name, include_needs_review=include_needs_review, max_records=max_records, keep=keep
+                name,
+                include_needs_review=include_needs_review,
+                max_records=max_records,
+                keep=keep,
+                rules_dir=rules_dir,
+                all_fields=all_fields,
             )
         )
         counts = ", ".join(f"{k}={v}" for k, v in res.record_counts.items())
@@ -644,6 +656,18 @@ def study(
         ):
             top = ", ".join(f"{s.term} ({s.n_platforms} platforms, {s.total})" for s in sigs[:5])
             typer.echo(f"  {label}: {top or 'none'}")
+        a = res.analysis
+        typer.echo(f"  links on 2+ platforms: {len(a.url_spread)}")
+        if a.forwards:
+            fw = a.forwards
+            typer.echo(
+                f"  telegram forwards: {fw.total_forwards} (kinds {fw.by_kind}); from study "
+                f"channels {fw.from_study_targets}, other named {fw.from_outside_named}, coded "
+                f"{fw.from_outside_coded}"
+            )
+        if a.bluesky_sharing:
+            sh = a.bluesky_sharing
+            typer.echo(f"  bluesky: {sh.posts} posts, {sh.quotes} quotes, {sh.reposts} reposts")
     for platform, buckets in res.quota.items():
         typer.echo(f"  quota charged ({platform}): {buckets}")
     if res.manifest:
@@ -658,14 +682,31 @@ def study(
 def web(
     host: Annotated[str, typer.Option(help="Bind address (local only by default).")] = "127.0.0.1",
     port: Annotated[int, typer.Option(help="Port.")] = 8765,
+    demo: Annotated[
+        bool,
+        typer.Option(
+            "--demo",
+            help="Presentation mode: adds the scripted /terminal page and one-click examples.",
+        ),
+    ] = False,
 ) -> None:
     """Start the local web UI: catalog, spec checker and offline collector demos."""
+    import os
+
+    # Only the flag turns demo mode on; an inherited variable does not.
+    if demo:
+        os.environ["CCT_WEB_DEMO"] = "1"
+    else:
+        os.environ.pop("CCT_WEB_DEMO", None)
     try:
         import uvicorn
     except ImportError:
         typer.echo("The web UI needs the 'web' extra: uv sync --extra web", err=True)
         raise typer.Exit(2) from None
-    typer.echo(f"cct web UI on http://{host}:{port}  (Ctrl-C to stop)")
+    typer.echo(
+        f"cct web UI on http://{host}:{port}{'  [demo mode: /terminal]' if demo else ''}"
+        "  (Ctrl-C to stop)"
+    )
     uvicorn.run("cct.web.app:app", host=host, port=port, log_level="warning")
 
 

@@ -61,8 +61,11 @@ record_types:
       - view_count
       - like_count
       - comment_count
+      # Explicit links in snippet.description:
+      # https://developers.google.com/youtube/v3/docs/videos#snippet.description
+      - urls
     identifier_fields: []
-    free_text_fields: [title, description, tags]
+    free_text_fields: [title, description, tags, urls]
   comment:
     key_fields: [comment_id]
     allowed_fields:
@@ -94,7 +97,17 @@ programs:
     status: needs_review
     notes: "Encode the Researcher Program agreement's retention terms before enabling."
 
+# Named institutional accounts (spec privacy.named_accounts). Not permitted (fail closed).
+# Reviewed 2026-12-20: the Developer Policies contain no clause on naming accounts in stored data;
+# II.4 says "Don't allow unauthorized access to, or use of, user data". Video records already keep
+# the uploading channel (channel_id, channel_title) readable, so naming adds nothing there; the
+# only identifier fields are comment authors, nearly all individuals. Decided conservatively.
+named_accounts:
+  permitted: false
+  notes: "the uploading channel is already readable on video records; commenters stay coded"
+
 citations:
+  named_accounts.permitted: https://developers.google.com/youtube/terms/developer-policies
   limits.daily_quota_units: https://developers.google.com/youtube/v3/determine_quota_cost
   limits.quota_reset_timezone: https://developers.google.com/youtube/v3/determine_quota_cost
   limits.method_costs: https://developers.google.com/youtube/v3/determine_quota_cost
@@ -138,3 +151,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: 6f090e2286020f4d3e61bd5d6a9ec20032ec1f70babd764abef1cd947cc67f60
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the new link, forward, quote and repost fields and the named-accounts rule (Telegram channels and Bluesky permitted, YouTube not); collection and sharing limits are acceptable.
+    content_sha256: 049904b72399bd39575ba7804dba350e693d496e95d9b6f8ad348278f03b3925

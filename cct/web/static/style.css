@@ -487,3 +487,31 @@ svg.chart { display: block; overflow: visible; font-family: var(--sans); }
 .run-panel form { margin: 0; }
 .run-panel p { margin: 0; max-width: 46rem; }
 .head-actions form { margin: 0; }
+
+/* ---------------------------------------------------------------- demo terminal */
+.tty-cols { grid-template-columns: minmax(16rem, 0.6fr) minmax(0, 1.9fr); }
+.scene-list { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s3); }
+.scene-list .btn { width: 100%; text-align: left; font-weight: 600; }
+.scene-list p { margin: var(--s1) 0 0; }
+.tty-wrap { border-radius: var(--radius); overflow: hidden; border: 1px solid #000; box-shadow: 0 2px 0 var(--line-2); }
+.tty-bar { display: flex; align-items: center; gap: var(--s3); background: #2a2926; color: #d9d6cf; padding: 6px 12px; font: var(--fs-xs)/1.4 var(--mono); }
+.tty-dots i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #5a5853; margin-right: 5px; }
+.tty-dots i:first-child { background: var(--accent); }
+.tty-title { flex: 1; }
+.tty-status.run { color: #f2c38b; }
+.tty-status.good { color: #8fd6a8; }
+.tty-status.bad { color: #ff9b91; }
+.tty {
+  position: relative; margin: 0; background: #151515; color: #e8e6e1;
+  font: 0.9rem/1.5 var(--mono);
+  padding: var(--s4) var(--s5); height: 34rem; overflow: auto; white-space: pre-wrap; word-break: break-word;
+}
+.tty .tl.cmd { color: #fff; font-weight: 600; }
+.tty .prompt { color: var(--accent); }
+.tty .tl.note { color: #9d9a93; font-style: italic; }
+.tty .tl.good, .tty .tl.exit-ok { color: #8fd6a8; }
+.tty .tl.bad, .tty .tl.exit-bad { color: #ff9b91; }
+.tty .tl.warnl { color: #f2c38b; }
+.tty .tl.exit-ok, .tty .tl.exit-bad { font-size: 0.8rem; }
+.demo-examples { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.pin-hash { word-break: break-all; }

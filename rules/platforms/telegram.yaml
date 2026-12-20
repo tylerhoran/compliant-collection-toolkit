@@ -9,6 +9,12 @@ sources:
   - https://core.telegram.org/api/errors
   - https://core.telegram.org/api/offsets
   - https://core.telegram.org/method/messages.getHistory
+  - https://core.telegram.org/constructor/messageFwdHeader
+  - https://core.telegram.org/constructor/messageEntityUrl
+  - https://core.telegram.org/constructor/messageEntityTextUrl
+  - https://core.telegram.org/constructor/messageMediaWebPage
+  - https://core.telegram.org/constructor/messageReplyHeader
+  - https://telegram.org/faq_channels
 
 limits:
   daily_quota_units: null
@@ -47,12 +53,30 @@ record_types:
       - replies_count
       - author_id
       - author_signature
+      # messageReplyHeader.reply_to_msg_id: https://core.telegram.org/constructor/messageReplyHeader
       - reply_to_message_id
       - fwd_from_id
+      # Forward provenance, from messageFwdHeader (from_id, from_name, channel_post, date):
+      # https://core.telegram.org/constructor/messageFwdHeader
+      - is_forward        # fwd_from is set
+      - fwd_from_kind     # channel | user | chat | hidden (from_name only) | unknown
+      - fwd_from_source   # channel @username or -100<id>; user id; hidden:<from_name>
+      - fwd_from_post_id  # channel_post: id of the original channel message
+      - fwd_from_date     # date: when the original message was sent
+      # Links from messageEntityUrl / messageEntityTextUrl and messageMediaWebPage.webpage.url:
+      # https://core.telegram.org/constructor/messageEntityUrl
+      # https://core.telegram.org/constructor/messageEntityTextUrl
+      # https://core.telegram.org/constructor/messageMediaWebPage
+      - urls
       - media_type
       - grouped_id
-    identifier_fields: [author_id, author_signature, fwd_from_id]
-    free_text_fields: [text]
+    identifier_fields: [author_id, author_signature, fwd_from_id, fwd_from_source]
+    # Links can point at people (e.g. t.me/<someone>), so they are treated like free text.
+    free_text_fields: [text, urls]
+    # Only fwd_from_source can be named, and only a broadcast channel's @username or -100<id>
+    # form can match a listed account: users (bare numeric ids), groups (chat:<id>) and hidden
+    # senders (hidden:<name>) never match and are always pseudonymized.
+    named_account_fields: [fwd_from_source]
 default_record_type: message
 
 target_kinds: [channels]
@@ -63,7 +87,19 @@ prohibited:
   - "Using collected data to train or fine-tune AI/ML models (API ToS 1.5)."
   - "Collecting from private chats or groups the research account was not legitimately admitted to."
 
+# Named institutional accounts (spec privacy.named_accounts). Permitted for public broadcast
+# channels only. Basis (read 2026-12-20): Telegram's channel FAQ describes channels as "a tool for
+# broadcasting public messages to large audiences"; "Public channels have a username" and "Anyone
+# can find them in Telegram search and join"; a channel post "is signed with the channel's name
+# and not yours". These rules already keep the collected channel's own username readable (it is
+# not an identifier field). API ToS 1.1 requires guarding users' privacy, so users, groups and
+# hidden forward senders are never named. No ToS clause addresses naming channels in research data.
+named_accounts:
+  permitted: true
+  notes: "public broadcast channels only; users, groups and hidden senders are never named"
+
 citations:
+  named_accounts.permitted: https://telegram.org/faq_channels
   limits.page_sizes: https://core.telegram.org/api/offsets
   limits.requests_per_second: https://core.telegram.org/api/errors
   limits.honor_flood_wait: https://core.telegram.org/api/errors
@@ -100,3 +136,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: a2ba309ace1123f30297db49213b6a731a89df9999f89a63a8ef2ddf134cd92c
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the new link, forward, quote and repost fields and the named-accounts rule (Telegram channels and Bluesky permitted, YouTube not); collection and sharing limits are acceptable.
+    content_sha256: 0a2c9884531863155cb0bb985b73f7aa28d205b88fbdb11a580cbb5b75d19939

@@ -122,6 +122,8 @@ def _stages(
                     s.params["fields"],
                     s.params.get("key_types", []),
                     vault=vault if s.params.get("vault") else None,
+                    named=s.params.get("named", []),
+                    named_fields=s.params.get("named_fields", []),
                 )
             )
         elif s.name == "provenance":
@@ -198,6 +200,12 @@ async def run(
             file_sha256=policy.file_sha256,
         )
         if policy
+        else None,
+        named_accounts={
+            p: list(v) for p, v in sorted(spec.privacy.named_accounts.accounts.items())
+        },
+        named_accounts_justification=spec.privacy.named_accounts.justification
+        if spec.privacy.named_accounts.used
         else None,
     )
     state.start_run(run_id, config.spec_hash, manifest.started_at)

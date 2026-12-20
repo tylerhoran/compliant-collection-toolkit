@@ -18,7 +18,13 @@ from typing import Annotated, Any
 import markdown as md
 import yaml
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    StreamingResponse,
+)
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
@@ -45,6 +51,7 @@ from cct.study.charts import ON_TOPIC as CHART_ON_TOPIC
 from cct.study.charts import OTHER as CHART_OTHER
 from cct.study.charts import timeline_svg
 from cct.study.presets import DEFAULT_PRESET, PRESETS
+from cct.web import terminal
 from cct.web.intake_chat import ChatState, IntakeChat, Message, assistant_status, display
 
 HERE = Path(__file__).resolve().parent
@@ -97,6 +104,12 @@ def _static_version() -> str:
     return h.hexdigest()[:10]
 
 
+def demo_enabled() -> bool:
+    """Demo mode (`cct web --demo`): the scripted /terminal page and one-click examples."""
+    return os.environ.get("CCT_WEB_DEMO") == "1"
+
+
+templates.env.globals["demo_enabled"] = demo_enabled
 templates.env.globals.update(
     version=__version__, catalog_version=CATALOG_VERSION, static_v=_static_version()
 )
@@ -155,6 +168,7 @@ STAGE_HELP: dict[str, str] = {
 CODE_LABELS: dict[str, str] = {
     "platform_needs_review": "platform terms not yet reviewed",
     "platform_review_unsigned": "no person has signed off the platform rules",
+    "platform_review_placeholder": "the sign-off still has example text, not a real review",
     "program_needs_review": "access program not yet reviewed",
     "rules_stale": "rules review is out of date",
     "irb_none": "no IRB submission",
@@ -362,9 +376,13 @@ def _cards() -> list[PlatformCard]:
 
 
 def _spec_examples() -> dict[str, str]:
+    """Example specs: passing ones by name, then known-bad ones as `blocked/<name>`."""
     if not EXAMPLES.exists():
         return {}
-    return {p.stem: p.read_text(encoding="utf-8") for p in sorted(EXAMPLES.glob("*.yaml"))}
+    out = {p.stem: p.read_text(encoding="utf-8") for p in sorted(EXAMPLES.glob("*.yaml"))}
+    for p in sorted((EXAMPLES / "blocked").glob("*.yaml")):
+        out[f"blocked/{p.stem}"] = p.read_text(encoding="utf-8")
+    return out
 
 
 def _evaluate(spec: ProjectSpec) -> dict[str, Any]:
@@ -510,15 +528,36 @@ async def demos_run_all() -> RedirectResponse:
     return RedirectResponse("/demos", status_code=303)
 
 
+# One-click examples on /check in demo mode: (example name, button label).
+DEMO_EXAMPLES: list[tuple[str, str]] = [
+    ("blocked/demo_blocked", "Load example: blocked spec"),
+    ("demo_fixed", "Load example: fixed spec"),
+]
+
+
 @app.get("/check", response_class=HTMLResponse)
-def check_form(request: Request, example: str | None = None) -> HTMLResponse:
+def check_form(request: Request, example: str | None = None, run: int = 0) -> HTMLResponse:
+    """`run=1` (used by the demo buttons) loads the example and checks it in one step."""
     examples = _spec_examples()
     selected = example if example in examples else next(iter(examples), None)
     text = examples.get(selected or "", "")
+    result: dict[str, Any] | None = None
+    if run and example in examples:
+        try:
+            result = _evaluate(ProjectSpec.model_validate(yaml.safe_load(text) or {}))
+        except (yaml.YAMLError, ValidationError) as exc:
+            result = {"invalid": str(exc)}
+    demo_examples = [(k, label) for k, label in DEMO_EXAMPLES if k in examples]
     return templates.TemplateResponse(
         request,
         "check.html",
-        {"examples": examples, "selected": selected, "text": text, "result": None},
+        {
+            "examples": examples,
+            "selected": selected,
+            "text": text,
+            "result": result,
+            "demo_examples": demo_examples if demo_enabled() else [],
+        },
     )
 
 
@@ -534,7 +573,13 @@ def check_submit(request: Request, spec_text: str = Form(...)) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "check.html",
-        {"examples": _spec_examples(), "selected": None, "text": spec_text, "result": result},
+        {
+            "examples": _spec_examples(),
+            "selected": None,
+            "text": spec_text,
+            "result": result,
+            "demo_examples": [],
+        },
     )
 
 
@@ -760,3 +805,73 @@ def study_manifest_download(study_id: str) -> FileResponse:
     if not path or not Path(path).exists():
         raise HTTPException(404, "this study has no run manifest (nothing was collected)")
     return FileResponse(path, media_type="application/json", filename="manifest.json")
+
+
+# ------------------------------------------------------------------- demo terminal
+_TERMINAL_BUSY = False
+
+
+def _require_demo() -> None:
+    if not demo_enabled():
+        raise HTTPException(404, "Not Found")
+
+
+@app.get("/terminal", response_class=HTMLResponse)
+def terminal_page(request: Request) -> HTMLResponse:
+    _require_demo()
+    study = terminal.latest_study(_studies_dir())
+    return templates.TemplateResponse(
+        request,
+        "terminal.html",
+        {"scenes": SCENE_INFO, "study_id": study.name if study else None},
+    )
+
+
+# Titles and one-line descriptions shown on /terminal; the commands live in cct.web.terminal.
+SCENE_INFO: list[tuple[str, str, str]] = [
+    (
+        "export",
+        "Replication package",
+        "Export the latest study at the public tier, verify it, and list what is inside.",
+    ),
+    (
+        "tamper",
+        "Tamper check",
+        "Change one byte in a copy of the package; verification must fail and name the file.",
+    ),
+    (
+        "governance",
+        "Rules governance",
+        "Edit one number in a copy of the rules; the human "
+        "sign-off no longer covers it, so the check fails closed.",
+    ),
+]
+
+
+@app.post("/terminal/run")
+async def terminal_run(request: Request, scene: str = Form(...)) -> StreamingResponse:
+    """Run a named scene from the server-side allowlist; stream NDJSON events."""
+    _require_demo()
+    origin = request.headers.get("origin")
+    if origin and origin.split("://", 1)[-1] != request.headers.get("host"):
+        raise HTTPException(403, "cross-origin request refused")
+    if scene not in terminal.SCENE_NAMES:
+        raise HTTPException(404, "unknown scene")
+    if _TERMINAL_BUSY:
+        raise HTTPException(409, "another scene is running")
+    ctx = terminal.default_context(_studies_dir(), _rules_dir())
+
+    async def events() -> Any:
+        global _TERMINAL_BUSY
+        _TERMINAL_BUSY = True
+        try:
+            async for ev in terminal.run_scene(scene, ctx):
+                yield json.dumps(ev, ensure_ascii=False) + "\n"
+        finally:
+            _TERMINAL_BUSY = False
+
+    return StreamingResponse(
+        events(),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )

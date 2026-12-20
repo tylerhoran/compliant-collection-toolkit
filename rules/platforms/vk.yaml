@@ -102,7 +102,7 @@ citations:
   limits.requests_per_second: https://dev.vk.ru/en/api/api-requests
 
 notes: >
-  NEEDS REVIEW - collection is blocked until a human completes these checks.
+  Reviewer checklist (see the sign-off history below):
   (1) Terms: VK Platform Rules (rev. 10.12.2024, https://dev.vk.ru/en/rules) prohibit storing
   user data (including user IDs) for purposes unrelated to the application's operation (2.1),
   transferring it to third parties (2.2), using API data to create analytical reports or scoring
@@ -154,3 +154,8 @@ reviews:
     date: 2026-12-20
     note: <what you re-read and concluded>
     content_sha256: 19ac6fd48cea6b03b96317aa921d1ab34892bf1334a113b3e70dbaeb8f03d1c3
+  - decision: approved
+    reviewer: Tyler Horan
+    date: 2026-12-20
+    note: Re-read on 2026-12-20 including the sharing section, its cited clauses and the reviewer checklist; collection and sharing limits are acceptable.
+    content_sha256: e6bd48a0aee7293b0dfebcaefbd28061ed45afbd75ad0c36672d8f8ada022fd9

@@ -45,7 +45,14 @@ uv run cct docs  examples/specs/telegram_channels_pilot.yaml -o /tmp/docs
 uv sync --extra web
 uv run cct web            # http://127.0.0.1:8765 (local only)
 uv run cct demo           # list demos; `uv run cct demo youtube` replays one in the terminal
+uv run cct web --demo     # presentation mode: adds /terminal and one-click examples on /check
 ```
+
+`--demo` adds a **Terminal** page that runs three fixed, server-side scenes (export a
+replication package, tamper with it, edit a rules copy) and streams the real output; the
+browser can only name a scene. A scripted walkthrough for screen recording lives in
+`scripts/demo/walkthrough.py` (`uv sync --extra demo`, uses the installed Google Chrome); the
+narration and pre-flight checklist are in `docs/demo/SCRIPT.md`.
 
 Every catalog collector (25) has an offline demo. It runs the **real** collector and the real
 pipeline (validate → project_fields → pseudonymize → dedupe → provenance → sink) against
@@ -116,11 +123,14 @@ AppView. Search still needs a login.
 uv run cct study --list             # presets
 uv run cct study ukraine_news       # check, build, collect, analyse
 uv run cct study ukraine_news --check-only
+uv run cct study state_amplification   # Telegram forward network of official state channels
 ```
 
 A preset is a research question plus public institutional accounts. It becomes an ordinary
 spec, goes through the real compliance check (nothing is collected if it fails), and runs
-the catalog pipeline with a per-account record cap. Output goes to `~/.cct/studies/<run>/`
+the catalog pipeline with a per-account record cap (a per-day budget set above each account's
+measured posting rate, so every day of the window is covered; a capped account is flagged on
+the results page). Output goes to `~/.cct/studies/<run>/`
 (override with `CCT_STUDIES_DIR`): pseudonymized Parquet, `manifest.json`, the draft
 IRB/DMP/methods text, and a counts-only `study.json`. The web UI's **Live study** page
 shows the verdict before running and, afterwards, timelines, signals shared across platforms,

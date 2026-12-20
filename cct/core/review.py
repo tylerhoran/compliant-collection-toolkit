@@ -14,10 +14,9 @@ from typing import Literal
 
 import yaml
 
-from cct.core.rules import load_platform_rules, rules_content_sha256
+from cct.core.rules import is_placeholder_review, load_platform_rules, rules_content_sha256
 
 Decision = Literal["approved", "revoked"]
-_PLACEHOLDER_NAMES = {"your full name", "full name", "name", "your name", "reviewer"}
 
 
 class ReviewError(ValueError):
@@ -30,7 +29,7 @@ def record_review(path: Path, decision: Decision, reviewer: str, note: str, toda
         raise ReviewError("--reviewer must name the person who reviewed the terms")
     if len(note) < 10:
         raise ReviewError("--note must say what was reviewed and concluded (10+ characters)")
-    if reviewer.lower() in _PLACEHOLDER_NAMES or note.endswith(("...", "…")):
+    if is_placeholder_review(reviewer, note):
         raise ReviewError("replace the example placeholders with your real name and conclusions")
     original = path.read_text(encoding="utf-8")
     text = original

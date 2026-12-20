@@ -22,6 +22,11 @@
         </select>
         <button class="btn" type="submit">Load</button>
       </div>
+      {% if demo_examples %}
+      <div class="demo-examples">
+        {% for key, label in demo_examples %}<a class="btn{{ ' primary' if key == selected and result }}" href="/check?example={{ key | urlencode }}&amp;run=1" data-demo="example-{{ key.split('/')[-1] }}">{{ label }}</a>{% endfor %}
+      </div>
+      {% endif %}
     </form>
 
     <form method="post" action="/check" class="panel" data-busy="Checking…">
@@ -40,7 +45,7 @@
     </form>
   </div>
 
-  <div aria-live="polite">
+  <div aria-live="polite" id="result" data-demo="check-result">
     {% if result %}
       {% if result.invalid %}
         <section class="verdict bad" aria-labelledby="inv-h">

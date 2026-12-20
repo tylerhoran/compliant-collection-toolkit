@@ -23,6 +23,9 @@
 {% if spec.privacy.pseudonymize %}
 - **Pseudonymization:** identifier fields are replaced before storage. The pseudonymization key is kept outside the data directory, and anyone who can access the key should be documented here.
 {% endif %}
+{% if named %}
+- **Named institutional accounts:** these organizations' official accounts are stored by name, not pseudonymized: {% for platform, accts in named %}{{ platform | platform_name }}: {{ accts | join(", ") }}{% if not loop.last %}; {% endif %}{% endfor %}. Why: {{ spec.privacy.named_accounts.justification or "(not given)" }} All other accounts remain pseudonymized. The list is recorded in every run manifest.
+{% endif %}
 {% if vault_used %}
 - **Deletion-lookup vault:** some platforms' record keys embed account identifiers (for example, a Bluesky post address contains the author's DID). In the dataset these keys are pseudonymized. To honor platform deletion obligations, the original keys are kept in a separate file beside the pseudonymization key (outside the data directory, readable only by its owner), used only to ask the platform whether stored posts still exist. Entries are removed when their records are deleted or expire. The vault is destroyed together with the key at the end of the project; list who can access it here.
 {% endif %}

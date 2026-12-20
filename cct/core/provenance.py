@@ -82,6 +82,10 @@ class RunManifest(BaseModel):
     host_platform: str = Field(default_factory=_platform.platform)
     rules: list[RulesRef] = Field(default_factory=list)
     policy: RulesRef | None = None
+    # Institutional accounts the spec names (kept readable instead of pseudonymized), per
+    # platform as listed in privacy.named_accounts, and the stated justification.
+    named_accounts: dict[str, list[str]] = Field(default_factory=dict)
+    named_accounts_justification: str | None = None
     pipeline: list[str] = Field(default_factory=list)
     sources: list[SourceSummary] = Field(default_factory=list)
     gaps: list[Gap] = Field(default_factory=list)

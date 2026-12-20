@@ -60,6 +60,11 @@ def _records(platform: str, target: str, n: int) -> list[Record]:
                     "forwards": i,
                     "replies_count": None,
                     "fwd_from_id": "fwd-account-7" if i == 0 else None,
+                    # i == 0: forwarded from a user; i == 1: from another study channel.
+                    "is_forward": i in (0, 1),
+                    "fwd_from_kind": {0: "user", 1: "channel"}.get(i),
+                    "fwd_from_source": {0: "fwd-account-7", 1: "@bbcrussian"}.get(i),
+                    "urls": [f"https://www.example-news.org/a/{i}"],
                     "media_type": None,
                 }
             )
@@ -79,6 +84,7 @@ def _records(platform: str, target: str, n: int) -> list[Record]:
                     "view_count": 5000 + i,
                     "like_count": 50,
                     "comment_count": 5,
+                    "urls": ["https://www.example-news.org/a/1"],
                 }
             )
         elif platform == "bluesky":
@@ -98,6 +104,11 @@ def _records(platform: str, target: str, n: int) -> list[Record]:
                     "langs": ["en"],
                     "embed_type": None,
                     "hashtags": ["Ukraine"] if i % 2 == 0 else [],
+                    "urls": [f"https://example-news.org/a/{i}"],
+                    "is_repost": i == 5,
+                    "reposted_by_handle": target if i == 5 else None,
+                    "quote_uri": "at://did:plc:someone/app.bsky.feed.post/q" if i == 4 else None,
+                    "quote_author_handle": "someone.example" if i == 4 else None,
                 }
             )
     return out

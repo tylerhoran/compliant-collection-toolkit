@@ -6,6 +6,16 @@
   with a recorded gap rather than hammering the API.
 - Resumes from (channel, last_message_id) checkpoints.
 - Records message-id gaps (deleted or service messages) in the manifest.
+- Links: `urls` from URL / text-URL message entities and the link-preview (webpage) media,
+  normalized and de-duplicated.
+- Forwards: kind of the original sender (channel, user, chat or hidden), its identifier, the
+  original post id and date. A channel is identified by its @username when Telethon already holds
+  the channel entity (it arrives with the history page, or was resolved before), else by its
+  marked id `-100<id>`. Users are identified by numeric id only, hidden senders by their forward
+  name; both are always pseudonymized (the rules never mark them nameable in a way that matches).
+- Named accounts (spec privacy.named_accounts.telegram): listed @usernames are resolved to
+  channel ids once at collection start (FloodWait-aware, cached), so forwards that carry only a
+  channel id still match.
 """
 
 from __future__ import annotations
@@ -23,9 +33,11 @@ from cct.collectors.base import (
     CollectorUnavailable,
     iso,
     parse_ts,
+    unique_urls,
     utcnow,
     window_bounds,
 )
+from cct.core.named import normalize_listed
 from cct.core.pipeline import COLLECTED_AT_KEY, KEY_KEY, TYPE_KEY, CursorUpdate, Record, RunContext
 from cct.core.provenance import Gap
 from cct.stages.checkpoint import Checkpoints
@@ -112,6 +124,36 @@ def _is_service(msg: Any) -> bool:
     return type(msg).__name__ == "MessageService"
 
 
+def _username(entity: Any) -> str | None:
+    """A channel's public username (newer layers may list several under `usernames`)."""
+    name = getattr(entity, "username", None)
+    if name:
+        return str(name)
+    for u in getattr(entity, "usernames", None) or []:
+        if getattr(u, "active", False) and getattr(u, "username", None):
+            return str(u.username)
+    return None
+
+
+def _message_urls(msg: Any) -> list[str] | None:
+    """Links from URL and text-URL entities and from the link preview (webpage) media."""
+    from telethon.tl.types import MessageEntityTextUrl, MessageEntityUrl
+
+    raws: list[str | None] = []
+    if getattr(msg, "entities", None) and getattr(msg, "message", None):
+        try:
+            pairs = msg.get_entities_text(cls=(MessageEntityUrl, MessageEntityTextUrl))
+        except Exception:  # malformed offsets: skip entities rather than fail the message
+            pairs = []
+        for ent, text in pairs:
+            raws.append(ent.url if isinstance(ent, MessageEntityTextUrl) else text)
+    media = getattr(msg, "media", None)
+    page = getattr(media, "webpage", None) if media is not None else None
+    if page is not None:
+        raws.append(getattr(page, "url", None))
+    return unique_urls(raws)
+
+
 class TelegramCollector:
     platform: ClassVar[str] = "telegram"
     name: ClassVar[str] = "telegram"
@@ -134,6 +176,12 @@ class TelegramCollector:
             "author_signature": "string",
             "reply_to_message_id": "int",
             "fwd_from_id": "string",
+            "is_forward": "bool",
+            "fwd_from_kind": "string",
+            "fwd_from_source": "string",
+            "fwd_from_post_id": "int",
+            "fwd_from_date": "timestamp",
+            "urls": "string_list",
             "media_type": "string",
             "grouped_id": "int",
         }
@@ -152,6 +200,9 @@ class TelegramCollector:
         self.page_size = page_size
         self._closers = closers or []
         self._entities: dict[tuple[int, str], Any] = {}
+        # channel id -> public username, from entities Telethon already holds (no extra calls).
+        self._usernames: dict[int, str] = {}
+        self._named_resolved = False
 
     @classmethod
     async def create(cls, env: CollectorEnv) -> TelegramCollector:
@@ -175,6 +226,7 @@ class TelegramCollector:
     async def collect(self, ctx: RunContext) -> AsyncIterator[Record | CursorUpdate]:
         start, end = window_bounds(ctx.source.window.start, ctx.source.window.end)
         ckpt = Checkpoints(ctx.state, self.platform)
+        await self._resolve_named(ctx)
         for channel in ctx.source.targets.get("channels", []):
             async for item in self._channel(channel, start, end, ckpt, ctx):
                 yield item
@@ -197,6 +249,7 @@ class TelegramCollector:
             client = self.pool.clients[idx]
             try:
                 entity = await self._entity(idx, channel)
+                self._remember(entity)
                 n = 0
                 async for msg in client.iter_messages(
                     entity, reverse=True, offset_date=start, min_id=last_id, limit=None
@@ -229,6 +282,74 @@ class TelegramCollector:
                 break
         self._report_id_gaps(channel, seen_ids, ctx)
 
+    def _remember(self, entity: Any) -> None:
+        cid, name = getattr(entity, "id", None), _username(entity)
+        if isinstance(cid, int) and name and type(entity).__name__ not in ("User", "UserEmpty"):
+            self._usernames[cid] = name
+
+    async def _resolve_named(self, ctx: RunContext) -> None:
+        """Resolve listed named @usernames to channel ids once (cached across targets).
+
+        A FLOOD_WAIT benches the session and the next one is tried; if none is free within
+        max_flood_wait the account stays unresolved (forwards carrying only its id are then
+        pseudonymized, the safe direction) and a gap is recorded.
+        """
+        if self._named_resolved:
+            return
+        self._named_resolved = True
+        listed = ctx.spec.privacy.named_accounts.accounts.get(self.platform, [])
+        for entry in listed:
+            norm = normalize_listed(self.platform, entry)
+            if norm is None:
+                continue
+            if norm.startswith("-100"):
+                ctx.named_aliases.add(norm)
+                continue
+            while True:
+                try:
+                    idx = await self.pool.acquire()
+                except GiveUp as exc:
+                    ctx.add_gap(
+                        Gap(
+                            platform=self.platform,
+                            target=entry,
+                            reason="named_account_unresolved",
+                            detail=str(exc),
+                        )
+                    )
+                    break
+                try:
+                    if self.bucket:
+                        await self.bucket.acquire()
+                    entity = await self._entity(idx, entry)
+                except Exception as exc:
+                    wait = _flood_seconds(exc)
+                    if wait is not None:
+                        self.pool.bench(idx, wait)
+                        continue
+                    ctx.add_gap(
+                        Gap(
+                            platform=self.platform,
+                            target=entry,
+                            reason="named_account_unresolved",
+                            detail=type(exc).__name__,
+                        )
+                    )
+                    break
+                if getattr(entity, "broadcast", False) is True:
+                    self._remember(entity)
+                    ctx.named_aliases.add(f"-100{entity.id}")
+                else:  # a user or group: never named on Telegram
+                    ctx.add_gap(
+                        Gap(
+                            platform=self.platform,
+                            target=entry,
+                            reason="named_account_not_channel",
+                            detail="only broadcast channels can be named; it stays pseudonymized",
+                        )
+                    )
+                break
+
     def _report_id_gaps(self, channel: str, ids: list[int], ctx: RunContext) -> None:
         if len(ids) < 2:
             return
@@ -245,8 +366,42 @@ class TelegramCollector:
                 )
             )
 
-    @staticmethod
-    def _record(msg: Any, entity: Any) -> Record:
+    def _forward(self, msg: Any, fwd: Any) -> dict[str, Any]:
+        """Forward provenance. Identifiers here are pseudonymized downstream."""
+        if fwd is None:
+            return {
+                "is_forward": False,
+                "fwd_from_kind": None,
+                "fwd_from_source": None,
+                "fwd_from_post_id": None,
+                "fwd_from_date": None,
+            }
+        peer = getattr(fwd, "from_id", None)
+        kind, source = "unknown", None
+        if peer is not None and getattr(peer, "channel_id", None) is not None:
+            kind = "channel"
+            cid = int(peer.channel_id)
+            chat = getattr(getattr(msg, "forward", None), "chat", None)
+            if chat is not None and getattr(chat, "id", None) == cid:
+                self._remember(chat)
+            name = self._usernames.get(cid)
+            source = f"@{name}" if name else f"-100{cid}"
+        elif peer is not None and getattr(peer, "user_id", None) is not None:
+            kind, source = "user", str(peer.user_id)
+        elif peer is not None and getattr(peer, "chat_id", None) is not None:
+            kind, source = "chat", f"chat:{peer.chat_id}"
+        elif getattr(fwd, "from_name", None):
+            # The sender hides their account; only a display name is given.
+            kind, source = "hidden", f"hidden:{fwd.from_name}"
+        return {
+            "is_forward": True,
+            "fwd_from_kind": kind,
+            "fwd_from_source": source,
+            "fwd_from_post_id": getattr(fwd, "channel_post", None),
+            "fwd_from_date": iso(getattr(fwd, "date", None)),
+        }
+
+    def _record(self, msg: Any, entity: Any) -> Record:
         channel_id = int(getattr(entity, "id", 0))
         reply_to = getattr(msg, "reply_to", None)
         fwd = getattr(msg, "fwd_from", None)
@@ -269,6 +424,8 @@ class TelegramCollector:
             "author_signature": getattr(msg, "post_author", None),
             "reply_to_message_id": getattr(reply_to, "reply_to_msg_id", None) if reply_to else None,
             "fwd_from_id": _peer_id(getattr(fwd, "from_id", None)) if fwd else None,
+            **self._forward(msg, fwd),
+            "urls": _message_urls(msg),
             "media_type": type(media).__name__ if media is not None else None,
             "grouped_id": getattr(msg, "grouped_id", None),
         }

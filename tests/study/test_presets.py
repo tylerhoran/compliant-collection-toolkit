@@ -58,3 +58,29 @@ def test_unsigned_rules_block_the_preset(signed_rules_dir: Path) -> None:
     spec = preset_spec(get_preset("ukraine_news"), TODAY)
     report = check(spec, rules, find_policy(spec.project.institution, signed_rules_dir), TODAY)
     assert not report.ok and "platform_review_unsigned" in report.codes("error")
+
+
+def test_per_day_budget_sets_a_cap_per_target_for_the_whole_window() -> None:
+    p = get_preset("ukraine_news")
+    for src in p.sources:
+        assert src.per_day, src.platform
+        assert p.per_target_cap(src.platform) == src.per_day * p.window_days
+    assert get_preset("ukraine_attention").per_target_cap("mediacloud") is None
+
+
+def test_state_amplification_names_only_its_institutional_channels(
+    signed_rules_dir: Path,
+) -> None:
+    p = get_preset("state_amplification")
+    assert p.platforms == ["telegram"]
+    channels = p.sources[0].targets["channels"]
+    # Every target is named and labelled; nothing outside the target list is named.
+    assert set(p.named_accounts) == {"telegram"}
+    assert list(p.named_accounts["telegram"]) == channels
+    assert set(p.sources[0].labels) == set(channels)
+    assert "institution" in p.named_justification
+    spec = preset_spec(p, TODAY)
+    assert {"fwd_from_id", "fwd_from_source"} <= set(spec.privacy.pseudonymize)
+    rules = load_all_platform_rules(signed_rules_dir)
+    report = check(spec, rules, find_policy(spec.project.institution, signed_rules_dir), TODAY)
+    assert report.ok and "named_accounts_irb_review" in report.codes("warning")

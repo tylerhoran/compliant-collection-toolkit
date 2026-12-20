@@ -26,7 +26,7 @@
 </div>
 
 {% set groups = [("api", "Official APIs", "Collectors that call each platform's documented, official API."),
-                 ("import", "Browser-capture imports", "Import Zeeschuimer exports (as used by 4CAT). No network calls; blocked until a person reviews each platform's terms."),
+                 ("import", "Browser-capture imports", "Import Zeeschuimer exports (as used by 4CAT). No network calls; each platform needs a person's sign-off on its terms before real use."),
                  ("rules-only", "Rules only, no collector", "Platforms with no compliant route. The rules file exists so that specs naming them fail closed.")] %}
 {% for kind, heading, blurb in groups %}
 {% set items = cards | selectattr("kind", "equalto", kind) | list %}

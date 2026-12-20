@@ -20,6 +20,31 @@ from tests.helpers import make_ctx
 HISTORY = fixture_json("telegram", "channel_history.json")
 
 
+def _entities(m: dict[str, Any]) -> list[Any] | None:
+    out: list[Any] = []
+    for e in m.get("entities", []):
+        if e["type"] == "url":
+            out.append(t.MessageEntityUrl(offset=e["offset"], length=e["length"]))
+        else:
+            out.append(t.MessageEntityTextUrl(offset=e["offset"], length=e["length"], url=e["url"]))
+    return out or None
+
+
+def _fwd_header(m: dict[str, Any]) -> Any:
+    fdate = parse_ts(m.get("fwd_date") or m["date"])
+    if "fwd_from_channel" in m:
+        return t.MessageFwdHeader(
+            date=fdate,
+            from_id=t.PeerChannel(m["fwd_from_channel"]),
+            channel_post=m.get("fwd_channel_post"),
+        )
+    if "fwd_from_user" in m:
+        return t.MessageFwdHeader(date=fdate, from_id=t.PeerUser(m["fwd_from_user"]))
+    if "fwd_from_name" in m:
+        return t.MessageFwdHeader(date=fdate, from_name=m["fwd_from_name"])
+    return None
+
+
 def build_message(m: dict[str, Any]) -> Any:
     date = parse_ts(m["date"])
     peer = t.PeerChannel(HISTORY["channel"]["id"])
@@ -30,24 +55,39 @@ def build_message(m: dict[str, Any]) -> Any:
             date=date,
             action=t.MessageActionChatEditTitle(title="renamed"),
         )
-    return t.Message(
+    media: Any = None
+    if m.get("media") == "photo":
+        media = t.MessageMediaPhoto()
+    if "webpage" in m:
+        media = t.MessageMediaWebPage(
+            webpage=t.WebPage(
+                id=1, url=m["webpage"], display_url=m["webpage"], hash=0, attributes=None
+            )
+        )
+    msg = t.Message(
         id=m["id"],
         peer_id=peer,
         date=date,
         message=m.get("message", ""),
+        entities=_entities(m),
         views=m.get("views"),
         forwards=m.get("forwards"),
         post_author=m.get("post_author"),
         from_id=t.PeerUser(m["from_user"]) if "from_user" in m else None,
-        fwd_from=t.MessageFwdHeader(date=date, from_id=t.PeerChannel(m["fwd_from_channel"]))
-        if "fwd_from_channel" in m
-        else None,
+        fwd_from=_fwd_header(m),
         reply_to=t.MessageReplyHeader(reply_to_msg_id=m["reply_to"]) if "reply_to" in m else None,
         replies=t.MessageReplies(replies=m["replies"], replies_pts=0) if "replies" in m else None,
-        media=t.MessageMediaPhoto() if m.get("media") == "photo" else None,
+        media=media,
         edit_date=parse_ts(m.get("edit_date")),
         grouped_id=m.get("grouped_id"),
     )
+    if "fwd_chat_username" in m:
+        # Telethon attaches the forwarded-from channel entity that came with the history page.
+        chat = SimpleNamespace(
+            id=m["fwd_from_channel"], username=m["fwd_chat_username"], broadcast=True
+        )
+        msg._forward = SimpleNamespace(chat=chat)
+    return msg
 
 
 MESSAGES = [build_message(m) for m in HISTORY["messages"]]
@@ -116,7 +156,7 @@ async def test_collects_window_and_maps_fields(tg_spec, rules) -> None:
     assert r11["channel_username"] == "example" and r11["views"] == 120
     assert r11["author_signature"] == "Editor A" and r11["replies_count"] == 2
     assert r14["fwd_from_id"] == "7777" and r14["reply_to_message_id"] == 11
-    assert r14["media_type"] == "MessageMediaPhoto"
+    assert r14["media_type"] == "MessageMediaWebPage"
     assert r15["author_id"] == "4242" and r15["edit_date"] == "2026-02-10T11:00:00Z"
     assert r15["date"] == "2026-02-10T10:00:00Z"
     # Cursor advances through the service message (12) and stops at the last in-window id.
@@ -202,3 +242,83 @@ async def test_from_env_requires_sessions() -> None:
 def test_schema_covers_rules(rules) -> None:
     for rtype, rt in rules["telegram"].record_types.items():
         assert set(rt.allowed_fields) == set(TelegramCollector.schemas[rtype])
+
+
+async def test_links_and_forward_provenance(tg_spec, rules) -> None:
+    ctx = make_ctx(tg_spec, rules)
+    recs = {r["message_id"]: r for r in records(await collect(_collector(), ctx))}
+    # URL entity (scheme added) and text-URL entity (tracking parameter dropped) are one link.
+    assert recs[11]["urls"] == ["http://example.com/a", "https://example.com/a"]
+    assert recs[11]["is_forward"] is False and recs[11]["fwd_from_kind"] is None
+    r14 = recs[14]
+    assert r14["urls"] == ["https://news.example.org/story"]  # link preview, fragment dropped
+    assert r14["is_forward"] is True and r14["fwd_from_kind"] == "channel"
+    # The forwarded-from channel entity came with the page: its @username, no extra request.
+    assert r14["fwd_from_source"] == "@otherchan"
+    assert r14["fwd_from_post_id"] == 555 and r14["fwd_from_date"] == "2026-01-04T09:00:00Z"
+    assert (recs[15]["fwd_from_kind"], recs[15]["fwd_from_source"]) == ("user", "5151")
+    assert recs[16]["fwd_from_kind"] == "hidden"
+    assert recs[16]["fwd_from_source"] == "hidden:Anon Person"
+
+
+def _collector(client: Any = None) -> TelegramCollector:
+    return TelegramCollector(SessionPool([client or FakeClient()]))
+
+
+def test_forward_from_unresolved_channel_uses_marked_id() -> None:
+    c = _collector()
+    hdr = t.MessageFwdHeader(date=parse_ts("2026-01-01T00:00:00Z"), from_id=t.PeerChannel(42))
+    msg = t.Message(id=1, peer_id=t.PeerChannel(1001), date=hdr.date, message="x", fwd_from=hdr)
+    rec = c._record(msg, SimpleNamespace(id=1001, username="example"))
+    assert rec["fwd_from_source"] == "-10042" and rec["urls"] is None
+
+
+class NamedClient(FakeClient):
+    """Resolves @newsroom to broadcast channel 42 and @someone to a user."""
+
+    def __init__(self, flood_first: bool = False) -> None:
+        super().__init__()
+        self.resolved: list[Any] = []
+        self.flood_first = flood_first
+
+    async def get_entity(self, entity: Any) -> Any:
+        self.resolved.append(entity)
+        if self.flood_first:
+            self.flood_first = False
+            raise FloodWaitError(request=None, capture=5)
+        if entity == "@newsroom":
+            return SimpleNamespace(id=42, username="NewsRoom", broadcast=True)
+        if entity == "@someone":
+            return SimpleNamespace(id=9, username="someone", broadcast=False)
+        return await super().get_entity(entity)
+
+
+def _named_spec(tg_spec, accounts: list[str]):
+    from tests.conftest import mutate
+
+    return mutate(
+        tg_spec,
+        **{
+            "privacy.named_accounts": {
+                "justification": "Outlets.",
+                "accounts": {"telegram": accounts},
+            }
+        },
+    )
+
+
+async def test_named_handles_resolve_once_to_channel_ids(tg_spec, rules) -> None:
+    _, clock, sleep = fake_clock()
+    client = NamedClient(flood_first=True)
+    c = TelegramCollector(SessionPool([client], clock=clock, sleep=sleep))
+    ctx = make_ctx(_named_spec(tg_spec, ["@newsroom", "@someone", "123"]), rules)
+    await collect(c, ctx)
+    # FloodWait on the first resolution: benched, retried; resolved once, not per target.
+    assert client.resolved.count("@newsroom") == 2 and c.pool.flood_waits == [5]
+    assert ctx.named_aliases == {"-10042", "-100123"}
+    # A forward from channel 42 that carries only the id now shows its @username.
+    hdr = t.MessageFwdHeader(date=parse_ts("2026-01-01T00:00:00Z"), from_id=t.PeerChannel(42))
+    msg = t.Message(id=1, peer_id=t.PeerChannel(1001), date=hdr.date, message="", fwd_from=hdr)
+    assert c._record(msg, SimpleNamespace(id=1001))["fwd_from_source"] == "@NewsRoom"
+    # @someone is not a broadcast channel: never named, recorded as a gap.
+    assert "named_account_not_channel" in {g.reason for g in ctx.gaps}

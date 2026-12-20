@@ -3,6 +3,106 @@
   "feed": [
     {
       "post": {
+        "uri": "at://did:plc:alice000000000000000000/app.bsky.feed.post/3ka0000000011",
+        "cid": "bafyreicid3ka0000000011",
+        "author": {
+          "did": "did:plc:alice000000000000000000",
+          "handle": "alice.bsky.social",
+          "displayName": "Example alice",
+          "avatar": "https://cdn.bsky.app/img/avatar/plain/x/y@jpeg",
+          "labels": [],
+          "createdAt": "2023-05-01T00:00:00.000Z"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "in window with media https://news.example.com/a",
+          "createdAt": "2026-03-15T12:00:00Z",
+          "embed": {
+            "$type": "app.bsky.embed.recordWithMedia",
+            "media": {
+              "$type": "app.bsky.embed.images",
+              "images": [
+                {
+                  "alt": "chart",
+                  "image": {
+                    "$type": "blob",
+                    "ref": {
+                      "$link": "bafkimg"
+                    },
+                    "mimeType": "image/jpeg",
+                    "size": 1000
+                  }
+                }
+              ]
+            },
+            "record": {
+              "$type": "app.bsky.embed.record",
+              "record": {
+                "uri": "at://did:plc:carol000000000000000000/app.bsky.feed.post/3kq0000000009",
+                "cid": "bafyq2"
+              }
+            }
+          },
+          "facets": [
+            {
+              "index": {
+                "byteStart": 21,
+                "byteEnd": 47
+              },
+              "features": [
+                {
+                  "$type": "app.bsky.richtext.facet#link",
+                  "uri": "https://news.example.com/a?utm_source=bsky"
+                }
+              ]
+            },
+            {
+              "index": {
+                "byteStart": 0,
+                "byteEnd": 2
+              },
+              "features": [
+                {
+                  "$type": "app.bsky.richtext.facet#link",
+                  "uri": "https://NEWS.example.com/a#top"
+                }
+              ]
+            }
+          ]
+        },
+        "replyCount": 0,
+        "repostCount": 0,
+        "likeCount": 0,
+        "quoteCount": 0,
+        "indexedAt": "2026-03-15T12:00:01Z",
+        "labels": [],
+        "embed": {
+          "$type": "app.bsky.embed.recordWithMedia#view",
+          "media": {
+            "$type": "app.bsky.embed.images#view",
+            "images": []
+          },
+          "record": {
+            "record": {
+              "$type": "app.bsky.embed.record#viewRecord",
+              "uri": "at://did:plc:carol000000000000000000/app.bsky.feed.post/3kq0000000009",
+              "cid": "bafyq2",
+              "author": {
+                "did": "did:plc:carol000000000000000000",
+                "handle": "carol.example.org"
+              },
+              "value": {},
+              "indexedAt": "2026-03-10T00:00:00Z"
+            }
+          }
+        }
+      },
+      "reason": {
+        "$type": "app.bsky.feed.defs#reasonPin"
+      }
+    },
+    {
+      "post": {
         "uri": "at://did:plc:alice000000000000000000/app.bsky.feed.post/3ka0000000010",
         "cid": "bafyreicid3ka0000000010",
         "author": {
@@ -43,7 +143,7 @@
         },
         "record": {
           "$type": "app.bsky.feed.post",
-          "text": "in window with media",
+          "text": "in window with media https://news.example.com/a",
           "createdAt": "2026-03-15T12:00:00Z",
           "embed": {
             "$type": "app.bsky.embed.recordWithMedia",
@@ -66,18 +166,64 @@
             "record": {
               "$type": "app.bsky.embed.record",
               "record": {
-                "uri": "at://did:plc:alice000000000000000000/app.bsky.feed.post/3kq0000000009",
+                "uri": "at://did:plc:carol000000000000000000/app.bsky.feed.post/3kq0000000009",
                 "cid": "bafyq2"
               }
             }
-          }
+          },
+          "facets": [
+            {
+              "index": {
+                "byteStart": 21,
+                "byteEnd": 47
+              },
+              "features": [
+                {
+                  "$type": "app.bsky.richtext.facet#link",
+                  "uri": "https://news.example.com/a?utm_source=bsky"
+                }
+              ]
+            },
+            {
+              "index": {
+                "byteStart": 0,
+                "byteEnd": 2
+              },
+              "features": [
+                {
+                  "$type": "app.bsky.richtext.facet#link",
+                  "uri": "https://NEWS.example.com/a#top"
+                }
+              ]
+            }
+          ]
         },
         "replyCount": 0,
         "repostCount": 0,
         "likeCount": 0,
         "quoteCount": 0,
         "indexedAt": "2026-03-15T12:00:01Z",
-        "labels": []
+        "labels": [],
+        "embed": {
+          "$type": "app.bsky.embed.recordWithMedia#view",
+          "media": {
+            "$type": "app.bsky.embed.images#view",
+            "images": []
+          },
+          "record": {
+            "record": {
+              "$type": "app.bsky.embed.record#viewRecord",
+              "uri": "at://did:plc:carol000000000000000000/app.bsky.feed.post/3kq0000000009",
+              "cid": "bafyq2",
+              "author": {
+                "did": "did:plc:carol000000000000000000",
+                "handle": "carol.example.org"
+              },
+              "value": {},
+              "indexedAt": "2026-03-10T00:00:00Z"
+            }
+          }
+        }
       }
     },
     {

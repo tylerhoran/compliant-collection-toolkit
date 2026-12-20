@@ -2,10 +2,11 @@
 
 Shows: app-password session creation charged to the createSession ledger bucket, keyword search
 (`queries`) with cursor paging and a `search_results_truncated` gap when fewer posts come back
-than hitsTotal, author feeds (`actors`) that skip reposts and stop paging once a page predates
-the window, an `actor_not_found` gap for an account that no longer exists, deduplication of a
-post found by both routes, and pseudonymization of AT-URIs (which embed the author's DID) with
-the deletion-lookup vault so platform deletions can still be honored.
+than hitsTotal, author feeds (`actors`) that flag reposts (`is_repost`, reposting account) and
+stop paging once a page predates the window, an `actor_not_found` gap for an account that no
+longer exists, deduplication of a post found by both routes, and pseudonymization of AT-URIs
+(which embed the author's DID) with the deletion-lookup vault so platform deletions can still be
+honored.
 """
 
 from __future__ import annotations
@@ -72,7 +73,8 @@ SCENARIOS = [
             "call is charged to its 300/day ledger bucket from rules/platforms/bluesky.yaml",
             "Search reports a search_results_truncated gap (10 of hitsTotal=14), and a deleted "
             "account in the actor list is recorded as actor_not_found",
-            "Author feeds skip reposts and stop paging at the first page older than the window",
+            "Author feeds keep reposts as flagged records (is_repost, reposted_by_*) and stop "
+            "paging at the first page older than the window",
             "AT-URIs embed the author's DID, so uri, reply and quote URIs are pseudonymized too; "
             "the deletion-lookup vault keeps original keys outside the dataset so deletions "
             "(required by Bluesky's Developer Guidelines) can still be honored",
