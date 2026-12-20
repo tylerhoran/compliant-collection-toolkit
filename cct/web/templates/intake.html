@@ -21,7 +21,7 @@
 </div>
 {% if not assist_available %}<p class="small muted" id="assist-why" style="margin-top:calc(-1 * var(--s3))">The optional Claude assistant is off: {{ assist_why }} Without it, intake works fully offline.</p>{% endif %}
 
-<ol class="stepper" aria-label="Intake progress">
+<ol class="stepper" id="progress" aria-label="Intake progress">
   {% for st in steps %}
   <li class="{{ st.state }}" {% if st.state == 'current' %}aria-current="step"{% endif %}>
     <span class="num" aria-hidden="true">{% if st.state == 'done' %}✓{% else %}{{ loop.index }}{% endif %}</span>
@@ -165,7 +165,12 @@
   (function () {
     var log = document.querySelector('.chat-log'); if (log) log.scrollTop = log.scrollHeight;
     var input = document.getElementById('reply');
-    if (input && document.referrer && new URL(document.referrer).pathname.indexOf('/intake') === 0) input.focus({ preventScroll: true });
+    var midChat = document.referrer && new URL(document.referrer).pathname.indexOf('/intake') === 0;
+    // Mid-conversation, every reply reloads the page: put the chat back where it was before the
+    // first paint, so the page doesn't load at the top and then jump down.
+    var stepper = document.querySelector('.stepper');
+    if (midChat && stepper) window.scrollTo({ top: window.scrollY + stepper.getBoundingClientRect().top - 14, behavior: 'instant' });
+    if (input && midChat) input.focus({ preventScroll: true });
   })();
 </script>
 {% endblock %}

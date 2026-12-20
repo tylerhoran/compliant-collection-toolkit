@@ -515,3 +515,10 @@ svg.chart { display: block; overflow: visible; font-family: var(--sans); }
 .tty .tl.exit-ok, .tty .tl.exit-bad { font-size: 0.8rem; }
 .demo-examples { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
 .pin-hash { word-break: break-all; }
+
+/* Crossfade between pages instead of a hard cut (Chrome, Edge, Safari 18+). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+}
+.stepper { scroll-margin-top: 14px; }

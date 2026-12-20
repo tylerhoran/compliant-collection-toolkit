@@ -355,17 +355,22 @@ class Walkthrough:
 
     def scene_intake(self) -> None:
         k = "1 · Intake"
-        self.goto("/intake")
-        self.submit(lambda: self.page.locator("[data-demo=reset]").click())
+        # Reset and switch the assistant on through this browser's own session (both controls
+        # sit above the chat), then open the chat already framed: no jumping between captions.
+        req = self.page.context.request
+        req.post(BASE + "/intake/reset")
+        html = req.get(BASE + "/intake").text()
+        m = re.search(r'<button[^>]*data-demo="assist-on"[^>]*>', html)
+        self.assist = bool(m and "disabled" not in m.group(0))
+        if self.assist:
+            req.post(BASE + "/intake/assist", form={"on": "1"})
+        self.goto("/intake#progress")
         self.say(
             "Intake asks what a data engineer and an IRB reviewer would ask, "
             "then writes the answers into a versioned spec.",
             k,
         )
-        on = self.page.locator("[data-demo=assist-on]")
-        self.assist = bool(on.count() and on.is_enabled())
         if self.assist:
-            self.submit(lambda: on.click())
             self.say(
                 "Optional AI assistant on: it maps plain English to fields. It can't "
                 "touch rules, collection code or the compliance result.",
