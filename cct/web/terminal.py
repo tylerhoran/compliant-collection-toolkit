@@ -100,8 +100,16 @@ def build_scene(name: str, ctx: SceneContext) -> list[Step] | None:
         return [
             export,
             Step(
-                _tools(ctx, "sharing", "rules", str(study) + "/spec.yaml", "x", "youtube",
-                       "telegram", "bluesky"),
+                _tools(
+                    ctx,
+                    "sharing",
+                    "rules",
+                    str(study) + "/spec.yaml",
+                    "x",
+                    "youtube",
+                    "telegram",
+                    "bluesky",
+                ),
                 note="Why: each platform's rules file says what a public package may hold.",
             ),
             Step(
@@ -177,9 +185,7 @@ def reset_scratch(name: str, ctx: SceneContext) -> Path:
 
 def _env(ctx: SceneContext) -> dict[str, str]:
     """Minimal environment: no credentials and no .env loading."""
-    env = {
-        k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TMPDIR") if k in os.environ
-    }
+    env = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TMPDIR") if k in os.environ}
     env.update(
         {
             "CCT_NO_DOTENV": "1",

@@ -88,9 +88,7 @@ def _load(workdir: Path, rules_dir: Path | None) -> StudyResult | None:
         log.warning("study %s: spec.yaml does not match study.json's spec hash", workdir.name)
         return None
     started_at = str(summary.get("started_at", ""))
-    run_day = (
-        datetime.fromisoformat(started_at).date() if started_at else date.today()
-    )
+    run_day = datetime.fromisoformat(started_at).date() if started_at else date.today()
     rules = load_all_platform_rules(rules_dir)
     policy = find_policy(spec.project.institution, rules_dir)
     if summary.get("report"):
@@ -171,5 +169,5 @@ def latest_collected(studies_dir: Path, preset: str | None = None) -> Path | Non
             continue
         if preset and not s["id"].split("-", 1)[1].startswith(preset):
             continue
-        return studies_dir / s["id"]
+        return studies_dir / str(s["id"])
     return None
